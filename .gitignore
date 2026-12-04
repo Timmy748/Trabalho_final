@@ -1,0 +1,26 @@
+# Dependencies & Build
+node_modules/
+backend/node_modules/
+backend/dist/
+frontend/node_modules/
+frontend/dist/
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & Storage
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+storage/
+backend/storage/
+
+# Local orchestration / task tracking (DO NOT COMMIT)
+TASKS.local.md
+
+# Logs & OS
+*.log
+.DS_Store
