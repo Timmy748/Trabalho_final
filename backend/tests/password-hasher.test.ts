@@ -193,7 +193,8 @@ describe('PasswordHasherAdapter', () => {
       '$argon2id$v=19$m=1,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
       '$argon2id$v=19$m=8192,t=1,p=1$c2hvcnQ$c29tZWhhc2h2YWx1ZQ',
       '$argon2id$v=19$m=8192,t=1,p=1$c29tZXNhbHR2YWx1ZQ$YWI',
-      `${validHash.slice(0, -1)}A`,
+      `${validHash.slice(0, -1)}`,
+      `${validHash.slice(0, -4)}AAAA`,
       tamperedDigest,
     ];
 
