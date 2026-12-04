@@ -15,9 +15,9 @@ Todos os serviços externos, criptográficos e de I/O são isolados atrás de in
   - Suporte à evolução de parâmetros sem quebrar hashes antigos (o `verify` lê os parâmetros diretamente do hash armazenado).
 
 ## 2. TokenAdapter (`src/adapters/token.ts`)
-- Assinatura e verificação de JWT implementadas exclusivamente com `node:crypto` usando **HS256** (HMAC-SHA256 com `JWT_SECRET` de variável de ambiente).
-- Geração de tokens opacos/aleatórios e hash SHA-256 para armazenamento seguro de `Refresh_token.Token_hash` no banco (nunca armazenar refresh token em texto puro).
-- Verificação de assinatura em tempo constante e validação de expiração (`exp`).
+- Assinatura e verificação de JWT implementadas usando biblioteca externa autorizada (`jose`) ou `node:crypto` com **HS256** (HMAC-SHA256 com `JWT_SECRET` de variável de ambiente).
+- Geração de tokens opacos/aleatórios e hash SHA-256 via `node:crypto` para armazenamento seguro de `Refresh_token.Token_hash` no banco (nunca armazenar refresh token em texto puro).
+- Verificação de assinatura e validação de expiração (`exp`).
 - Suporte no middleware/rotas de auth a cookies `HttpOnly` (`SameSite=Lax`, `Path=/`, compatível com navegador anônimo) + fallback para `Authorization: Bearer`.
 
 ## 3. StorageAdapter (`src/adapters/storage.ts`)

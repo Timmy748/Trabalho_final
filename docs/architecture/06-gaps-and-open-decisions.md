@@ -5,7 +5,7 @@ Todas as lacunas técnicas foram definidas pelo usuário e são **obrigatórias*
 1. **Runtime, Node.js e Tooling**:
    - Node.js `v24.11.1` via `/home/timmy/nvm/versions/node/v24.11.1/bin` (suporta `node:sqlite` `DatabaseSync` e `crypto.argon2` nativamente).
    - `devDependencies` autorizadas em `backend/package.json`: `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-functional`.
-   - Zero dependências externas de runtime. FFmpeg executado via binário do sistema (`/usr/bin/ffmpeg` / `ffprobe` configurável via env) usando `node:child_process`.
+   - **Dependências de runtime**: Zero, **exceto** bibliotecas externas autorizadas exclusivamente para **JWT** (`jose`) e **FFmpeg** (`fluent-ffmpeg` sobre `/usr/bin/ffmpeg` / `ffprobe`).
    - Pacote ESM (`"type": "module"`, `"module": "NodeNext"`, `"moduleResolution": "NodeNext"`) compilado para `backend/dist/`, testes via `node --test`.
 
 2. **IDs e Timestamps no SQLite**:

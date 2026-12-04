@@ -9,7 +9,7 @@ Este documento consolida todas as decisões arquiteturais já definidas para o *
   - Suporte a JSON via funções nativas `json()` / `json_extract()`.
 - **Política de Dependências**:
   - **Zero bibliotecas externas de runtime ou ORMs** sem autorização explícita.
-  - **Exceção autorizada**: Execução do FFmpeg (via binário do sistema `/usr/bin/ffmpeg` / `ffprobe` com `node:child_process` ou wrapper autorizado) para transcodificação de vídeos HLS.
+  - **Exceções autorizadas**: Apenas bibliotecas externas para **JWT** (ex: `jose`) e **FFmpeg** (ex: `fluent-ffmpeg` + binário do sistema `/usr/bin/ffmpeg` / `ffprobe`) para transcodificação HLS.
   - Ferramentas de desenvolvimento (`typescript`, `@types/node`, `eslint`, etc.) são `devDependencies` para compilação e análise estática.
 
 ## 2. Paradigma Funcional e Estilo de Código
