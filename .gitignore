@@ -21,6 +21,7 @@ backend/storage/
 
 # Local orchestration / task tracking (DO NOT COMMIT)
 TASKS.local.md
+.worktrees/
 
 # Logs & OS
 *.log
