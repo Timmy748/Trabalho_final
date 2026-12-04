@@ -1,0 +1,65 @@
+export type {
+  CourseCategorySummaryDto,
+  CourseDetailsDto,
+  CourseDto,
+  CourseLessonVideoStatus,
+  CoursesListDto,
+  CreateCourseInput,
+  GetCourseBySlugInput,
+  ListCoursesInput,
+  PublicCourseLessonDto,
+  PublicCourseModuleDto,
+  PublishCourseLessonsInput,
+  PublishCourseLessonsResultDto,
+  UpdateCourseInput,
+} from './dtos.js';
+export {
+  createCoursesRepository,
+  type CourseMutationResult,
+  type CoursesRepository,
+  type CoursesUnitOfWork,
+  type CoursesUoWRepos,
+  type CreateCourseRecordInput,
+  type FindCourseDetailsOptions,
+  type PublishCourseLessonsRepoResult,
+  type UpdateCourseRecordPatch,
+} from './repository.js';
+export { registerCoursesRoutes, type CoursesRoutesDeps } from './routes.js';
+export {
+  courseIdParamSchema,
+  courseSlugParamSchema,
+  createCourseBodySchema,
+  listCoursesQuerySchema,
+  publishCourseLessonsBodySchema,
+  updateCourseBodySchema,
+} from './schemas.js';
+export {
+  createCreateCourseUseCase,
+  type CreateCourseDeps,
+  type CreateCourseUseCase,
+} from './use-cases/create-course.js';
+export {
+  createDeleteCourseUseCase,
+  type DeleteCourseDeps,
+  type DeleteCourseUseCase,
+} from './use-cases/delete-course.js';
+export {
+  createGetCourseBySlugUseCase,
+  type GetCourseBySlugDeps,
+  type GetCourseBySlugUseCase,
+} from './use-cases/get-course-by-slug.js';
+export {
+  createListCoursesUseCase,
+  type ListCoursesDeps,
+  type ListCoursesUseCase,
+} from './use-cases/list-courses.js';
+export {
+  createPublishCourseLessonsUseCase,
+  type PublishCourseLessonsDeps,
+  type PublishCourseLessonsUseCase,
+} from './use-cases/publish-course-lessons.js';
+export {
+  createUpdateCourseUseCase,
+  type UpdateCourseDeps,
+  type UpdateCourseUseCase,
+} from './use-cases/update-course.js';
