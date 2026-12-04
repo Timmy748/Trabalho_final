@@ -37,7 +37,13 @@ export interface LessonsRepository {
     nowIso: string,
   ) => readonly LessonDto[];
   readonly deleteLesson: (lessonId: number) => boolean;
+  readonly hasActivePlanAccessForCourse: (
+    userId: number,
+    courseId: number,
+    nowIso: string,
+  ) => boolean;
   readonly setVideoPending: (lessonId: number, nowIso: string) => LessonDto | null;
+  readonly setVideoFailed: (lessonId: number, nowIso: string) => LessonDto | null;
   readonly clearLessonVideo: (lessonId: number, nowIso: string) => LessonDto | null;
 }
 
@@ -409,11 +415,42 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     return Number(result.changes) > 0;
   };
 
+  const hasActivePlanAccessForCourse = (
+    userId: number,
+    courseId: number,
+    nowIso: string,
+  ): boolean => {
+    const row = db
+      .prepare(
+        `SELECT 1
+         FROM user_plan up
+         INNER JOIN plan_courses pc ON pc.plan_id = up.plan_id
+         WHERE up.user_id = ?
+           AND pc.course_id = ?
+           AND up.expires_at > ?
+         LIMIT 1`,
+      )
+      .get(userId, courseId, nowIso);
+    return row !== undefined;
+  };
+
   const setVideoPending = (lessonId: number, nowIso: string): LessonDto | null => {
     const row = db
       .prepare(
         `UPDATE lessons
          SET video_status = 'pending', video_duration = NULL, updated_at = ?
+         WHERE id = ?
+         RETURNING ${LESSON_COLUMNS}`,
+      )
+      .get(nowIso, lessonId);
+    return row === undefined ? null : mapRowToLessonDto(row);
+  };
+
+  const setVideoFailed = (lessonId: number, nowIso: string): LessonDto | null => {
+    const row = db
+      .prepare(
+        `UPDATE lessons
+         SET video_status = 'failed', updated_at = ?
          WHERE id = ?
          RETURNING ${LESSON_COLUMNS}`,
       )
@@ -443,7 +480,9 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     bulkSetPublished,
     reorderAndMoveLessons,
     deleteLesson,
+    hasActivePlanAccessForCourse,
     setVideoPending,
+    setVideoFailed,
     clearLessonVideo,
   });
 };
