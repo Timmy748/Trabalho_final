@@ -24,6 +24,19 @@ export const lessonIdParamSchema = schema({
   lesson_id: numberField({ coerce: true, int: true, positive: true }),
 });
 
+export const lessonSlugParamSchema = schema({
+  slug: stringField({ trim: true, nonEmpty: true }),
+});
+
+export const lessonStreamParamsSchema = schema({
+  slug: stringField({ trim: true, nonEmpty: true }),
+  file: stringField({ nonEmpty: true }),
+});
+
+export const lessonStatusSlugParamSchema = schema({
+  slug: numberField({ coerce: true, int: true, positive: true }),
+});
+
 export const moduleIdParamSchema = schema({
   module_id: numberField({ coerce: true, int: true, positive: true }),
 });

@@ -1,3 +1,5 @@
+import type { ByteRange } from '../../adapters/storage.js';
+
 export interface ContentBlockDto {
   readonly title: string;
   readonly body: string;
@@ -6,6 +8,11 @@ export interface ContentBlockDto {
 }
 
 export type VideoStatus = 'pending' | 'processing' | 'ready' | 'failed' | null;
+
+export interface LessonAuthUser {
+  readonly userId: number;
+  readonly role: string;
+}
 
 export interface LessonDto {
   readonly id: number;
@@ -78,4 +85,58 @@ export interface ReorderLessonsInputDto {
 export interface ReorderLessonsResultDto {
   readonly moduleId: number;
   readonly lessons: readonly LessonDto[];
+}
+
+export interface GetLessonBySlugInputDto {
+  readonly slug: string;
+  readonly auth?: LessonAuthUser | undefined;
+}
+
+export interface StreamLessonVideoInputDto {
+  readonly slug: string;
+  readonly file: string;
+  readonly rangeHeader?: string | undefined;
+  readonly auth?: LessonAuthUser | undefined;
+}
+
+export interface FullStreamLessonVideoResultDto {
+  readonly kind: 'full';
+  readonly fullPath: string;
+  readonly size: number;
+  readonly contentType: string;
+}
+
+export interface PartialStreamLessonVideoResultDto {
+  readonly kind: 'partial';
+  readonly fullPath: string;
+  readonly size: number;
+  readonly contentType: string;
+  readonly range: ByteRange;
+  readonly contentLength: number;
+}
+
+export interface UnsatisfiableStreamLessonVideoResultDto {
+  readonly kind: 'unsatisfiable';
+  readonly size: number;
+}
+
+export type StreamLessonVideoResultDto =
+  | FullStreamLessonVideoResultDto
+  | PartialStreamLessonVideoResultDto
+  | UnsatisfiableStreamLessonVideoResultDto;
+
+export interface UploadLessonVideoInputDto {
+  readonly lessonId: number;
+  readonly tempFilePath: string;
+}
+
+export interface UploadLessonVideoResultDto {
+  readonly lessonId: number;
+  readonly videoStatus: 'pending';
+}
+
+export interface LessonVideoStatusDto {
+  readonly lessonId: number;
+  readonly videoStatus: VideoStatus;
+  readonly videoDuration: number | null;
 }
