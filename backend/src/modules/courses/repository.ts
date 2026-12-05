@@ -51,6 +51,7 @@ export interface FindCourseDetailsOptions {
 }
 
 export interface CoursesRepository {
+  readonly hasAnyCourses: () => boolean;
   readonly listPublishedCourses: (filters?: ListCoursesInput) => readonly CourseDto[];
   readonly findById: (courseId: number) => CourseDto | null;
   readonly findBySlug: (slug: string) => CourseDto | null;
@@ -388,6 +389,8 @@ export const createCoursesRepository = (db: DatabaseSync): CoursesRepository => 
   };
 
   return Object.freeze({
+    hasAnyCourses: (): boolean => db.prepare('SELECT 1 FROM courses LIMIT 1').get() !== undefined,
+
     listPublishedCourses: (filters?: ListCoursesInput): readonly CourseDto[] => {
       const trimmedSearch = filters?.search?.trim();
       const searchClauses: readonly SqlClause[] =

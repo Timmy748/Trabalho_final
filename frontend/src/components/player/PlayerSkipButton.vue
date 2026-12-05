@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ChevronLeft, ChevronRight } from 'kubai-icons-vue';
+import { ArrowLeft, ArrowRight } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 export type SkipDirection = 'backward' | 'forward';
@@ -20,7 +20,7 @@ const safeSeconds = computed(() =>
   Number.isFinite(props.seconds) && props.seconds > 0 ? Math.round(props.seconds) : 10,
 );
 const isBackward = computed(() => props.direction === 'backward');
-const iconComponent = computed(() => (isBackward.value ? ChevronLeft : ChevronRight));
+const iconComponent = computed(() => (isBackward.value ? ArrowLeft : ArrowRight));
 const ariaLabel = computed(() =>
   isBackward.value
     ? `Retroceder ${safeSeconds.value} segundos`
@@ -42,6 +42,7 @@ function handleClick(): void {
       'is-forward': !isBackward,
     }"
     :aria-label="ariaLabel"
+    data-kubai-trigger
     @click="handleClick"
   >
     <component
@@ -49,6 +50,8 @@ function handleClick(): void {
       class="c-player-skip-btn__icon"
       :size="20"
       color="currentColor"
+      variant="fill"
+      trigger="parent"
       aria-hidden="true"
     />
     <span class="c-player-skip-btn__seconds">{{ safeSeconds }}s</span>

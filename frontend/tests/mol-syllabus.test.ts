@@ -26,7 +26,9 @@ describe('LessonListItem', () => {
     expect(img.attributes('src')).toBeTruthy();
 
     expect(wrapper.find('.kubai-icon-video').exists()).toBe(true);
-    expect(wrapper.find('.kubai-icon-circle-check').exists()).toBe(false);
+    expect(wrapper.find('.kubai-icon-video').attributes('data-variant')).toBe('fill');
+    expect(wrapper.find('.kubai-icon-check').exists()).toBe(false);
+    expect(wrapper.attributes('data-kubai-trigger')).toBeDefined();
 
     const badge = wrapper.findComponent(DifficultyBadge);
     expect(badge.exists()).toBe(true);
@@ -35,13 +37,13 @@ describe('LessonListItem', () => {
     expect(badge.attributes('aria-label')).toBe('fácil');
   });
 
-  it('applies active, completed, and compact state classes with CircleCheck icon and durationLabel', () => {
+  it('applies active, completed, and compact state classes with Check icon and durationLabel', () => {
     const wrapper = mount(LessonListItem, {
       props: {
         title: 'Reatividade Profunda',
         slug: 'reatividade-profunda',
         difficulty: 'intermediário',
-        thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
+        thumbnailUrl: '/assets/thumb.jpg',
         active: true,
         completed: true,
         durationLabel: '12 min',
@@ -54,9 +56,10 @@ describe('LessonListItem', () => {
     expect(wrapper.classes()).toContain('is-compact');
     expect(wrapper.attributes('aria-current')).toBe('true');
     expect(wrapper.find('.c-lesson-item__thumbnail-image').attributes('src')).toBe(
-      'https://cdn.example.com/thumb.jpg',
+      'http://localhost:3000/assets/thumb.jpg',
     );
-    expect(wrapper.find('.kubai-icon-circle-check').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-check').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-check').attributes('data-variant')).toBe('fill');
     expect(wrapper.find('.kubai-icon-video').exists()).toBe(false);
     expect(wrapper.find('.c-lesson-item__duration').text()).toBe('12 min');
   });

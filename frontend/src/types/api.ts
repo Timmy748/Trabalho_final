@@ -428,3 +428,8 @@ export interface ReorderLessonsRequest {
 export interface UpdateWatchedSecondsRequest {
   readonly watched_seconds: number;
 }
+
+export interface UploadedImageDto {
+  readonly url: string;
+  readonly fileName: string;
+}

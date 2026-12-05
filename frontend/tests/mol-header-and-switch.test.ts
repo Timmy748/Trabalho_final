@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it } from 'vitest';
+import { BookStack, Map } from 'kubai-icons-vue/line';
 import SegmentedTabButton from '@/components/atoms/SegmentedTabButton.vue';
 import UserAvatar from '@/components/atoms/UserAvatar.vue';
 import AppHeader from '@/components/molecules/AppHeader.vue';
@@ -48,9 +49,16 @@ describe('AppHeader', () => {
     expect(navLinks[0]?.text()).toBe('Cursos');
     expect(navLinks[0]?.attributes('href')).toBe('/cursos');
     expect(navLinks[0]?.classes()).toContain('is-active');
+    expect(navLinks[0]?.attributes('data-kubai-trigger')).toBeDefined();
+    expect(navLinks[0]?.findComponent(BookStack).exists()).toBe(true);
+    expect(navLinks[0]?.findComponent(BookStack).props('variant')).toBe('fill');
+    expect(navLinks[0]?.findComponent(BookStack).props('trigger')).toBe('parent');
     expect(navLinks[1]?.text()).toBe('planos');
     expect(navLinks[1]?.attributes('href')).toBe('/planos');
     expect(navLinks[1]?.classes()).not.toContain('is-active');
+    expect(navLinks[1]?.findComponent(Map).exists()).toBe(true);
+    expect(navLinks[1]?.findComponent(Map).props('variant')).toBe('fill');
+    expect(navLinks[1]?.findComponent(Map).props('trigger')).toBe('parent');
   });
 
   it('renders user context, omits subtitle when absent, and highlights active planos or profile routes', async () => {
@@ -134,6 +142,11 @@ describe('AppHeader', () => {
     expect(avatar.classes()).toContain('has-image');
     const img = avatar.get('img.c-user-avatar__image');
     expect(img.attributes('src')).toBe('https://example.com/carlos.png');
+
+    await wrapper.setProps({ avatarSrc: '/assets/carlos.png' });
+    expect(avatar.get('img.c-user-avatar__image').attributes('src')).toBe(
+      'http://localhost:3000/assets/carlos.png',
+    );
   });
 });
 
@@ -149,6 +162,10 @@ describe('ContentSwitch', () => {
     expect(wrapper.classes()).toContain('is-video');
     expect(wrapper.classes()).not.toContain('is-text');
     expect(wrapper.classes()).not.toContain('has-no-video');
+
+    const overlay = wrapper.get('.c-content-switch__overlay');
+    expect(overlay.attributes('aria-hidden')).toBe('true');
+    expect(overlay.attributes('style')).toContain('clip-path: inset(0 50% 0 0 round 999px)');
 
     const tabs = wrapper.findAllComponents(SegmentedTabButton);
     expect(tabs).toHaveLength(2);
@@ -174,6 +191,9 @@ describe('ContentSwitch', () => {
     expect(wrapper.classes()).toContain('is-text');
     expect(wrapper.classes()).not.toContain('is-video');
 
+    const overlay = wrapper.get('.c-content-switch__overlay');
+    expect(overlay.attributes('style')).toContain('clip-path: inset(0 0 0 50% round 999px)');
+
     const tabs = wrapper.findAllComponents(SegmentedTabButton);
     expect(tabs[0]?.props('active')).toBe(false);
     expect(tabs[1]?.props('active')).toBe(true);
@@ -184,6 +204,7 @@ describe('ContentSwitch', () => {
     await wrapper.setProps({ modelValue: 'video' });
     expect(wrapper.classes()).toContain('is-video');
     expect(wrapper.classes()).not.toContain('is-text');
+    expect(overlay.attributes('style')).toContain('clip-path: inset(0 50% 0 0 round 999px)');
   });
 
   it('applies .has-no-video when hasVideo is false while still allowing video selection', async () => {

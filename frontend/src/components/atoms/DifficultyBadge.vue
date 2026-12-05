@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Diamond, Hexagon, Pentagon } from 'kubai-icons-vue';
-import type { KubaiIconComponent } from 'kubai-icons-vue';
+import { Diamond, Hexagon, Pentagon } from 'kubai-icons-vue/line';
+import type { KubaiIconComponent } from 'kubai-icons-vue/line';
 import { toDifficultyVariant, type DifficultyVariant } from '@/utils/formatters';
 
 const props = withDefaults(
@@ -33,12 +33,15 @@ const badgeClasses = computed(() => [
   <span
     :class="badgeClasses"
     :aria-label="props.showLabel ? undefined : props.difficulty"
+    data-kubai-trigger
   >
     <component
       :is="badgeIcon"
       class="c-difficulty-badge__icon"
       :size="16"
       color="currentColor"
+      variant="fill"
+      trigger="parent"
     />
     <span v-if="props.showLabel" class="c-difficulty-badge__label">
       {{ props.difficulty }}

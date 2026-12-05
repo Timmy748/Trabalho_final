@@ -152,6 +152,7 @@ describe('PlanCard', () => {
     expect(wrapper.find('.kubai-icon-layers').exists()).toBe(true);
     expect(wrapper.find('.kubai-icon-shield-check').exists()).toBe(true);
     expect(wrapper.find('.kubai-icon-download').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-badge-verified').attributes('data-variant')).toBe('fill');
 
     const cta = wrapper.get('button.c-button');
     expect(cta.classes()).toContain('is-primary');
@@ -183,6 +184,7 @@ describe('PlanCard', () => {
     const cta = wrapper.get('button.c-button');
     expect(cta.text()).toBe('plano atual');
     expect(cta.attributes('disabled')).toBeDefined();
+    expect(cta.find('.kubai-icon-check').exists()).toBe(true);
 
     await cta.trigger('click');
     expect(wrapper.emitted('subscribe')).toBeUndefined();
@@ -204,8 +206,10 @@ describe('FaqAccordionItem', () => {
     const trigger = wrapper.get('button.c-faq-item__trigger');
     const panel = wrapper.get('.c-faq-item__panel');
     expect(trigger.attributes('aria-expanded')).toBe('false');
+    expect(trigger.attributes('data-kubai-trigger')).toBeDefined();
     expect(panel.attributes('aria-hidden')).toBe('true');
-    expect(wrapper.find('.kubai-icon-chevron-down').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-arrow-down').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-arrow-down').attributes('data-variant')).toBe('fill');
     expect(wrapper.get('.c-faq-item__question').text()).toBe('Como funciona a garantia?');
     expect(wrapper.get('.c-faq-item__answer').text()).toBe(
       'Você tem 7 dias para testar todos os cursos.',

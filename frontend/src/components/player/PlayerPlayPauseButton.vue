@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Pause, Play } from 'kubai-icons-vue';
+import { Pause, Play } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 export type PlayPauseVariant = 'bar' | 'overlay';
@@ -44,6 +44,7 @@ function handleClick(): void {
     :aria-label="ariaLabel"
     :aria-pressed="isPlaying"
     :aria-busy="isLoading ? 'true' : undefined"
+    data-kubai-trigger
     @click="handleClick"
   >
     <span class="c-player-play-btn__icon-wrap" aria-hidden="true">
@@ -54,6 +55,8 @@ function handleClick(): void {
           class="c-player-play-btn__icon"
           :size="iconSize"
           color="currentColor"
+          variant="fill"
+          trigger="parent"
         />
         <Play
           v-else
@@ -61,6 +64,8 @@ function handleClick(): void {
           class="c-player-play-btn__icon"
           :size="iconSize"
           color="currentColor"
+          variant="fill"
+          trigger="parent"
         />
       </Transition>
     </span>

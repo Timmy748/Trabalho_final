@@ -15,7 +15,8 @@ export interface AuthMiddlewares {
 }
 
 const CORS_ALLOWED_METHODS = 'GET, POST, PATCH, PUT, DELETE, OPTIONS, HEAD';
-const CORS_ALLOWED_HEADERS = 'Content-Type, Authorization';
+const CORS_ALLOWED_HEADERS = 'Content-Type, Authorization, Range';
+const CORS_EXPOSED_HEADERS = 'Content-Range, Content-Length, Accept-Ranges';
 
 const parseAllowedOrigins = (corsOrigin: string): readonly string[] =>
   Object.freeze(
@@ -46,6 +47,7 @@ const buildCorsHeaders = (
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': CORS_ALLOWED_METHODS,
     'Access-Control-Allow-Headers': CORS_ALLOWED_HEADERS,
+    'Access-Control-Expose-Headers': CORS_EXPOSED_HEADERS,
     Vary: 'Origin',
   });
 

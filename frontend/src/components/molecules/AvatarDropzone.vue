@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { ImagePlus } from 'kubai-icons-vue';
+import { ImagePlus } from 'kubai-icons-vue/line';
 import { useStateMachine, type TransitionConfig } from '@/machines/create-state-machine';
 
 export interface AvatarDropzoneProps {
@@ -299,6 +299,7 @@ function onDrop(event: DragEvent): void {
     tabindex="0"
     :aria-busy="loading || undefined"
     aria-label="Selecionar foto de perfil"
+    data-kubai-trigger
     @click="openFilePicker"
     @keydown.enter.prevent="openFilePicker"
     @keydown.space.prevent="openFilePicker"
@@ -326,7 +327,7 @@ function onDrop(event: DragEvent): void {
       />
     </div>
     <div v-else class="c-avatar-dropzone__halo">
-      <ImagePlus :size="48" color="var(--accent-primary)" trigger="parent" />
+      <ImagePlus :size="48" color="var(--accent-primary)" variant="fill" trigger="parent" />
     </div>
 
     <p class="c-avatar-dropzone__caption">{{ captionText }}</p>

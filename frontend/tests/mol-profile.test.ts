@@ -34,6 +34,10 @@ describe('ProfileSideTabs', () => {
     const buttons = wrapper.findAll('button.c-profile-tabs__item');
     expect(buttons).toHaveLength(3);
 
+    expect(buttons[0]?.attributes('data-kubai-trigger')).toBeDefined();
+    expect(buttons[0]?.find('.kubai-icon-user').attributes('data-variant')).toBe('fill');
+    expect(buttons[1]?.find('.kubai-icon-settings').attributes('data-variant')).toBe('fill');
+    expect(buttons[2]?.find('.kubai-icon-door-open').attributes('data-variant')).toBe('fill');
     expect(buttons[0]?.classes()).toContain('is-active');
     expect(buttons[0]?.attributes('aria-current')).toBe('page');
     expect(buttons[1]?.classes()).not.toContain('is-active');
@@ -137,6 +141,8 @@ describe('AvatarDropzone', () => {
     const root = wrapper.get('.c-avatar-dropzone');
 
     expect(root.classes()).toContain('is-idle');
+    expect(root.attributes('data-kubai-trigger')).toBeDefined();
+    expect(wrapper.find('.kubai-icon-image-plus').attributes('data-variant')).toBe('fill');
     expect(wrapper.get('.c-avatar-dropzone__caption').text()).toBe(
       'Arraste ou selecione sua foto de perfil',
     );
@@ -148,6 +154,8 @@ describe('AvatarDropzone', () => {
     await root.trigger('dragleave');
     expect(root.classes()).not.toContain('is-dragging');
     expect(root.classes()).toContain('is-idle');
+    expect(root.attributes('data-kubai-trigger')).toBeDefined();
+    expect(wrapper.find('.kubai-icon-image-plus').attributes('data-variant')).toBe('fill');
   });
 
   it('processes valid image file selection, emits events, and renders preview', async () => {

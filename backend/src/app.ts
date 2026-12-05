@@ -11,6 +11,7 @@ import { openDatabase } from './infra/db/connection.ts';
 import { runMigrations } from './infra/db/migrator.ts';
 import { createAppUnitOfWork, type AppUnitOfWork } from './infra/db/registry.ts';
 import { seedAdminUser } from './infra/db/seed-admin.ts';
+import { registerAssetsRoutes } from './modules/assets/index.ts';
 import {
   createAuthMiddlewares,
   createCorsMiddleware,
@@ -126,6 +127,11 @@ export const createApp = (config: EnvConfig, overrides?: AppOverrides): AppInsta
     (current: Router): Router =>
       registerProgressRoutes(current, {
         withUoW,
+        requireAuth: authMiddlewares.requireAuth,
+      }),
+    (current: Router): Router =>
+      registerAssetsRoutes(current, {
+        storage,
         requireAuth: authMiddlewares.requireAuth,
       }),
   ];

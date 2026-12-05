@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, watch } from 'vue';
-import { ChevronDown } from 'kubai-icons-vue';
+import { ArrowDown } from 'kubai-icons-vue/line';
 import { useStateMachine } from '@/machines/create-state-machine';
 
 export interface FaqAccordionItemProps {
@@ -64,13 +64,16 @@ function handleToggle(): void {
       class="c-faq-item__trigger"
       :aria-expanded="isOpen"
       :aria-controls="panelId"
+      data-kubai-trigger
       @click="handleToggle"
     >
       <span class="c-faq-item__question">{{ props.question }}</span>
-      <ChevronDown
+      <ArrowDown
         class="c-faq-item__chevron"
         :size="24"
         color="currentColor"
+        variant="fill"
+        trigger="parent"
         aria-hidden="true"
       />
     </button>

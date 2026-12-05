@@ -231,9 +231,24 @@ describe('PlansPage', () => {
     expect(wrapper.find('.p-plans__feedback').exists()).toBe(false);
   });
 
-  it('displays and dismisses activation feedback banner when authenticated user clicks assinar', async () => {
+  it('subscribes authenticated user via POST /plans/:id/subscribe and updates active plan badge', async () => {
     useAuthSession().setSessionUser(makeUser(null));
-    fetchMock.mockResolvedValueOnce(makeJsonResponse(SAMPLE_PLANS));
+    const updatedUser = makeUser(3, 'Vitalício');
+
+    fetchMock
+      .mockResolvedValueOnce(makeJsonResponse(SAMPLE_PLANS))
+      .mockResolvedValueOnce(
+        makeJsonResponse({
+          id: 99,
+          user_id: 10,
+          plan_id: 3,
+          plan_name: 'Vitalício',
+          payment_value: 1997.99,
+          created_at: '2026-01-01T00:00:00Z',
+          expires_at: '2099-01-01T00:00:00Z',
+        }),
+      )
+      .mockResolvedValueOnce(makeJsonResponse(updatedUser));
 
     const { wrapper, router } = await mountPlansPage();
     const cards = wrapper.findAllComponents(PlanCard);
@@ -242,15 +257,46 @@ describe('PlansPage', () => {
     await flushPromises();
 
     expect(router.currentRoute.value.fullPath).toBe('/planos');
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('http://localhost:3000/plans/3/subscribe');
+    expect(fetchMock.mock.calls[1]?.[1]?.method).toBe('POST');
+    expect(fetchMock.mock.calls[2]?.[0]).toBe('http://localhost:3000/users/me');
+
+    expect(cards[1]?.props('activePlan')).toBe(true);
+    expect(cards[1]?.props('ctaLabel')).toBe('plano atual');
+    expect(cards[1]?.props('disabled')).toBe(true);
+    expect(wrapper.get('.p-plans__active-badge').text()).toBe('Plano atual');
 
     const banner = wrapper.get('.p-plans__feedback');
     expect(banner.attributes('role')).toBe('status');
-    expect(banner.text()).toContain('Ativação do plano Vitalício');
+    expect(banner.text()).toContain('Plano Vitalício ativado');
     expect(banner.text()).toContain('ada@example.com');
     expect(banner.text()).toContain('R$ 1.997,99');
 
     await banner.get('.p-plans__feedback-close').trigger('click');
     expect(wrapper.find('.p-plans__feedback').exists()).toBe(false);
+  });
+
+  it('shows error banner if plan subscription fails', async () => {
+    useAuthSession().setSessionUser(makeUser(null));
+
+    fetchMock
+      .mockResolvedValueOnce(makeJsonResponse(SAMPLE_PLANS))
+      .mockResolvedValueOnce(
+        makeJsonResponse(
+          { error: { code: 'BAD_REQUEST', message: 'Plano indisponível.' } },
+          400,
+        ),
+      );
+
+    const { wrapper } = await mountPlansPage();
+    const cards = wrapper.findAllComponents(PlanCard);
+
+    await cards[1]?.get('button.c-button').trigger('click');
+    await flushPromises();
+
+    const errorBanner = wrapper.get('.p-plans__feedback--error');
+    expect(errorBanner.attributes('role')).toBe('alert');
+    expect(errorBanner.text()).toContain('Plano indisponível.');
   });
 
   it('renders FAQ section and toggles FaqAccordionItem on click', async () => {

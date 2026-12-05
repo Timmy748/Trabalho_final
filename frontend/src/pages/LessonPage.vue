@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { ChevronLeft, ChevronRight, CircleCheck } from 'kubai-icons-vue';
+import { ArrowLeft, ArrowRight, Check } from 'kubai-icons-vue/line';
 import courseCoverSample from '@/assets/figma/course-cover-sample.png';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import DifficultyBadge from '@/components/atoms/DifficultyBadge.vue';
@@ -25,6 +25,7 @@ import {
   usePatchLessonProgress,
   usePostLessonComplete,
 } from '@/composables/api/progress';
+import { resolveAssetUrl } from '@/composables/api/uploads';
 import { useAuthSession } from '@/composables/api/useAuthSession';
 import {
   isApiClientError,
@@ -202,10 +203,9 @@ const videoSrc = computed(() => {
   return useGetLessonStreamUrl(current.slug, 'master.m3u8');
 });
 
-const coverImageSrc = computed(() => {
-  const thumb = course.value?.thumbnailUrl?.trim();
-  return thumb && thumb.length > 0 ? thumb : courseCoverSample;
-});
+const coverImageSrc = computed(
+  () => resolveAssetUrl(course.value?.thumbnailUrl) ?? courseCoverSample,
+);
 
 const readingDurationLabel = computed(() => {
   const duration = lesson.value?.readingDuration;
@@ -549,7 +549,7 @@ watch(
             <div class="p-lesson__video-main">
               <VideoPlayer
                 :src="videoSrc"
-                :poster="course?.thumbnailUrl ?? null"
+                :poster="resolveAssetUrl(course?.thumbnailUrl)"
                 :initial-seek-seconds="initialSeekSeconds"
                 :title="lesson.title"
                 :video-status="lesson.videoStatus"
@@ -564,7 +564,7 @@ watch(
                   @click="goToPreviousLesson"
                 >
                   <template #icon>
-                    <ChevronLeft :size="16" color="currentColor" />
+                    <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                   anterior
                 </BaseButton>
@@ -577,7 +577,7 @@ watch(
                   @click="toggleLessonCompletion"
                 >
                   <template #icon>
-                    <CircleCheck :size="16" color="currentColor" />
+                    <Check :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                   {{ isCurrentLessonCompleted ? 'concluída' : 'marcar como concluído' }}
                 </BaseButton>
@@ -589,7 +589,7 @@ watch(
                   @click="goToNextLesson"
                 >
                   <template #icon>
-                    <ChevronRight :size="16" color="currentColor" />
+                    <ArrowRight :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                   próximo
                 </BaseButton>
@@ -670,7 +670,7 @@ watch(
                   <p class="p-lesson__block-body">{{ block.body }}</p>
                   <img
                     v-if="block.image"
-                    :src="block.image"
+                    :src="resolveAssetUrl(block.image) ?? block.image"
                     :alt="block.title"
                     class="p-lesson__block-image"
                   />
@@ -691,7 +691,7 @@ watch(
                 @click="goToPreviousLesson"
               >
                 <template #icon>
-                  <ChevronLeft :size="16" color="currentColor" />
+                  <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
                 anterior
               </BaseButton>
@@ -704,7 +704,7 @@ watch(
                 @click="toggleLessonCompletion"
               >
                 <template #icon>
-                  <CircleCheck :size="16" color="currentColor" />
+                  <Check :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
                 {{ isCurrentLessonCompleted ? 'concluída' : 'marcar como concluído' }}
               </BaseButton>
@@ -716,7 +716,7 @@ watch(
                 @click="goToNextLesson"
               >
                 <template #icon>
-                  <ChevronRight :size="16" color="currentColor" />
+                  <ArrowRight :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
                 próximo
               </BaseButton>
