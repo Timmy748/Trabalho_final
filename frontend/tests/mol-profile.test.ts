@@ -152,6 +152,70 @@ describe('ProfileSideTabs', () => {
     wrapper.unmount();
   });
 
+  it('positions active clipPath relative to the list container even when list sits below a header offset', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+
+    const itemsWithCourses: readonly ProfileSideTabItem[] = [
+      { id: 'account', label: 'conta', icon: 'account' },
+      { id: 'preferences', label: 'preferencias', icon: 'preferences' },
+      { id: 'plans', label: 'planos', icon: 'plans' },
+      { id: 'courses', label: 'cursos', icon: 'courses' },
+      { id: 'students', label: 'alunos', icon: 'students' },
+      { id: 'logout', label: 'sair', icon: 'logout', intent: 'danger' },
+    ];
+
+    const wrapper = mount(ProfileSideTabs, {
+      props: {
+        items: itemsWithCourses,
+        activeId: 'courses',
+      },
+    });
+
+    const listEl = wrapper.get('.c-profile-tabs__list').element;
+    const buttons = wrapper.findAll('button.c-profile-tabs__item');
+
+    vi.spyOn(listEl, 'getBoundingClientRect').mockReturnValue({
+      top: 160,
+      left: 40,
+      right: 220,
+      bottom: 376,
+      width: 180,
+      height: 216,
+      x: 40,
+      y: 160,
+      toJSON: () => ({}),
+    });
+
+    buttons.forEach((btn, idx) => {
+      vi.spyOn(btn.element, 'getBoundingClientRect').mockReturnValue({
+        top: 160 + idx * 36,
+        left: 40,
+        right: 220,
+        bottom: 160 + (idx + 1) * 36,
+        width: 180,
+        height: 36,
+        x: 40,
+        y: 160 + idx * 36,
+        toJSON: () => ({}),
+      });
+    });
+
+    await wrapper.setProps({ activeId: 'account' });
+    await nextTick();
+    await wrapper.setProps({ activeId: 'courses' });
+    await nextTick();
+
+    const rect = wrapper.get('clipPath rect.c-profile-tabs__clip-rect');
+    const clipY = Number(rect.attributes('y'));
+    const clipHeight = Number(rect.attributes('height'));
+    expect(clipY).toBeGreaterThanOrEqual(0);
+    expect(clipY + clipHeight).toBeLessThanOrEqual(216);
+    expect(clipY).toBeCloseTo(115, 0);
+    expect(wrapper.find('path.c-profile-tabs__track-accent').exists()).toBe(true);
+
+    wrapper.unmount();
+  });
+
   it('snaps SVG wave path immediately when prefers-reduced-motion is enabled', async () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
 

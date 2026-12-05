@@ -37,16 +37,17 @@ const ICON_MAP = {
   logout: DoorOpen,
 } as const;
 
-const DEFAULT_ITEM_HEIGHT = 43;
-const TRACK_WIDTH = 16;
+const DEFAULT_ITEM_HEIGHT = 36;
+const TRACK_WIDTH = 18;
 const BASELINE_X = 2;
 const ACTIVE_AMPLITUDE = 7;
-const ACTIVE_SIGMA = 14;
+const ACTIVE_SIGMA = 9;
 const HOVER_AMPLITUDE = 4;
-const HOVER_SIGMA = 18;
-const CLIP_SEGMENT_HEIGHT = 36;
-const TRAVEL_FLATTEN_DISTANCE = 40;
-const WAVE_SAMPLES = 64;
+const HOVER_SIGMA = 11;
+const CLIP_SEGMENT_HEIGHT = 22;
+const CLIP_HORIZONTAL_BLEED = 24;
+const TRAVEL_FLATTEN_DISTANCE = 36;
+const WAVE_SAMPLES = 72;
 
 const clipPathId = useId();
 const listRef = ref<HTMLDivElement | null>(null);
@@ -85,18 +86,38 @@ function measureLayout(): void {
     return;
   }
 
+  const listRect = listEl.getBoundingClientRect();
+  const useRects = listRect.height > 0;
   const nextCenters: Record<string, number> = {};
   let sumHeight = 0;
 
   for (const item of props.items) {
     const el = itemElements.get(item.id);
-    if (el && el.offsetHeight > 0) {
+    if (!el) {
+      continue;
+    }
+
+    if (useRects) {
+      const btnRect = el.getBoundingClientRect();
+      if (btnRect.height > 0) {
+        nextCenters[item.id] = btnRect.top - listRect.top + btnRect.height / 2;
+        sumHeight += btnRect.height;
+        continue;
+      }
+    }
+
+    if (el.offsetHeight > 0) {
       nextCenters[item.id] = el.offsetTop + el.offsetHeight / 2;
       sumHeight += el.offsetHeight;
     }
   }
 
-  const nextTotalHeight = listEl.offsetHeight > 0 ? listEl.offsetHeight : sumHeight;
+  const nextTotalHeight = useRects
+    ? listRect.height
+    : listEl.offsetHeight > 0
+      ? listEl.offsetHeight
+      : sumHeight;
+
   if (nextTotalHeight > 0) {
     measuredHeight.value = nextTotalHeight;
     measuredCenters.value = nextCenters;
@@ -233,8 +254,8 @@ function tickAnimation(timestamp: number): void {
   rafId = requestAnimationFrame(tickAnimation);
 }
 
-function syncWave(): void {
-  if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
+function syncWave(snapImmediately = false): void {
+  if (snapImmediately || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
     stopAnimation();
     currentActiveY.value = targetActiveY.value;
     currentActiveAmplitude.value = activeItem.value !== null ? ACTIVE_AMPLITUDE : 0;
@@ -260,6 +281,7 @@ watch([targetActiveY, targetHoverY, targetHoverAmplitude], () => {
 watch(
   () => props.activeId,
   () => {
+    measureLayout();
     syncWave();
   },
 );
@@ -269,17 +291,14 @@ watch(
   async () => {
     await nextTick();
     measureLayout();
-    syncWave();
+    syncWave(true);
   },
   { deep: true },
 );
 
 onMounted(() => {
   measureLayout();
-  currentActiveY.value = targetActiveY.value;
-  currentActiveAmplitude.value = activeItem.value !== null ? ACTIVE_AMPLITUDE : 0;
-  currentHoverY.value = targetHoverY.value;
-  currentHoverAmplitude.value = targetHoverAmplitude.value;
+  syncWave(true);
 
   if (typeof ResizeObserver !== 'undefined' && listRef.value) {
     resizeObserver = new ResizeObserver(() => {
@@ -309,7 +328,10 @@ const wavePath = computed(() =>
   }),
 );
 
-const clipRectY = computed(() => Math.max(0, currentActiveY.value - CLIP_SEGMENT_HEIGHT / 2));
+const clipRectY = computed(() => {
+  const maxTop = Math.max(0, totalHeight.value - CLIP_SEGMENT_HEIGHT);
+  return Math.max(0, Math.min(maxTop, currentActiveY.value - CLIP_SEGMENT_HEIGHT / 2));
+});
 
 const accentStrokeColor = computed(() =>
   activeItem.value?.intent === 'danger' ? 'var(--status-danger)' : 'var(--accent-primary)',
@@ -356,6 +378,7 @@ function onItemLeave(id: string): void {
       class="c-profile-tabs__track"
       :width="TRACK_WIDTH"
       :height="totalHeight"
+      :style="{ height: `${totalHeight}px` }"
       :viewBox="viewBox"
       aria-hidden="true"
     >
@@ -363,9 +386,9 @@ function onItemLeave(id: string): void {
         <clipPath :id="clipPathId">
           <rect
             class="c-profile-tabs__clip-rect"
-            x="0"
+            :x="-CLIP_HORIZONTAL_BLEED"
             :y="clipRectY"
-            :width="TRACK_WIDTH"
+            :width="TRACK_WIDTH + CLIP_HORIZONTAL_BLEED * 2"
             :height="CLIP_SEGMENT_HEIGHT"
             rx="2"
           />
@@ -436,17 +459,19 @@ function onItemLeave(id: string): void {
 <style scoped>
 .c-profile-tabs {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   min-width: 146px;
 }
 
 .c-profile-tabs__track {
-  flex: 0 0 16px;
-  width: 16px;
+  flex: 0 0 18px;
+  width: 18px;
+  align-self: flex-start;
   overflow: visible;
 }
 
 .c-profile-tabs__list {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
