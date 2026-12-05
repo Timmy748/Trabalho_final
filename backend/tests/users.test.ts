@@ -85,9 +85,9 @@ const createTestApp = async (fixedNow: Date = FIXED_NOW): Promise<TestApp> => {
 
   const passwordHasher = createPasswordHasherAdapter({
     pepper: TEST_PEPPER,
-    memoryCost: 1024,
-    timeCost: 1,
-    parallelism: 1,
+    cost: 1024,
+    blockSize: 8,
+    parallelization: 1,
   });
 
   // Test auth middlewares simulating `x-test-user` header: "<id>:<role>:<email>"

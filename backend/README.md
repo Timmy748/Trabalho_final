@@ -6,7 +6,7 @@ API RESTful escrita em **TypeScript funcional estrito**, executada diretamente n
 
 ## Pré-requisitos
 
-- **Node.js `v24.11.1+`** (execução nativa de arquivos `.ts`, `node:sqlite` e `crypto.argon2`)
+- **Node.js `v24.11.1+`** (execução nativa de arquivos `.ts`, `node:sqlite` e `node:crypto` `scrypt`)
 - **npm**
 - **FFmpeg e FFprobe** instalados no sistema (`/usr/bin/ffmpeg` e `/usr/bin/ffprobe`)
 
@@ -33,7 +33,7 @@ cp .env.example .env
 | `DB_PATH` | Caminho do arquivo SQLite | `./storage/database.sqlite` |
 | `STORAGE_PATH` | Diretório base para `videos/`, `assets/` e `tmp/` | `./storage` |
 | `MAX_VIDEO_UPLOAD_BYTES` | Limite de tamanho de upload de vídeo (bytes) | `536870912` (512 MB) |
-| `PASSWORD_PEPPER` | Pepper secreto para derivação Argon2id | *Obrigatório em prod* |
+| `PASSWORD_PEPPER` | Pepper secreto para derivação `scrypt` | *Obrigatório em prod* |
 | `JWT_SECRET` | Segredo HMAC-SHA256 (`HS256`) para JWT | *Obrigatório em prod* |
 | `ACCESS_TOKEN_TTL_SECONDS` | Expiração do access token em segundos | `900` (15 min) |
 | `REFRESH_TOKEN_TTL_SECONDS` | Expiração do refresh token em segundos | `604800` (7 dias) |

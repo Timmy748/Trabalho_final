@@ -69,9 +69,9 @@ const createTestHarness = async (options?: {
 
   const passwordHasher = createPasswordHasherAdapter({
     pepper: 'test-pepper-secret',
-    memoryCost: 1024,
-    timeCost: 1,
-    parallelism: 1,
+    cost: 1024,
+    blockSize: 8,
+    parallelization: 1,
   });
 
   const cookieSettings: AuthCookieSettings = {

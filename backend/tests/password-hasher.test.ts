@@ -12,26 +12,26 @@ import {
 const TEST_PEPPER = 'unit-test-pepper-secret-value';
 
 describe('PasswordHasherAdapter', () => {
-  it('generates unique 16-byte salts per hash of the same password in valid PHC format', async () => {
+  it('generates unique 16-byte salts per hash of the same password in scrypt PHC format', async () => {
     const hasher = createPasswordHasherAdapter({
       pepper: TEST_PEPPER,
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
     });
 
     const firstHash = await hasher.hash('StrongPassword!2026');
     const secondHash = await hasher.hash('StrongPassword!2026');
 
     assert.notEqual(firstHash, secondHash);
-    assert.match(firstHash, /^\$argon2id\$v=19\$m=8192,t=1,p=1\$[A-Za-z0-9+/]+\$[A-Za-z0-9+/]+$/);
+    assert.match(firstHash, /^\$scrypt\$v=1\$ln=10,r=8,p=1\$[A-Za-z0-9+/]+\$[A-Za-z0-9+/]+$/);
 
     const parsedFirst = parsePhc(firstHash);
     const parsedSecond = parsePhc(secondHash);
 
-    assert.equal(parsedFirst.algorithm, 'argon2id');
-    assert.equal(parsedFirst.version, 19);
-    assert.deepEqual(parsedFirst.params, { m: 8192, t: 1, p: 1 });
+    assert.equal(parsedFirst.algorithm, 'scrypt');
+    assert.equal(parsedFirst.version, 1);
+    assert.deepEqual(parsedFirst.params, { ln: 10, r: 8, p: 1 });
     assert.equal(parsedFirst.salt.length, 16);
     assert.equal(parsedFirst.hash.length, 32);
     assert.equal(parsedFirst.salt.equals(parsedSecond.salt), false);
@@ -47,9 +47,9 @@ describe('PasswordHasherAdapter', () => {
 
     const hasher = createPasswordHasherAdapter({
       pepper: TEST_PEPPER,
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
     });
 
     const precomposedHash = await hasher.hash('caf\u00e9-secret');
@@ -62,15 +62,15 @@ describe('PasswordHasherAdapter', () => {
   it('enforces the configured pepper so hashes fail verification under a different pepper', async () => {
     const hasherAlpha = createPasswordHasherAdapter({
       pepper: 'pepper-alpha',
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
     });
     const hasherBeta = createPasswordHasherAdapter({
       pepper: 'pepper-beta',
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
     });
 
     const stored = await hasherAlpha.hash('MySecretPhrase#42');
@@ -81,9 +81,9 @@ describe('PasswordHasherAdapter', () => {
 
   it('supports PHC parse/serialize round-trips and validates malformed PHC inputs', () => {
     const parts: PhcParts = {
-      algorithm: 'argon2id',
-      version: 19,
-      params: { m: 19456, t: 2, p: 1 },
+      algorithm: 'scrypt',
+      version: 1,
+      params: { ln: 14, r: 8, p: 1 },
       salt: Buffer.from('0123456789abcdef', 'utf8'),
       hash: Buffer.from('fedcba98765432100123456789abcdef', 'utf8'),
     };
@@ -92,23 +92,23 @@ describe('PasswordHasherAdapter', () => {
     const parsed = parsePhc(serialized);
 
     assert.equal(serializePhc(parsed), serialized);
-    assert.equal(parsed.algorithm, 'argon2id');
-    assert.equal(parsed.version, 19);
-    assert.deepEqual(parsed.params, { m: 19456, t: 2, p: 1 });
+    assert.equal(parsed.algorithm, 'scrypt');
+    assert.equal(parsed.version, 1);
+    assert.deepEqual(parsed.params, { ln: 14, r: 8, p: 1 });
     assert.equal(parsed.salt.equals(parts.salt), true);
     assert.equal(parsed.hash.equals(parts.hash), true);
 
     const malformedInputs = [
       '',
-      'argon2id$v=19$m=8,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=8,t=1,p=1$c29tZXNhbHR2YWx1ZQ',
-      '$argon2id$v=19$m=8,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ$extra',
-      '$argon2id$v=19$m=8,t=1,p=1$c29tZXNhbHQ=$c29tZWhhc2g=',
-      '$argon2id$v=19$m=-1,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=8,m=16$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$__proto__=1,m=8,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$badver$m=8,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=8,t=1,p=1$not valid b64!$c29tZWhhc2h2YWx1ZQ',
+      'scrypt$v=1$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ',
+      '$scrypt$v=1$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ$extra',
+      '$scrypt$v=1$ln=10,r=8,p=1$c29tZXNhbHQ=$c29tZWhhc2g=',
+      '$scrypt$v=1$ln=-1,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$ln=10,ln=12$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$__proto__=1,ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$badver$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$ln=10,r=8,p=1$not valid b64!$c29tZWhhc2h2YWx1ZQ',
     ];
 
     for (const bad of malformedInputs) {
@@ -116,19 +116,19 @@ describe('PasswordHasherAdapter', () => {
     }
   });
 
-  it('verifies hashes generated with older parameters when adapter defaults evolve', async () => {
+  it('verifies hashes generated with older scrypt parameters when adapter defaults evolve', async () => {
     const legacyHasher = createPasswordHasherAdapter({
       pepper: TEST_PEPPER,
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
       hashLength: 32,
     });
     const upgradedHasher = createPasswordHasherAdapter({
       pepper: TEST_PEPPER,
-      memoryCost: 19456,
-      timeCost: 2,
-      parallelism: 1,
+      cost: 16384,
+      blockSize: 8,
+      parallelization: 1,
       hashLength: 32,
     });
 
@@ -140,7 +140,7 @@ describe('PasswordHasherAdapter', () => {
     assert.equal(await upgradedHasher.verify('WrongPass', legacyStored), false);
   });
 
-  it('verifies scrypt PHC hashes using the stored parameters and pepper', async () => {
+  it('verifies versionless scrypt PHC strings as well as versioned ones', async () => {
     const salt = randomBytes(16);
     const peppered = createHmac('sha256', Buffer.from(TEST_PEPPER, 'utf8'))
       .update(normalizePassword('ScryptPassword!9'), 'utf8')
@@ -171,9 +171,9 @@ describe('PasswordHasherAdapter', () => {
   it('returns false safely without throwing on invalid or tampered PHC strings', async () => {
     const hasher = createPasswordHasherAdapter({
       pepper: TEST_PEPPER,
-      memoryCost: 8192,
-      timeCost: 1,
-      parallelism: 1,
+      cost: 1024,
+      blockSize: 8,
+      parallelization: 1,
     });
 
     const validHash = await hasher.hash('TamperTest!123');
@@ -188,11 +188,11 @@ describe('PasswordHasherAdapter', () => {
     const invalidCases = [
       '',
       'not-a-phc-string',
-      '$argon2id$v=99$m=8192,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=99$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
       '$bcrypt$v=2$r=10$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=1,t=1,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=8192,t=1,p=1$c2hvcnQ$c29tZWhhc2h2YWx1ZQ',
-      '$argon2id$v=19$m=8192,t=1,p=1$c29tZXNhbHR2YWx1ZQ$YWI',
+      '$scrypt$v=1$ln=0,r=8,p=1$c29tZXNhbHR2YWx1ZQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$ln=10,r=8,p=1$c2hvcnQ$c29tZWhhc2h2YWx1ZQ',
+      '$scrypt$v=1$ln=10,r=8,p=1$c29tZXNhbHR2YWx1ZQ$YWI',
       validHash.slice(0, -1),
       `${validHash.slice(0, -4)}AAAA`,
       tamperedDigest,
@@ -204,12 +204,10 @@ describe('PasswordHasherAdapter', () => {
   });
 
   it('rejects invalid adapter configuration options up front', () => {
-    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, memoryCost: 0 }));
-    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, timeCost: 0 }));
-    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, parallelism: 0 }));
+    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, cost: 0 }));
+    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, cost: 1000 }));
+    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, blockSize: 0 }));
+    assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, parallelization: 0 }));
     assert.throws(() => createPasswordHasherAdapter({ pepper: TEST_PEPPER, hashLength: 3 }));
-    assert.throws(() =>
-      createPasswordHasherAdapter({ pepper: TEST_PEPPER, memoryCost: 4, parallelism: 1 }),
-    );
   });
 });

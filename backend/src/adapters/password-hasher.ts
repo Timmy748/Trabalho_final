@@ -1,7 +1,4 @@
-import * as nodeCrypto from 'node:crypto';
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-
-export type Argon2Variant = 'argon2id' | 'argon2i' | 'argon2d';
 
 export interface PhcParts {
   readonly algorithm: string;
@@ -13,9 +10,13 @@ export interface PhcParts {
 
 export interface PasswordHasherOptions {
   readonly pepper: string;
-  readonly memoryCost?: number | undefined;
-  readonly timeCost?: number | undefined;
-  readonly parallelism?: number | undefined;
+  /** scrypt CPU/memory cost N (must be a power of 2 >= 2, default 16384 = 2^14). */
+  readonly cost?: number | undefined;
+  /** scrypt block size r (default 8). */
+  readonly blockSize?: number | undefined;
+  /** scrypt parallelization factor p (default 1). */
+  readonly parallelization?: number | undefined;
+  /** Derived key length in bytes (default 32). */
   readonly hashLength?: number | undefined;
 }
 
@@ -24,47 +25,31 @@ export interface PasswordHasherAdapter {
   readonly verify: (password: string, storedHash: string) => Promise<boolean>;
 }
 
-interface Argon2Parameters {
-  readonly message: Buffer;
-  readonly nonce: Buffer;
-  readonly parallelism: number;
-  readonly tagLength: number;
-  readonly memory: number;
-  readonly passes: number;
-}
-
-type Argon2Callback = (error: Error | null, derivedKey: Buffer) => void;
-type NativeArgon2Fn = (
-  algorithm: Argon2Variant,
-  parameters: Argon2Parameters,
-  callback: Argon2Callback,
-) => void;
-
-const DEFAULT_MEMORY_COST = 19456;
-const DEFAULT_TIME_COST = 2;
-const DEFAULT_PARALLELISM = 1;
+const DEFAULT_SCRYPT_COST = 16384; // 2^14
+const DEFAULT_SCRYPT_BLOCK_SIZE = 8;
+const DEFAULT_SCRYPT_PARALLELIZATION = 1;
 const DEFAULT_HASH_LENGTH = 32;
 const SALT_LENGTH_BYTES = 16;
-const ARGON2_VERSION = 19;
+const SCRYPT_PHC_VERSION = 1;
 
 const ALGORITHM_PATTERN = /^[a-z0-9-]+$/;
 const PARAM_KEY_PATTERN = /^[a-z0-9-]+$/;
 const NON_NEGATIVE_INT_PATTERN = /^(?:0|[1-9]\d*)$/;
 const UNPAD_BASE64_PATTERN = /^[A-Za-z0-9+/]+$/;
 
-const getNativeArgon2 = (): NativeArgon2Fn => {
-  const maybeArgon2 = (nodeCrypto as unknown as { readonly argon2?: NativeArgon2Fn }).argon2;
-  if (typeof maybeArgon2 !== 'function') {
-    throw new Error('Native crypto.argon2 is unavailable in this Node.js runtime');
-  }
-  return maybeArgon2;
-};
-
 const assertPositiveInt = (value: number, name: string): number => {
   if (!Number.isSafeInteger(value) || value <= 0) {
     throw new Error(`Invalid ${name}: expected positive safe integer, got ${String(value)}`);
   }
   return value;
+};
+
+const computeLog2Cost = (cost: number): number => {
+  assertPositiveInt(cost, 'cost');
+  if (cost < 2 || (cost & (cost - 1)) !== 0) {
+    throw new Error(`Invalid cost: must be a power of 2 >= 2, got ${String(cost)}`);
+  }
+  return Math.log2(cost);
 };
 
 const encodeBase64NoPad = (bytes: Uint8Array): string =>
@@ -154,7 +139,7 @@ export const normalizePassword = (raw: string): string => raw.normalize('NFKC');
 
 /**
  * Cryptographically binds the normalized password to the configured pepper
- * via HMAC-SHA256 prior to key derivation.
+ * via HMAC-SHA256 prior to scrypt key derivation.
  */
 const applyPepper = (normalizedPassword: string, pepper: string): Buffer =>
   createHmac('sha256', Buffer.from(pepper, 'utf8'))
@@ -238,21 +223,6 @@ export const parsePhc = (phcString: string): PhcParts => {
   });
 };
 
-const deriveArgon2Key = (
-  algorithm: Argon2Variant,
-  parameters: Argon2Parameters,
-): Promise<Buffer> =>
-  new Promise((resolve, reject) => {
-    const argon2Fn = getNativeArgon2();
-    argon2Fn(algorithm, parameters, (error, derivedKey) => {
-      if (error !== null) {
-        reject(error);
-        return;
-      }
-      resolve(derivedKey);
-    });
-  });
-
 const deriveScryptKey = (
   secret: Buffer,
   salt: Buffer,
@@ -278,90 +248,65 @@ const deriveScryptKey = (
     );
   });
 
-const isArgon2Algorithm = (algorithm: string): algorithm is Argon2Variant =>
-  algorithm === 'argon2id' || algorithm === 'argon2i' || algorithm === 'argon2d';
-
 const deriveKeyFromParsedPhc = async (
   pepperedSecret: Buffer,
   parsed: PhcParts,
 ): Promise<Buffer | undefined> => {
-  if (isArgon2Algorithm(parsed.algorithm)) {
-    if (parsed.version !== undefined && parsed.version !== ARGON2_VERSION) {
-      return undefined;
-    }
-
-    const memory = getParam(parsed.params, 'm');
-    const passes = getParam(parsed.params, 't');
-    const parallelism = getParam(parsed.params, 'p');
-    if (
-      memory === undefined ||
-      passes === undefined ||
-      parallelism === undefined ||
-      parallelism < 1 ||
-      passes < 1 ||
-      memory < 8 * parallelism ||
-      parsed.salt.length < 8 ||
-      parsed.hash.length < 4
-    ) {
-      return undefined;
-    }
-
-    return deriveArgon2Key(parsed.algorithm, {
-      message: pepperedSecret,
-      nonce: parsed.salt,
-      memory,
-      passes,
-      parallelism,
-      tagLength: parsed.hash.length,
-    });
+  if (parsed.algorithm !== 'scrypt') {
+    return undefined;
+  }
+  if (parsed.version !== undefined && parsed.version !== SCRYPT_PHC_VERSION) {
+    return undefined;
   }
 
-  if (parsed.algorithm === 'scrypt') {
-    const ln = getParam(parsed.params, 'ln');
-    const blockSize = getParam(parsed.params, 'r');
-    const parallelization = getParam(parsed.params, 'p');
-    if (
-      ln === undefined ||
-      blockSize === undefined ||
-      parallelization === undefined ||
-      ln < 1 ||
-      ln > 30 ||
-      blockSize < 1 ||
-      parallelization < 1 ||
-      parsed.hash.length < 1
-    ) {
-      return undefined;
-    }
-    const cost = 2 ** ln;
-    return deriveScryptKey(
-      pepperedSecret,
-      parsed.salt,
-      parsed.hash.length,
-      cost,
-      blockSize,
-      parallelization,
-    );
+  const ln = getParam(parsed.params, 'ln');
+  const blockSize = getParam(parsed.params, 'r');
+  const parallelization = getParam(parsed.params, 'p');
+  if (
+    ln === undefined ||
+    blockSize === undefined ||
+    parallelization === undefined ||
+    ln < 1 ||
+    ln > 30 ||
+    blockSize < 1 ||
+    parallelization < 1 ||
+    parsed.salt.length < 8 ||
+    parsed.hash.length < 4
+  ) {
+    return undefined;
   }
 
-  return undefined;
+  const cost = 2 ** ln;
+  return deriveScryptKey(
+    pepperedSecret,
+    parsed.salt,
+    parsed.hash.length,
+    cost,
+    blockSize,
+    parallelization,
+  );
 };
 
 /**
  * Creates an immutable functional `PasswordHasherAdapter` using native `node:crypto`
- * (`crypto.argon2` with `argon2id`), per-password 16-byte random salts, NFKC normalization,
- * HMAC-SHA256 pepper binding, and PHC string serialization.
+ * `scrypt`, per-password 16-byte random salts, Unicode NFKC normalization,
+ * HMAC-SHA256 pepper binding, and PHC-formatted serialization (`$scrypt$v=1$ln=...,r=...,p=...$salt$hash`).
  */
 export const createPasswordHasherAdapter = (
   options: PasswordHasherOptions,
 ): PasswordHasherAdapter => {
-  const memoryCost = assertPositiveInt(options.memoryCost ?? DEFAULT_MEMORY_COST, 'memoryCost');
-  const timeCost = assertPositiveInt(options.timeCost ?? DEFAULT_TIME_COST, 'timeCost');
-  const parallelism = assertPositiveInt(options.parallelism ?? DEFAULT_PARALLELISM, 'parallelism');
+  const cost = options.cost ?? DEFAULT_SCRYPT_COST;
+  const logCost = computeLog2Cost(cost);
+  const blockSize = assertPositiveInt(
+    options.blockSize ?? DEFAULT_SCRYPT_BLOCK_SIZE,
+    'blockSize',
+  );
+  const parallelization = assertPositiveInt(
+    options.parallelization ?? DEFAULT_SCRYPT_PARALLELIZATION,
+    'parallelization',
+  );
   const hashLength = assertPositiveInt(options.hashLength ?? DEFAULT_HASH_LENGTH, 'hashLength');
 
-  if (memoryCost < 8 * parallelism) {
-    throw new Error('Invalid memoryCost: must be at least 8 * parallelism');
-  }
   if (hashLength < 4) {
     throw new Error('Invalid hashLength: must be at least 4 bytes');
   }
@@ -372,19 +317,19 @@ export const createPasswordHasherAdapter = (
     const normalized = normalizePassword(password);
     const peppered = applyPepper(normalized, pepper);
     const salt = randomBytes(SALT_LENGTH_BYTES);
-    const derivedKey = await deriveArgon2Key('argon2id', {
-      message: peppered,
-      nonce: salt,
-      memory: memoryCost,
-      passes: timeCost,
-      parallelism,
-      tagLength: hashLength,
-    });
+    const derivedKey = await deriveScryptKey(
+      peppered,
+      salt,
+      hashLength,
+      cost,
+      blockSize,
+      parallelization,
+    );
 
     return serializePhc({
-      algorithm: 'argon2id',
-      version: ARGON2_VERSION,
-      params: { m: memoryCost, t: timeCost, p: parallelism },
+      algorithm: 'scrypt',
+      version: SCRYPT_PHC_VERSION,
+      params: { ln: logCost, r: blockSize, p: parallelization },
       salt,
       hash: derivedKey,
     });

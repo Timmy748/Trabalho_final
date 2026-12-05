@@ -3,14 +3,14 @@
 Todos os serviços externos, criptográficos e de I/O são isolados atrás de interfaces imutáveis (Ports & Adapters).
 
 ## 1. PasswordHasherAdapter (`src/adapters/password-hasher.ts`)
-- Implementado utilizando exclusivamente `node:crypto` (`crypto.argon2` se disponível na versão do Node 24, ou `crypto.scrypt`).
+- Implementado utilizando exclusivamente `node:crypto` (`crypto.scrypt`).
 - **Salt + Pepper**:
   - Salt criptograficamente aleatório por senha via `crypto.randomBytes`.
   - Aplicação de `pepper` secreto carregado via variável de ambiente antes da derivação da chave.
 - **Normalização e Formato PHC**:
   - Função pura de normalização de senha (Unicode **NFKC** via `password.normalize('NFKC')`).
-  - Funções puras `serializePhc(...)` e `parsePhc(hash)` seguindo o padrão PHC:
-    `$algoritmo$v=19$m=...,t=...,p=...$saltBase64$hashBase64`
+  - Funções puras `serializePhc(...)` e `parsePhc(hash)` seguindo o padrão PHC estilo Argon2:
+    `$scrypt$v=1$ln=...,r=...,p=...$saltBase64$hashBase64`
   - Comparação em tempo constante via `crypto.timingSafeEqual`.
   - Suporte à evolução de parâmetros sem quebrar hashes antigos (o `verify` lê os parâmetros diretamente do hash armazenado).
 
