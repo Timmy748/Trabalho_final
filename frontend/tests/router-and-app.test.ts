@@ -163,4 +163,134 @@ describe('App router and application shell', () => {
     expect(router.currentRoute.value.path).toBe('/cursos');
     expect(session.user.value?.username).toBe('timmy');
   });
+
+  it('guards /admin/* routes for guests and students and allows admins onto admin pages', async () => {
+    const adminUserDto = {
+      id: 1,
+      email: 'admin@example.com',
+      username: 'admin_user',
+      profile_picture: null,
+      preferences: {},
+      role: 'admin' as const,
+      active: true,
+      created_at: '2026-12-01T10:00:00.000-03:00',
+      updated_at: '2026-12-01T10:00:00.000-03:00',
+      active_plan: null,
+    };
+    let currentMockMe: typeof adminUserDto | null = null;
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/users/me')) {
+        if (currentMockMe !== null) {
+          return Promise.resolve(jsonResponse(currentMockMe));
+        }
+        return Promise.resolve(
+          jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No auth' } }, 401),
+        );
+      }
+      if (url.endsWith('/auth/refresh')) {
+        return Promise.resolve(
+          jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No refresh' } }, 401),
+        );
+      }
+      if (url.endsWith('/plans')) {
+        return Promise.resolve(jsonResponse([]));
+      }
+      if (url.endsWith('/categories')) {
+        return Promise.resolve(jsonResponse({ categories: [] }));
+      }
+      if (url.includes('/courses/vue-3/modules')) {
+        return Promise.resolve(jsonResponse({ modules: [] }));
+      }
+      if (url.endsWith('/courses/vue-3')) {
+        return Promise.resolve(
+          jsonResponse({
+            id: 1,
+            name: 'Vue 3',
+            slug: 'vue-3',
+            description: 'Curso Vue',
+            thumbnailUrl: null,
+            categoryIds: [],
+            categories: [],
+            modules: [],
+            createdAt: '2026-12-01T10:00:00.000-03:00',
+            updatedAt: '2026-12-01T10:00:00.000-03:00',
+          }),
+        );
+      }
+      if (url.includes('/courses')) {
+        return Promise.resolve(jsonResponse({ courses: [] }));
+      }
+      if (url.includes('/users')) {
+        return Promise.resolve(
+          jsonResponse({ items: [], total: 0, page: 1, limit: 12, total_pages: 0 }),
+        );
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const guestRouter = createAppRouter(createMemoryHistory());
+    await guestRouter.push('/admin/cursos');
+    await guestRouter.isReady();
+    expect(guestRouter.currentRoute.value.path).toBe('/entrar');
+
+    session.setSessionUser({
+      id: 9,
+      email: 'student@example.com',
+      username: 'student_user',
+      profile_picture: null,
+      preferences: {},
+      role: 'student',
+      active: true,
+      created_at: '2026-12-01T10:00:00.000-03:00',
+      updated_at: '2026-12-01T10:00:00.000-03:00',
+      active_plan: null,
+    });
+    const studentRouter = createAppRouter(createMemoryHistory());
+    await studentRouter.push('/admin/planos');
+    await studentRouter.isReady();
+    expect(studentRouter.currentRoute.value.path).toBe('/cursos');
+
+    currentMockMe = adminUserDto;
+    session.setSessionUser(adminUserDto);
+
+    const adminRouter = createAppRouter(createMemoryHistory());
+    await adminRouter.push('/admin');
+    await adminRouter.isReady();
+    expect(adminRouter.currentRoute.value.path).toBe('/admin/cursos');
+
+    const wrapper = mount(App, {
+      global: { plugins: [adminRouter] },
+    });
+    await flushPromises();
+
+    expect(adminRouter.currentRoute.value.name).toBe('admin-courses');
+    await adminRouter.push('/admin/planos');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-plans');
+
+    await adminRouter.push('/admin/cursos/novo');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-course-create');
+
+    await adminRouter.push('/admin/cursos/vue-3');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-course-edit');
+
+    await adminRouter.push('/admin/modulos/5/aulas/nova');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-lesson-create');
+
+    await adminRouter.push('/admin/aulas/aula-1');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-lesson-edit');
+
+    await adminRouter.push('/admin/alunos');
+    await flushPromises();
+    expect(adminRouter.currentRoute.value.name).toBe('admin-students');
+
+    wrapper.unmount();
+  });
 });
