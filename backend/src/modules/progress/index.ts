@@ -16,6 +16,7 @@ export {
 export { registerProgressRoutes, type ProgressRoutesDeps } from './routes.js';
 export {
   courseIdParamSchema,
+  courseProgressSlugParamSchema,
   lessonIdParamSchema,
   updateWatchedSecondsBodySchema,
 } from './schemas.js';

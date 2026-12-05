@@ -4,6 +4,10 @@ export const courseIdParamSchema = schema({
   course_id: numberField({ coerce: true, int: true, positive: true }),
 });
 
+export const courseProgressSlugParamSchema = schema({
+  slug: numberField({ coerce: true, int: true, positive: true }),
+});
+
 export const lessonIdParamSchema = schema({
   lesson_id: numberField({ coerce: true, int: true, positive: true }),
 });

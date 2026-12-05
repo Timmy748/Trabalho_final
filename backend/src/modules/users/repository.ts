@@ -14,10 +14,11 @@ export interface CreateUserRecord {
   readonly passwordHash: string;
   readonly profilePicture?: string | null;
   readonly preferences?: UserPreferences;
-  readonly role?: UserRole;
+  readonly role?: string;
   readonly active?: boolean;
-  readonly createdAt: string;
-  readonly updatedAt: string;
+  readonly createdAt?: string;
+  readonly updatedAt?: string;
+  readonly nowIso?: string;
 }
 
 export interface UpdateUserProfileRecord {
@@ -172,17 +173,32 @@ export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
   };
 
   const findByEmail = (email: string): UserEntity | null => {
+    const normalizedEmail = email.trim().toLowerCase();
     const row = db
-      .prepare(`SELECT ${USER_SELECT_COLUMNS} FROM users WHERE email = ?`)
-      .get(email) as SqliteRow | undefined;
+      .prepare(`SELECT ${USER_SELECT_COLUMNS} FROM users WHERE LOWER(email) = LOWER(?)`)
+      .get(normalizedEmail) as SqliteRow | undefined;
 
     return row !== undefined ? mapUserRow(row) : null;
   };
 
   const createUser = (input: CreateUserRecord): UserEntity => {
+    const normalizedEmail = input.email.trim().toLowerCase();
     const preferencesJson = JSON.stringify(input.preferences ?? {});
-    const role: UserRole = input.role ?? 'student';
+    const role: UserRole =
+      input.role === undefined || input.role === 'student'
+        ? 'student'
+        : input.role === 'admin'
+          ? 'admin'
+          : ((): never => {
+              throw new Error(`Invalid user role: "${input.role}"`);
+            })();
     const active = fromBool(input.active ?? true);
+    const createdAt = input.createdAt ?? input.nowIso;
+    const updatedAt = input.updatedAt ?? input.nowIso ?? createdAt;
+
+    if (createdAt === undefined || updatedAt === undefined) {
+      throw new Error('CreateUserRecord requires createdAt/updatedAt or nowIso');
+    }
 
     const result = db
       .prepare(
@@ -191,15 +207,15 @@ export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
-        input.email,
+        normalizedEmail,
         input.username,
         input.passwordHash,
         input.profilePicture ?? null,
         preferencesJson,
         role,
         active,
-        input.createdAt,
-        input.updatedAt,
+        createdAt,
+        updatedAt,
       );
 
     const created = findById(Number(result.lastInsertRowid));

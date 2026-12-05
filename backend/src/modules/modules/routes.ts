@@ -10,6 +10,7 @@ import {
 import type { ModulesListDto } from './dtos.js';
 import {
   courseIdParamSchema,
+  courseModulesSlugParamSchema,
   createModuleBodySchema,
   moduleIdParamSchema,
   reorderModulesBodySchema,
@@ -45,15 +46,16 @@ export const registerModulesRoutes = <TState = RouteState>(
   const reorderModules = createReorderModulesUseCase({ withUoW: deps.withUoW, ...nowExtra });
   const deleteModule = createDeleteModuleUseCase({ withUoW: deps.withUoW });
 
+  // Share the `:slug` param name with GET /courses/:slug on the GET Radix tree.
   const withListRoute = (current: Router): Router =>
-    get<typeof courseIdParamSchema, undefined, undefined, TState>(
+    get<typeof courseModulesSlugParamSchema, undefined, undefined, TState>(
       current,
-      '/courses/:course_id/modules',
+      '/courses/:slug/modules',
       {
-        paramsSchema: courseIdParamSchema,
+        paramsSchema: courseModulesSlugParamSchema,
         middlewares: [deps.requireAuth],
         handler: async (ctx) => {
-          const modules = await listModules(ctx.params.course_id);
+          const modules = await listModules(ctx.params.slug);
           const body: ModulesListDto = Object.freeze({ modules });
           return { status: 200, body };
         },

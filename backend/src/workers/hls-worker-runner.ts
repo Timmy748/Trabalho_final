@@ -103,6 +103,8 @@ export const processHlsJob = async (
       outputDir: payload.outputDir,
     });
 
+    await rm(payload.tempFilePath, { force: true });
+
     markLessonReady(
       openDb,
       payload.dbPath,
