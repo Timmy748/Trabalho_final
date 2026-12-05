@@ -1,4 +1,4 @@
-import { numberField, schema, stringField } from '../../core/schema/index.js';
+import { numberField, schema, stringField } from '../../core/schema/index.ts';
 
 export const categoryIdParamSchema = schema({
   category_id: numberField({ coerce: true, int: true, positive: true }),

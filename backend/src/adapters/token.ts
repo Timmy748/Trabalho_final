@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT, errors as joseErrors, jwtVerify, type JWTPayload } from 'jose';
-import { type AppError, unauthorizedError } from '../shared/errors.js';
-import { type Result, err, ok } from '../shared/result.js';
+import { type AppError, unauthorizedError } from '../shared/errors.ts';
+import { type Result, err, ok } from '../shared/result.ts';
 
 export {
   ACCESS_TOKEN_COOKIE,
@@ -14,7 +14,7 @@ export {
   type AuthCookieTokens,
   type ClearAuthCookieConfig,
   type CookieOptions,
-} from './cookies.js';
+} from './cookies.ts';
 
 export interface AccessTokenPayload {
   readonly sub: number;

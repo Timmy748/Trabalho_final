@@ -1,9 +1,9 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { allMigrations } from '../../../migrations/index.js';
-import { loadEnvConfig } from '../../config/env.js';
-import { openDatabase } from './connection.js';
-import { runMigrations } from './migrator.js';
+import { allMigrations } from '../../../migrations/index.ts';
+import { loadEnvConfig } from '../../config/env.ts';
+import { openDatabase } from './connection.ts';
+import { runMigrations } from './migrator.ts';
 
 export const executeMigrationsCli = (): readonly string[] => {
   const env = loadEnvConfig();

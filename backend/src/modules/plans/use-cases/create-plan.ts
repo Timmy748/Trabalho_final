@@ -1,6 +1,6 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { CreatePlanInput, PlanDto } from '../dtos.js';
-import type { PlansUoW } from '../repository.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { CreatePlanInput, PlanDto } from '../dtos.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface CreatePlanDeps {
   readonly withUoW: PlansUoW;

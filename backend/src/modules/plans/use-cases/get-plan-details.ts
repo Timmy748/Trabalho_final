@@ -1,6 +1,6 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { PlanDetailsDto } from '../dtos.js';
-import type { PlansUoW } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { PlanDetailsDto } from '../dtos.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface GetPlanDetailsDeps {
   readonly withUoW: PlansUoW;

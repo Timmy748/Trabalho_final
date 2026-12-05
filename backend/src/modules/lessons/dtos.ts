@@ -1,4 +1,4 @@
-import type { ByteRange } from '../../adapters/storage.js';
+import type { ByteRange } from '../../adapters/storage.ts';
 
 export interface ContentBlockDto {
   readonly title: string;

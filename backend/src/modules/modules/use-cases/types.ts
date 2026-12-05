@@ -1,5 +1,5 @@
-import type { UoWTransactionMode } from '../../../infra/db/uow.js';
-import type { ModulesRepository } from '../repository.js';
+import type { UoWTransactionMode } from '../../../infra/db/uow.ts';
+import type { ModulesRepository } from '../repository.ts';
 
 export interface ModulesUoWRepos {
   readonly modules: ModulesRepository;

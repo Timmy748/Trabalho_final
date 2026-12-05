@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { badRequestError, notFoundError } from '../../shared/errors.js';
-import type { ModuleDto } from './dtos.js';
+import { badRequestError, notFoundError } from '../../shared/errors.ts';
+import type { ModuleDto } from './dtos.ts';
 
 export interface CreateModuleRecordInput {
   readonly courseId: number;

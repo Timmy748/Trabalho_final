@@ -1,4 +1,4 @@
-import { migrate } from '../src/infra/db/migrator.js';
+import { migrate } from '../src/infra/db/migrator.ts';
 
 export const migration007CreateCategories = migrate({
   id: '007_create_categories',

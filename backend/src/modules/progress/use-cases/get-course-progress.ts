@@ -1,6 +1,6 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { CourseProgressDto, GetCourseProgressInputDto } from '../dtos.js';
-import type { ProgressUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { CourseProgressDto, GetCourseProgressInputDto } from '../dtos.ts';
+import type { ProgressUnitOfWork } from './types.ts';
 
 export interface GetCourseProgressDeps {
   readonly withUoW: ProgressUnitOfWork;

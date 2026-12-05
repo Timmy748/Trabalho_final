@@ -23,8 +23,8 @@ import {
   union,
   withDefault,
   type Infer,
-} from '../src/core/schema/index.js';
-import { isAppError } from '../src/shared/errors.js';
+} from '../src/core/schema/index.ts';
+import { isAppError } from '../src/shared/errors.ts';
 
 type Expect<T extends true> = T;
 type Equal<A, B> =

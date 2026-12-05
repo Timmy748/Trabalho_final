@@ -1,4 +1,4 @@
-import type { PasswordHasherAdapter } from '../../adapters/password-hasher.js';
+import type { PasswordHasherAdapter } from '../../adapters/password-hasher.ts';
 import {
   REFRESH_TOKEN_COOKIE,
   parseCookies,
@@ -7,21 +7,21 @@ import {
   type AuthCookieConfig,
   type ClearAuthCookieConfig,
   type TokenAdapter,
-} from '../../adapters/token.js';
-import { post, type Router } from '../../core/router/router.js';
-import type { UnitOfWork } from '../../infra/db/uow.js';
-import { unauthorizedError } from '../../shared/errors.js';
+} from '../../adapters/token.ts';
+import { post, type Router } from '../../core/router/router.ts';
+import type { UnitOfWork } from '../../infra/db/uow.ts';
+import { unauthorizedError } from '../../shared/errors.ts';
 import type {
   AuthCookieSettings,
   AuthRepositoryRegistry,
   AuthState,
-} from './dtos.js';
-import { createAuthMiddlewares } from './middlewares.js';
-import { loginBodySchema, refreshBodySchema, registerBodySchema } from './schemas.js';
-import { createLoginUseCase } from './use-cases/login.js';
-import { createLogoutUseCase } from './use-cases/logout.js';
-import { createRefreshUseCase } from './use-cases/refresh.js';
-import { createRegisterUseCase } from './use-cases/register.js';
+} from './dtos.ts';
+import { createAuthMiddlewares } from './middlewares.ts';
+import { loginBodySchema, refreshBodySchema, registerBodySchema } from './schemas.ts';
+import { createLoginUseCase } from './use-cases/login.ts';
+import { createLogoutUseCase } from './use-cases/logout.ts';
+import { createRefreshUseCase } from './use-cases/refresh.ts';
+import { createRegisterUseCase } from './use-cases/register.ts';
 
 export interface AuthRoutesDeps<
   TRegistry extends AuthRepositoryRegistry = AuthRepositoryRegistry,

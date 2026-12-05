@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { parseJsonColumn, toBool } from '../../infra/db/helpers.js';
+import { parseJsonColumn, toBool } from '../../infra/db/helpers.ts';
 import type {
   AuthUsersPort,
   CreateAuthUserInput,
@@ -7,7 +7,7 @@ import type {
   RefreshTokenRecord,
   RefreshTokensRepository,
   UserAuthRecord,
-} from './dtos.js';
+} from './dtos.ts';
 
 type SqliteRow = Readonly<Record<string, SQLOutputValue>>;
 

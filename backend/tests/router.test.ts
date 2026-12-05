@@ -16,15 +16,15 @@ import {
   put,
   type Middleware,
   type Router,
-} from '../src/core/router/router.js';
+} from '../src/core/router/router.ts';
 import {
   arrayOf,
   numberField,
   optional,
   schema,
   stringField,
-} from '../src/core/schema/index.js';
-import { conflictError, unauthorizedError } from '../src/shared/errors.js';
+} from '../src/core/schema/index.ts';
+import { conflictError, unauthorizedError } from '../src/shared/errors.ts';
 
 interface TestServer {
   readonly baseUrl: string;

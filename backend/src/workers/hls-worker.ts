@@ -1,5 +1,5 @@
 import { isMainThread, workerData } from 'node:worker_threads';
-import { processHlsJob, type HlsWorkerPayload } from './hls-worker-runner.js';
+import { processHlsJob, type HlsWorkerPayload } from './hls-worker-runner.ts';
 
 const isValidPayload = (value: unknown): value is HlsWorkerPayload => {
   if (typeof value !== 'object' || value === null) {

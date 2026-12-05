@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { nowSaoPauloIso } from '../../shared/time.js';
+import { nowSaoPauloIso } from '../../shared/time.ts';
 
 export interface Migration {
   readonly id: string;

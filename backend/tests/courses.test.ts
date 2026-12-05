@@ -5,16 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { allMigrations } from '../migrations/index.js';
+import { allMigrations } from '../migrations/index.ts';
 import {
   createRequestListener,
   createRouter,
   type Middleware,
   type Router,
-} from '../src/core/router/router.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
+} from '../src/core/router/router.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
 import {
   createCoursesRepository,
   registerCoursesRoutes,
@@ -22,8 +22,8 @@ import {
   type CourseDto,
   type CoursesListDto,
   type PublishCourseLessonsResultDto,
-} from '../src/modules/courses/index.js';
-import { forbiddenError, unauthorizedError } from '../src/shared/errors.js';
+} from '../src/modules/courses/index.ts';
+import { forbiddenError, unauthorizedError } from '../src/shared/errors.ts';
 
 interface TestAuthState {
   readonly auth: {

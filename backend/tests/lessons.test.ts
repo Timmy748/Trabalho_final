@@ -5,25 +5,25 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { allMigrations } from '../migrations/index.js';
-import { createStorageAdapter, type StorageAdapter } from '../src/adapters/storage.js';
+import { allMigrations } from '../migrations/index.ts';
+import { createStorageAdapter, type StorageAdapter } from '../src/adapters/storage.ts';
 import {
   createRequestListener,
   createRouter,
   type Middleware,
   type Router,
-} from '../src/core/router/router.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
+} from '../src/core/router/router.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
 import {
   createLessonsRepository,
   registerLessonsCrudRoutes,
   type BulkPublishLessonsResultDto,
   type LessonDto,
   type ReorderLessonsResultDto,
-} from '../src/modules/lessons/index.js';
-import { forbiddenError, unauthorizedError } from '../src/shared/errors.js';
+} from '../src/modules/lessons/index.ts';
+import { forbiddenError, unauthorizedError } from '../src/shared/errors.ts';
 
 interface TestAuthState {
   readonly auth: {

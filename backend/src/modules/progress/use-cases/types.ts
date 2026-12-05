@@ -1,5 +1,5 @@
-import type { UoWTransactionMode } from '../../../infra/db/uow.js';
-import type { ProgressRepository } from '../repository.js';
+import type { UoWTransactionMode } from '../../../infra/db/uow.ts';
+import type { ProgressRepository } from '../repository.ts';
 
 export interface ProgressUoWRepos {
   readonly progress: ProgressRepository;

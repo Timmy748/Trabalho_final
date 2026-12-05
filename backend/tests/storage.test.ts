@@ -8,8 +8,8 @@ import {
   createStorageAdapter,
   getVideoContentType,
   type StorageAdapter,
-} from '../src/adapters/storage.js';
-import { isAppError } from '../src/shared/errors.js';
+} from '../src/adapters/storage.ts';
+import { isAppError } from '../src/shared/errors.ts';
 
 const readStreamToBuffer = async (stream: NodeJS.ReadableStream): Promise<Buffer> => {
   const readNext = async (

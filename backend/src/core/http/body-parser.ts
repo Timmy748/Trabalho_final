@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http';
-import { badRequestError, payloadTooLargeError } from '../../shared/errors.js';
-import type { DefaultQuery } from './types.js';
+import { badRequestError, payloadTooLargeError } from '../../shared/errors.ts';
+import type { DefaultQuery } from './types.ts';
 
 export interface ParsedRequestUrl {
   readonly pathname: string;

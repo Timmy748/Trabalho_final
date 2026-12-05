@@ -20,17 +20,17 @@ export {
   type RefreshTokensRepository,
   type RegisterInput,
   type UserAuthRecord,
-} from './dtos.js';
+} from './dtos.ts';
 export {
   createAuthMiddlewares,
   createCorsMiddleware,
   type AuthMiddlewares,
-} from './middlewares.js';
+} from './middlewares.ts';
 export {
   createAuthUsersSqlRepository,
   createRefreshTokensRepository,
-} from './repository.js';
-export { registerAuthRoutes, type AuthRoutesDeps } from './routes.js';
+} from './repository.ts';
+export { registerAuthRoutes, type AuthRoutesDeps } from './routes.ts';
 export {
   loginBodySchema,
   refreshBodySchema,
@@ -38,16 +38,16 @@ export {
   type LoginBody,
   type RefreshBody,
   type RegisterBody,
-} from './schemas.js';
-export { createLoginUseCase, type LoginUseCase, type LoginUseCaseDeps } from './use-cases/login.js';
-export { createLogoutUseCase, type LogoutUseCase, type LogoutUseCaseDeps } from './use-cases/logout.js';
+} from './schemas.ts';
+export { createLoginUseCase, type LoginUseCase, type LoginUseCaseDeps } from './use-cases/login.ts';
+export { createLogoutUseCase, type LogoutUseCase, type LogoutUseCaseDeps } from './use-cases/logout.ts';
 export {
   createRefreshUseCase,
   type RefreshUseCase,
   type RefreshUseCaseDeps,
-} from './use-cases/refresh.js';
+} from './use-cases/refresh.ts';
 export {
   createRegisterUseCase,
   type RegisterUseCase,
   type RegisterUseCaseDeps,
-} from './use-cases/register.js';
+} from './use-cases/register.ts';

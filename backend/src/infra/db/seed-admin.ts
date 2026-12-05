@@ -3,13 +3,13 @@ import { pathToFileURL } from 'node:url';
 import {
   createPasswordHasherAdapter,
   type PasswordHasherAdapter,
-} from '../../adapters/password-hasher.js';
-import { loadEnvConfig } from '../../config/env.js';
-import type { UserEntity } from '../../modules/users/dtos.js';
-import type { UsersRepository } from '../../modules/users/repository.js';
-import { nowSaoPauloIso } from '../../shared/time.js';
-import { createAppUnitOfWork } from './registry.js';
-import type { UoWTransactionMode } from './uow.js';
+} from '../../adapters/password-hasher.ts';
+import { loadEnvConfig } from '../../config/env.ts';
+import type { UserEntity } from '../../modules/users/dtos.ts';
+import type { UsersRepository } from '../../modules/users/repository.ts';
+import { nowSaoPauloIso } from '../../shared/time.ts';
+import { createAppUnitOfWork } from './registry.ts';
+import type { UoWTransactionMode } from './uow.ts';
 
 export interface SeedAdminUserConfig {
   readonly email: string;

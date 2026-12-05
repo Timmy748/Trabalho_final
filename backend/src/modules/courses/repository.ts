@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLInputValue, SQLOutputValue } from 'node:sqlite';
-import { fromBool, toBool } from '../../infra/db/helpers.js';
-import type { UoWTransactionMode } from '../../infra/db/uow.js';
+import { fromBool, toBool } from '../../infra/db/helpers.ts';
+import type { UoWTransactionMode } from '../../infra/db/uow.ts';
 import type {
   CourseCategorySummaryDto,
   CourseDetailsDto,
@@ -9,7 +9,7 @@ import type {
   ListCoursesInput,
   PublicCourseLessonDto,
   PublicCourseModuleDto,
-} from './dtos.js';
+} from './dtos.ts';
 
 export interface CreateCourseRecordInput {
   readonly name: string;

@@ -1,6 +1,6 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { LessonVideoStatusDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { LessonVideoStatusDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface GetLessonVideoStatusDeps {
   readonly withUoW: LessonsUnitOfWork;

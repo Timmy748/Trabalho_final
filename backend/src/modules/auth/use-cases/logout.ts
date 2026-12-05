@@ -1,11 +1,11 @@
-import type { TokenAdapter } from '../../../adapters/token.js';
-import type { UnitOfWork } from '../../../infra/db/uow.js';
+import type { TokenAdapter } from '../../../adapters/token.ts';
+import type { UnitOfWork } from '../../../infra/db/uow.ts';
 import {
   toAuthUnitOfWork,
   type AuthRepositoryRegistry,
   type LogoutInput,
   type LogoutResponseDto,
-} from '../dtos.js';
+} from '../dtos.ts';
 
 export interface LogoutUseCaseDeps<
   TRegistry extends AuthRepositoryRegistry = AuthRepositoryRegistry,

@@ -7,7 +7,7 @@ import {
   parsePhc,
   serializePhc,
   type PhcParts,
-} from '../src/adapters/password-hasher.js';
+} from '../src/adapters/password-hasher.ts';
 
 const TEST_PEPPER = 'unit-test-pepper-secret-value';
 

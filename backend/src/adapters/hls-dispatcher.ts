@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
-import type { HlsWorkerPayload } from '../workers/hls-worker-runner.js';
+import type { HlsWorkerPayload } from '../workers/hls-worker-runner.ts';
 
 export interface HlsDispatcher {
   readonly dispatch: (job: HlsWorkerPayload) => Promise<void>;
@@ -12,11 +12,14 @@ export interface HlsDispatcherOptions {
 }
 
 const resolveDefaultWorkerScriptUrl = (): URL => {
+  const sourceTsUrl = new URL('../workers/hls-worker.ts', import.meta.url);
   const compiledJsUrl = new URL('../workers/hls-worker.js', import.meta.url);
+  if (import.meta.url.endsWith('.ts') && existsSync(sourceTsUrl)) {
+    return sourceTsUrl;
+  }
   if (existsSync(compiledJsUrl)) {
     return compiledJsUrl;
   }
-  const sourceTsUrl = new URL('../workers/hls-worker.ts', import.meta.url);
   if (existsSync(sourceTsUrl)) {
     return sourceTsUrl;
   }

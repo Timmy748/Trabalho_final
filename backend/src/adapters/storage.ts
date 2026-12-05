@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { type FileHandle, mkdir, open, rm, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { type AppError, badRequestError, payloadTooLargeError } from '../shared/errors.js';
+import { type AppError, badRequestError, payloadTooLargeError } from '../shared/errors.ts';
 
 export interface TempUploadResult {
   readonly filePath: string;

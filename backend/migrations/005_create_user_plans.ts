@@ -1,4 +1,4 @@
-import { migrate } from '../src/infra/db/migrator.js';
+import { migrate } from '../src/infra/db/migrator.ts';
 
 export const migration005CreateUserPlans = migrate({
   id: '005_create_user_plans',

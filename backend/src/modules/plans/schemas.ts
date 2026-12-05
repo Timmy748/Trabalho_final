@@ -5,7 +5,7 @@ import {
   refine,
   schema,
   stringField,
-} from '../../core/schema/index.js';
+} from '../../core/schema/index.ts';
 
 export const planIdParamSchema = schema({
   plan_id: numberField({ coerce: true, int: true, positive: true }),

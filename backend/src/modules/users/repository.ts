@@ -1,12 +1,12 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
-import { fromBool, parseJsonColumn, toBool } from '../../infra/db/helpers.js';
-import type { RepositoryRegistry, UnitOfWork } from '../../infra/db/uow.js';
+import { fromBool, parseJsonColumn, toBool } from '../../infra/db/helpers.ts';
+import type { RepositoryRegistry, UnitOfWork } from '../../infra/db/uow.ts';
 import type {
   UserEntity,
   UserPlanDto,
   UserPreferences,
   UserRole,
-} from './dtos.js';
+} from './dtos.ts';
 
 export interface CreateUserRecord {
   readonly email: string;

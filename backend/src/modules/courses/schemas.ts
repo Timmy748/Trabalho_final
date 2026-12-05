@@ -7,7 +7,7 @@ import {
   refine,
   schema,
   stringField,
-} from '../../core/schema/index.js';
+} from '../../core/schema/index.ts';
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

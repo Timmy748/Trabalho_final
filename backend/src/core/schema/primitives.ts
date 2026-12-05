@@ -1,4 +1,4 @@
-import type { FieldErrorDetail } from '../../shared/errors.js';
+import type { FieldErrorDetail } from '../../shared/errors.ts';
 import {
   createSchemaNode,
   failureResult,
@@ -8,7 +8,7 @@ import {
   singleFailure,
   successResult,
   toSafeRegExp,
-} from './helpers.js';
+} from './helpers.ts';
 import type {
   BooleanFieldOptions,
   EnumFieldOptions,
@@ -18,7 +18,7 @@ import type {
   SafeParseResult,
   SchemaType,
   StringFieldOptions,
-} from './types.js';
+} from './types.ts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

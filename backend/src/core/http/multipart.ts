@@ -1,7 +1,7 @@
 import { mkdir, open, unlink, type FileHandle } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
 import { dirname } from 'node:path';
-import { badRequestError, payloadTooLargeError } from '../../shared/errors.js';
+import { badRequestError, payloadTooLargeError } from '../../shared/errors.ts';
 
 export interface MultipartFileInfo {
   readonly fieldName: string;

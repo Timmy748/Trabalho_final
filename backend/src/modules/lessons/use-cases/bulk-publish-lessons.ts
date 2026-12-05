@@ -1,6 +1,6 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { BulkPublishLessonsInputDto, BulkPublishLessonsResultDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { BulkPublishLessonsInputDto, BulkPublishLessonsResultDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface BulkPublishLessonsDeps {
   readonly withUoW: LessonsUnitOfWork;

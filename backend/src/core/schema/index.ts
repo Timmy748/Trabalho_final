@@ -1,4 +1,4 @@
-import type { SafeParseResult, SchemaType } from './types.js';
+import type { SafeParseResult, SchemaType } from './types.ts';
 
 export type {
   ArrayOptions,
@@ -21,7 +21,7 @@ export type {
   SchemaShape,
   SchemaType,
   StringFieldOptions,
-} from './types.js';
+} from './types.ts';
 
 export {
   booleanField,
@@ -33,7 +33,7 @@ export {
   literalField,
   numberField,
   stringField,
-} from './primitives.js';
+} from './primitives.ts';
 
 export {
   arrayOf,
@@ -46,7 +46,7 @@ export {
   schema,
   union,
   withDefault,
-} from './combinators.js';
+} from './combinators.ts';
 
 export const parse = <T>(schemaNode: SchemaType<T>, input: unknown): T =>
   schemaNode.parse(input);

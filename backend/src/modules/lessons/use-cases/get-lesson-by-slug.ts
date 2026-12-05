@@ -1,7 +1,7 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { GetLessonBySlugInputDto, LessonWithCourseDto } from '../dtos.js';
-import { resolveAccessibleLessonBySlug } from './lesson-access.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { GetLessonBySlugInputDto, LessonWithCourseDto } from '../dtos.ts';
+import { resolveAccessibleLessonBySlug } from './lesson-access.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface GetLessonBySlugDeps {
   readonly withUoW: LessonsUnitOfWork;

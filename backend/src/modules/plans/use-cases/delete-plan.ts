@@ -1,5 +1,5 @@
-import { conflictError, notFoundError } from '../../../shared/errors.js';
-import type { PlansUoW } from '../repository.js';
+import { conflictError, notFoundError } from '../../../shared/errors.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface DeletePlanDeps {
   readonly withUoW: PlansUoW;

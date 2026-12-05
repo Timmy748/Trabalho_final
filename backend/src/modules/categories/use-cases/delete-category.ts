@@ -1,5 +1,5 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { CategoriesUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { CategoriesUnitOfWork } from './types.ts';
 
 export interface DeleteCategoryDeps {
   readonly withUoW: CategoriesUnitOfWork;

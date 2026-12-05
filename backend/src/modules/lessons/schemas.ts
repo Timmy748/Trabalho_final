@@ -8,8 +8,8 @@ import {
   schema,
   stringField,
   withDefault,
-} from '../../core/schema/index.js';
-import type { ContentBlockDto } from './dtos.js';
+} from '../../core/schema/index.ts';
+import type { ContentBlockDto } from './dtos.ts';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

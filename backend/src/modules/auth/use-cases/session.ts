@@ -1,11 +1,11 @@
-import type { GeneratedRefreshToken, TokenAdapter } from '../../../adapters/token.js';
-import { addSecondsSaoPauloIso, toSaoPauloIso } from '../../../shared/time.js';
+import type { GeneratedRefreshToken, TokenAdapter } from '../../../adapters/token.ts';
+import { addSecondsSaoPauloIso, toSaoPauloIso } from '../../../shared/time.ts';
 import {
   toPublicUserDto,
   type AuthResponseDto,
   type RefreshTokensRepository,
   type UserAuthRecord,
-} from '../dtos.js';
+} from '../dtos.ts';
 
 export interface PreparedRefreshSession {
   readonly generatedRefresh: GeneratedRefreshToken;

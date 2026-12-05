@@ -6,7 +6,8 @@ Todas as lacunas técnicas foram definidas pelo usuário e são **obrigatórias*
    - Node.js `v24.11.1` via `/home/timmy/nvm/versions/node/v24.11.1/bin` (suporta `node:sqlite` `DatabaseSync` e `crypto.argon2` nativamente).
    - `devDependencies` autorizadas em `backend/package.json`: `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-functional`.
    - **Dependências de runtime**: Zero, **exceto** bibliotecas externas autorizadas exclusivamente para **JWT** (`jose`) e **FFmpeg** (`fluent-ffmpeg` sobre `/usr/bin/ffmpeg` / `ffprobe`).
-   - Pacote ESM (`"type": "module"`, `"module": "NodeNext"`, `"moduleResolution": "NodeNext"`) compilado para `backend/dist/`, testes via `node --test`.
+   - Pacote ESM (`"type": "module"`, `"module": "NodeNext"`, `"moduleResolution": "NodeNext"`, `"erasableSyntaxOnly": true`, `"allowImportingTsExtensions": true`, `"rewriteRelativeImportExtensions": true`).
+   - Execução e testes nativos em `.ts` diretamente no Node 24 (`node src/main.ts`, `node --test tests/*.test.ts`), sem `dist-test/`. Build opcional de produção compila apenas para `backend/dist/` (`npm run build`).
 
 2. **IDs e Timestamps no SQLite**:
    - **IDs**: Numéricos (`INTEGER PRIMARY KEY AUTOINCREMENT`) em todas as tabelas; FKs como `INTEGER` e params de rota validados/coagidos para inteiro positivo.

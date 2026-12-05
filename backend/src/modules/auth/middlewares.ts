@@ -3,10 +3,10 @@ import {
   ACCESS_TOKEN_COOKIE,
   parseCookies,
   type TokenAdapter,
-} from '../../adapters/token.js';
-import type { Middleware } from '../../core/router/router.js';
-import { forbiddenError, unauthorizedError } from '../../shared/errors.js';
-import type { AuthState, AuthUser } from './dtos.js';
+} from '../../adapters/token.ts';
+import type { Middleware } from '../../core/router/router.ts';
+import { forbiddenError, unauthorizedError } from '../../shared/errors.ts';
+import type { AuthState, AuthUser } from './dtos.ts';
 
 export interface AuthMiddlewares {
   readonly optionalAuth: Middleware;

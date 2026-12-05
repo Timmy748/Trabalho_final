@@ -1,6 +1,6 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { ReorderLessonsInputDto, ReorderLessonsResultDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { ReorderLessonsInputDto, ReorderLessonsResultDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface ReorderLessonsDeps {
   readonly withUoW: LessonsUnitOfWork;

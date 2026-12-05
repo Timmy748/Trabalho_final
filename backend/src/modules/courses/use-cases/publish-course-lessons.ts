@@ -1,7 +1,7 @@
-import { conflictError, notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { PublishCourseLessonsInput, PublishCourseLessonsResultDto } from '../dtos.js';
-import type { CoursesUnitOfWork } from '../repository.js';
+import { conflictError, notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { PublishCourseLessonsInput, PublishCourseLessonsResultDto } from '../dtos.ts';
+import type { CoursesUnitOfWork } from '../repository.ts';
 
 export interface PublishCourseLessonsDeps {
   readonly withUoW: CoursesUnitOfWork;

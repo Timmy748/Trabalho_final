@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { DeleteMeResult } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { DeleteMeResult } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 export interface DeleteMeDeps {
   readonly withUoW: UsersUnitOfWork;

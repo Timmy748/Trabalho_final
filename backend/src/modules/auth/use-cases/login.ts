@@ -1,14 +1,14 @@
-import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.js';
-import type { TokenAdapter } from '../../../adapters/token.js';
-import type { UnitOfWork } from '../../../infra/db/uow.js';
-import { forbiddenError, unauthorizedError } from '../../../shared/errors.js';
+import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.ts';
+import type { TokenAdapter } from '../../../adapters/token.ts';
+import type { UnitOfWork } from '../../../infra/db/uow.ts';
+import { forbiddenError, unauthorizedError } from '../../../shared/errors.ts';
 import {
   toAuthUnitOfWork,
   type AuthRepositoryRegistry,
   type AuthResponseDto,
   type LoginInput,
-} from '../dtos.js';
-import { buildAuthResponse, persistRefreshSession, prepareRefreshSession } from './session.js';
+} from '../dtos.ts';
+import { buildAuthResponse, persistRefreshSession, prepareRefreshSession } from './session.ts';
 
 export interface LoginUseCaseDeps<
   TRegistry extends AuthRepositoryRegistry = AuthRepositoryRegistry,

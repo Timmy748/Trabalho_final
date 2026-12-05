@@ -1,8 +1,8 @@
 import http from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createApp } from './app.js';
-import { loadEnvConfig } from './config/env.js';
+import { createApp } from './app.ts';
+import { loadEnvConfig } from './config/env.ts';
 
 const closeServer = (server: http.Server): Promise<void> =>
   new Promise<void>((resolveClose, rejectClose) => {

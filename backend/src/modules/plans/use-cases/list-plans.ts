@@ -1,5 +1,5 @@
-import type { PlanDto } from '../dtos.js';
-import type { PlansUoW } from '../repository.js';
+import type { PlanDto } from '../dtos.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface ListPlansDeps {
   readonly withUoW: PlansUoW;

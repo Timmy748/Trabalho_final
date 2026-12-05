@@ -12,7 +12,7 @@ export type {
   PublishCourseLessonsInput,
   PublishCourseLessonsResultDto,
   UpdateCourseInput,
-} from './dtos.js';
+} from './dtos.ts';
 export {
   createCoursesRepository,
   type CourseMutationResult,
@@ -23,8 +23,8 @@ export {
   type FindCourseDetailsOptions,
   type PublishCourseLessonsRepoResult,
   type UpdateCourseRecordPatch,
-} from './repository.js';
-export { registerCoursesRoutes, type CoursesRoutesDeps } from './routes.js';
+} from './repository.ts';
+export { registerCoursesRoutes, type CoursesRoutesDeps } from './routes.ts';
 export {
   courseIdParamSchema,
   courseSlugParamSchema,
@@ -32,34 +32,34 @@ export {
   listCoursesQuerySchema,
   publishCourseLessonsBodySchema,
   updateCourseBodySchema,
-} from './schemas.js';
+} from './schemas.ts';
 export {
   createCreateCourseUseCase,
   type CreateCourseDeps,
   type CreateCourseUseCase,
-} from './use-cases/create-course.js';
+} from './use-cases/create-course.ts';
 export {
   createDeleteCourseUseCase,
   type DeleteCourseDeps,
   type DeleteCourseUseCase,
-} from './use-cases/delete-course.js';
+} from './use-cases/delete-course.ts';
 export {
   createGetCourseBySlugUseCase,
   type GetCourseBySlugDeps,
   type GetCourseBySlugUseCase,
-} from './use-cases/get-course-by-slug.js';
+} from './use-cases/get-course-by-slug.ts';
 export {
   createListCoursesUseCase,
   type ListCoursesDeps,
   type ListCoursesUseCase,
-} from './use-cases/list-courses.js';
+} from './use-cases/list-courses.ts';
 export {
   createPublishCourseLessonsUseCase,
   type PublishCourseLessonsDeps,
   type PublishCourseLessonsUseCase,
-} from './use-cases/publish-course-lessons.js';
+} from './use-cases/publish-course-lessons.ts';
 export {
   createUpdateCourseUseCase,
   type UpdateCourseDeps,
   type UpdateCourseUseCase,
-} from './use-cases/update-course.js';
+} from './use-cases/update-course.ts';

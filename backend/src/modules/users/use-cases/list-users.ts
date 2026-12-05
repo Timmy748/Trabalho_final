@@ -1,5 +1,5 @@
-import { toPublicUserDto, type ListUsersInput, type PaginatedUsersDto } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+import { toPublicUserDto, type ListUsersInput, type PaginatedUsersDto } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 export interface ListUsersDeps {
   readonly withUoW: UsersUnitOfWork;

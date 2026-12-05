@@ -5,7 +5,7 @@ import {
   insertRoute,
   matchRoute,
   type RadixNode,
-} from '../src/core/router/radix-tree.js';
+} from '../src/core/router/radix-tree.ts';
 
 const buildTree = <T>(routes: readonly (readonly [string, T])[]): RadixNode<T> =>
   routes.reduce<RadixNode<T>>(

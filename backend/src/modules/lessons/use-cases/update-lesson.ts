@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { LessonDto, UpdateLessonInputDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { LessonDto, UpdateLessonInputDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface UpdateLessonDeps {
   readonly withUoW: LessonsUnitOfWork;

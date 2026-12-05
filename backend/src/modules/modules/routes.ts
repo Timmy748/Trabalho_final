@@ -6,8 +6,8 @@ import {
   type RouteMiddleware,
   type Router,
   type RouteState,
-} from '../../core/router/router.js';
-import type { ModulesListDto } from './dtos.js';
+} from '../../core/router/router.ts';
+import type { ModulesListDto } from './dtos.ts';
 import {
   courseIdParamSchema,
   courseModulesSlugParamSchema,
@@ -15,13 +15,13 @@ import {
   moduleIdParamSchema,
   reorderModulesBodySchema,
   updateModuleBodySchema,
-} from './schemas.js';
-import { createCreateModuleUseCase } from './use-cases/create-module.js';
-import { createDeleteModuleUseCase } from './use-cases/delete-module.js';
-import { createListModulesUseCase } from './use-cases/list-modules.js';
-import { createReorderModulesUseCase } from './use-cases/reorder-modules.js';
-import type { ModulesUnitOfWork } from './use-cases/types.js';
-import { createUpdateModuleUseCase } from './use-cases/update-module.js';
+} from './schemas.ts';
+import { createCreateModuleUseCase } from './use-cases/create-module.ts';
+import { createDeleteModuleUseCase } from './use-cases/delete-module.ts';
+import { createListModulesUseCase } from './use-cases/list-modules.ts';
+import { createReorderModulesUseCase } from './use-cases/reorder-modules.ts';
+import type { ModulesUnitOfWork } from './use-cases/types.ts';
+import { createUpdateModuleUseCase } from './use-cases/update-module.ts';
 
 export interface ModulesRoutesDeps<TState = RouteState> {
   readonly withUoW: ModulesUnitOfWork;

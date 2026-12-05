@@ -6,7 +6,7 @@ export type {
   PlanDto,
   UnlinkCourseFromPlanInput,
   UpdatePlanInput,
-} from './dtos.js';
+} from './dtos.ts';
 export {
   createPlansRepository,
   type CreatePlanRecordInput,
@@ -16,47 +16,47 @@ export {
   type PlansUoW,
   type PlansUoWRepos,
   type UnlinkCourseResult,
-} from './repository.js';
-export { registerPlansRoutes, type PlansRouteDeps } from './routes.js';
+} from './repository.ts';
+export { registerPlansRoutes, type PlansRouteDeps } from './routes.ts';
 export {
   createPlanBodySchema,
   linkPlanCoursesBodySchema,
   planCourseParamsSchema,
   planIdParamSchema,
   updatePlanBodySchema,
-} from './schemas.js';
+} from './schemas.ts';
 export {
   createCreatePlanUseCase,
   type CreatePlanDeps,
   type CreatePlanUseCase,
-} from './use-cases/create-plan.js';
+} from './use-cases/create-plan.ts';
 export {
   createDeletePlanUseCase,
   type DeletePlanDeps,
   type DeletePlanUseCase,
-} from './use-cases/delete-plan.js';
+} from './use-cases/delete-plan.ts';
 export {
   createGetPlanDetailsUseCase,
   type GetPlanDetailsDeps,
   type GetPlanDetailsUseCase,
-} from './use-cases/get-plan-details.js';
+} from './use-cases/get-plan-details.ts';
 export {
   createLinkCoursesToPlanUseCase,
   type LinkCoursesToPlanDeps,
   type LinkCoursesToPlanUseCase,
-} from './use-cases/link-courses-to-plan.js';
+} from './use-cases/link-courses-to-plan.ts';
 export {
   createListPlansUseCase,
   type ListPlansDeps,
   type ListPlansUseCase,
-} from './use-cases/list-plans.js';
+} from './use-cases/list-plans.ts';
 export {
   createUnlinkCourseFromPlanUseCase,
   type UnlinkCourseFromPlanDeps,
   type UnlinkCourseFromPlanUseCase,
-} from './use-cases/unlink-course-from-plan.js';
+} from './use-cases/unlink-course-from-plan.ts';
 export {
   createUpdatePlanUseCase,
   type UpdatePlanDeps,
   type UpdatePlanUseCase,
-} from './use-cases/update-plan.js';
+} from './use-cases/update-plan.ts';

@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import { toPublicUserDto, type AdminUpdateUserInput, type PublicUserDto } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import { toPublicUserDto, type AdminUpdateUserInput, type PublicUserDto } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 export interface AdminUpdateUserDeps {
   readonly withUoW: UsersUnitOfWork;

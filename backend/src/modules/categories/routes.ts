@@ -6,18 +6,18 @@ import {
   type RouteMiddleware,
   type Router,
   type RouteState,
-} from '../../core/router/router.js';
-import type { CategoriesListDto } from './dtos.js';
+} from '../../core/router/router.ts';
+import type { CategoriesListDto } from './dtos.ts';
 import {
   categoryIdParamSchema,
   createCategoryBodySchema,
   updateCategoryBodySchema,
-} from './schemas.js';
-import { createCreateCategoryUseCase } from './use-cases/create-category.js';
-import { createDeleteCategoryUseCase } from './use-cases/delete-category.js';
-import { createListCategoriesUseCase } from './use-cases/list-categories.js';
-import type { CategoriesUnitOfWork } from './use-cases/types.js';
-import { createUpdateCategoryUseCase } from './use-cases/update-category.js';
+} from './schemas.ts';
+import { createCreateCategoryUseCase } from './use-cases/create-category.ts';
+import { createDeleteCategoryUseCase } from './use-cases/delete-category.ts';
+import { createListCategoriesUseCase } from './use-cases/list-categories.ts';
+import type { CategoriesUnitOfWork } from './use-cases/types.ts';
+import { createUpdateCategoryUseCase } from './use-cases/update-category.ts';
 
 export interface CategoriesRoutesDeps<TState = RouteState> {
   readonly withUoW: CategoriesUnitOfWork;

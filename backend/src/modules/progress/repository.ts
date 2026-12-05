@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { toBool } from '../../infra/db/helpers.js';
-import type { CourseProgressLessonDto, UserLessonProgressDto } from './dtos.js';
+import { toBool } from '../../infra/db/helpers.ts';
+import type { CourseProgressLessonDto, UserLessonProgressDto } from './dtos.ts';
 
 export interface LessonAccessInfo {
   readonly id: number;

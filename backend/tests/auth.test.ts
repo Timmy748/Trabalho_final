@@ -5,17 +5,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { allMigrations } from '../migrations/index.js';
-import { createPasswordHasherAdapter } from '../src/adapters/password-hasher.js';
+import { allMigrations } from '../migrations/index.ts';
+import { createPasswordHasherAdapter } from '../src/adapters/password-hasher.ts';
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   createTokenAdapter,
-} from '../src/adapters/token.js';
-import { createRequestListener, createRouter, get, type Router } from '../src/core/router/router.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
+} from '../src/adapters/token.ts';
+import { createRequestListener, createRouter, get, type Router } from '../src/core/router/router.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
 import {
   createAuthMiddlewares,
   createAuthUsersSqlRepository,
@@ -26,7 +26,7 @@ import {
   type AuthResponseDto,
   type AuthState,
   type OptionalAuthState,
-} from '../src/modules/auth/index.js';
+} from '../src/modules/auth/index.ts';
 
 interface TestHarness {
   readonly baseUrl: string;

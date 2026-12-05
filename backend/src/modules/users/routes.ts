@@ -1,8 +1,8 @@
 import {
   serializeClearAuthCookies,
   type ClearAuthCookieConfig,
-} from '../../adapters/cookies.js';
-import type { PasswordHasherAdapter } from '../../adapters/password-hasher.js';
+} from '../../adapters/cookies.ts';
+import type { PasswordHasherAdapter } from '../../adapters/password-hasher.ts';
 import {
   del,
   get,
@@ -11,23 +11,23 @@ import {
   type Middleware,
   type RouteMiddleware,
   type Router,
-} from '../../core/router/router.js';
-import type { UserAuthContext } from './dtos.js';
-import type { UsersUnitOfWork } from './repository.js';
+} from '../../core/router/router.ts';
+import type { UserAuthContext } from './dtos.ts';
+import type { UsersUnitOfWork } from './repository.ts';
 import {
   adminUpdateUserBodySchema,
   assignUserPlanBodySchema,
   listUsersQuerySchema,
   updateMeBodySchema,
   userIdParamSchema,
-} from './schemas.js';
-import { createAdminUpdateUserUseCase } from './use-cases/admin-update-user.js';
-import { createAssignUserPlanUseCase } from './use-cases/assign-user-plan.js';
-import { createDeleteMeUseCase } from './use-cases/delete-me.js';
-import { createGetMeUseCase } from './use-cases/get-me.js';
-import { createGetUserByIdUseCase } from './use-cases/get-user-by-id.js';
-import { createListUsersUseCase } from './use-cases/list-users.js';
-import { createUpdateMeUseCase } from './use-cases/update-me.js';
+} from './schemas.ts';
+import { createAdminUpdateUserUseCase } from './use-cases/admin-update-user.ts';
+import { createAssignUserPlanUseCase } from './use-cases/assign-user-plan.ts';
+import { createDeleteMeUseCase } from './use-cases/delete-me.ts';
+import { createGetMeUseCase } from './use-cases/get-me.ts';
+import { createGetUserByIdUseCase } from './use-cases/get-user-by-id.ts';
+import { createListUsersUseCase } from './use-cases/list-users.ts';
+import { createUpdateMeUseCase } from './use-cases/update-me.ts';
 
 export interface AuthenticatedRouteState {
   readonly auth: UserAuthContext;

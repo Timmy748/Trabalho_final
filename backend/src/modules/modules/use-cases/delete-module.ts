@@ -1,5 +1,5 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { ModulesUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { ModulesUnitOfWork } from './types.ts';
 
 export interface DeleteModuleDeps {
   readonly withUoW: ModulesUnitOfWork;

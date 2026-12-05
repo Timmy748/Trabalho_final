@@ -1,6 +1,6 @@
-import type { StorageAdapter } from '../../../adapters/storage.js';
-import { notFoundError } from '../../../shared/errors.js';
-import type { LessonsUnitOfWork } from './types.js';
+import type { StorageAdapter } from '../../../adapters/storage.ts';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface DeleteLessonDeps {
   readonly withUoW: LessonsUnitOfWork;

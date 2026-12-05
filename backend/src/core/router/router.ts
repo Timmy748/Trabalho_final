@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { methodNotAllowedError, notFoundError } from '../../shared/errors.js';
-import { parseRequestUrl, readJsonBody } from '../http/body-parser.js';
-import { sendErrorResponse, sendHttpResult } from '../http/response.js';
+import { methodNotAllowedError, notFoundError } from '../../shared/errors.ts';
+import { parseRequestUrl, readJsonBody } from '../http/body-parser.ts';
+import { sendErrorResponse, sendHttpResult } from '../http/response.ts';
 import {
   HTTP_METHODS,
   type DefaultParams,
@@ -13,9 +13,9 @@ import {
   type RouteHandler,
   type RouteHandlerResult,
   type RouteState,
-} from '../http/types.js';
-import type { SchemaType } from '../schema/types.js';
-import { createRadixTree, insertRoute, matchRoute, type RadixNode } from './radix-tree.js';
+} from '../http/types.ts';
+import type { SchemaType } from '../schema/types.ts';
+import { createRadixTree, insertRoute, matchRoute, type RadixNode } from './radix-tree.ts';
 
 export type {
   DefaultParams,
@@ -28,8 +28,8 @@ export type {
   RouteHandler,
   RouteHandlerResult,
   RouteState,
-} from '../http/types.js';
-export { HTTP_METHODS } from '../http/types.js';
+} from '../http/types.ts';
+export { HTTP_METHODS } from '../http/types.ts';
 
 export type InferOrDefault<TSchema, TDefault> =
   TSchema extends SchemaType<infer TOutput> ? TOutput : TDefault;

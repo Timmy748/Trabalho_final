@@ -1,4 +1,4 @@
-import { migrate } from '../src/infra/db/migrator.js';
+import { migrate } from '../src/infra/db/migrator.ts';
 
 export const migration002CreateRefreshTokens = migrate({
   id: '002_create_refresh_tokens',

@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import type { CategoryDto } from './dtos.js';
+import type { CategoryDto } from './dtos.ts';
 
 export interface CategoriesRepository {
   readonly listCategories: () => readonly CategoryDto[];

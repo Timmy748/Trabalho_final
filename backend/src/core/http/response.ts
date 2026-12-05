@@ -1,6 +1,6 @@
 import type { ServerResponse } from 'node:http';
-import { isAppError, type AppError } from '../../shared/errors.js';
-import type { HttpResponseResult, RouteHandlerResult } from './types.js';
+import { isAppError, type AppError } from '../../shared/errors.ts';
+import type { HttpResponseResult, RouteHandlerResult } from './types.ts';
 
 const appendCookies = (res: ServerResponse, cookies: readonly string[]): void => {
   if (cookies.length === 0) {

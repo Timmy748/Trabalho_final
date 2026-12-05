@@ -1,8 +1,8 @@
-import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.js';
-import { conflictError, notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { CategoryDto, UpdateCategoryInputDto } from '../dtos.js';
-import type { CategoriesUnitOfWork } from './types.js';
+import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.ts';
+import { conflictError, notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { CategoryDto, UpdateCategoryInputDto } from '../dtos.ts';
+import type { CategoriesUnitOfWork } from './types.ts';
 
 export interface UpdateCategoryDeps {
   readonly withUoW: CategoriesUnitOfWork;

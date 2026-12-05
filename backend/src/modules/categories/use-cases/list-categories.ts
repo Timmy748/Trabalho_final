@@ -1,5 +1,5 @@
-import type { CategoryDto } from '../dtos.js';
-import type { CategoriesUnitOfWork } from './types.js';
+import type { CategoryDto } from '../dtos.ts';
+import type { CategoriesUnitOfWork } from './types.ts';
 
 export interface ListCategoriesDeps {
   readonly withUoW: CategoriesUnitOfWork;

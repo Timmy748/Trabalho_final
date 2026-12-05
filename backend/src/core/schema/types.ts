@@ -1,4 +1,4 @@
-import type { FieldErrorDetail } from '../../shared/errors.js';
+import type { FieldErrorDetail } from '../../shared/errors.ts';
 
 export type SchemaKind =
   | 'string'

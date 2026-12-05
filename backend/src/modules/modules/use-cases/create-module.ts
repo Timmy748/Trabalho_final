@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { CreateModuleInputDto, ModuleDto } from '../dtos.js';
-import type { ModulesUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { CreateModuleInputDto, ModuleDto } from '../dtos.ts';
+import type { ModulesUnitOfWork } from './types.ts';
 
 export interface CreateModuleDeps {
   readonly withUoW: ModulesUnitOfWork;

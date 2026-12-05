@@ -5,17 +5,17 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
-import { allMigrations } from '../migrations/index.js';
-import { createHlsDispatcher } from '../src/adapters/hls-dispatcher.js';
+import { allMigrations } from '../migrations/index.ts';
+import { createHlsDispatcher } from '../src/adapters/hls-dispatcher.ts';
 import {
   createVideoTranscoderAdapter,
   parseHlsDurationSeconds,
   type TranscodeHlsOutput,
-} from '../src/adapters/video-transcoder.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { nowSaoPauloIso } from '../src/shared/time.js';
-import { processHlsJob } from '../src/workers/hls-worker-runner.js';
+} from '../src/adapters/video-transcoder.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { nowSaoPauloIso } from '../src/shared/time.ts';
+import { processHlsJob } from '../src/workers/hls-worker-runner.ts';
 
 const execFileAsync = promisify(execFile);
 

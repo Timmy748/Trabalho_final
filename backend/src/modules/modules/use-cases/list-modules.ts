@@ -1,6 +1,6 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { ModuleDto } from '../dtos.js';
-import type { ModulesUnitOfWork } from './types.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { ModuleDto } from '../dtos.ts';
+import type { ModulesUnitOfWork } from './types.ts';
 
 export interface ListModulesDeps {
   readonly withUoW: ModulesUnitOfWork;

@@ -1,11 +1,11 @@
-import { notFoundError } from '../../../shared/errors.js';
+import { notFoundError } from '../../../shared/errors.ts';
 import {
   addSecondsSaoPauloIso,
   nowSaoPauloIso,
   toSaoPauloIso,
-} from '../../../shared/time.js';
-import type { AssignUserPlanInput, UserPlanDto } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+} from '../../../shared/time.ts';
+import type { AssignUserPlanInput, UserPlanDto } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 const SECONDS_PER_DAY = 86_400;
 

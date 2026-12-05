@@ -5,33 +5,33 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { allMigrations } from '../migrations/index.js';
-import type { ClearAuthCookieConfig } from '../src/adapters/cookies.js';
-import { createPasswordHasherAdapter } from '../src/adapters/password-hasher.js';
+import { allMigrations } from '../migrations/index.ts';
+import type { ClearAuthCookieConfig } from '../src/adapters/cookies.ts';
+import { createPasswordHasherAdapter } from '../src/adapters/password-hasher.ts';
 import {
   createRequestListener,
   createRouter,
   type Middleware,
-} from '../src/core/router/router.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
+} from '../src/core/router/router.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
 import type {
   PaginatedUsersDto,
   PublicUserDto,
   UserPlanDto,
   UserWithActivePlanDto,
-} from '../src/modules/users/dtos.js';
+} from '../src/modules/users/dtos.ts';
 import {
   createUserPlansRepository,
   createUsersRepository,
-} from '../src/modules/users/repository.js';
+} from '../src/modules/users/repository.ts';
 import {
   registerUsersRoutes,
   type AuthenticatedRouteState,
-} from '../src/modules/users/routes.js';
-import { forbiddenError, unauthorizedError } from '../src/shared/errors.js';
-import { addSecondsSaoPauloIso, nowSaoPauloIso } from '../src/shared/time.js';
+} from '../src/modules/users/routes.ts';
+import { forbiddenError, unauthorizedError } from '../src/shared/errors.ts';
+import { addSecondsSaoPauloIso, nowSaoPauloIso } from '../src/shared/time.ts';
 
 interface TestApp {
   readonly baseUrl: string;

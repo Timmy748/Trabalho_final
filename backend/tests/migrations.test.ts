@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DatabaseSync } from 'node:sqlite';
-import { allMigrations } from '../migrations/index.js';
-import { openDatabase } from '../src/infra/db/connection.js';
+import { allMigrations } from '../migrations/index.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
 import {
   getAppliedMigrationIds,
   migrate,
@@ -14,7 +14,7 @@ import {
   rollbackLastMigration,
   runMigrations,
   type Migration,
-} from '../src/infra/db/migrator.js';
+} from '../src/infra/db/migrator.ts';
 
 const EXPECTED_MVP_TABLES: readonly string[] = [
   'users',

@@ -1,4 +1,4 @@
-import { validationError, type FieldErrorDetail } from '../../shared/errors.js';
+import { validationError, type FieldErrorDetail } from '../../shared/errors.ts';
 import type {
   JsonValue,
   SafeParseFailure,
@@ -6,7 +6,7 @@ import type {
   SafeParseSuccess,
   SchemaKind,
   SchemaType,
-} from './types.js';
+} from './types.ts';
 
 export const successResult = <T>(data: T): SafeParseSuccess<T> =>
   Object.freeze({

@@ -5,9 +5,9 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseMultipartVideoUpload } from '../src/core/http/multipart.js';
-import { createRequestListener, createRouter, post } from '../src/core/router/router.js';
-import { numberField, schema } from '../src/core/schema/index.js';
+import { parseMultipartVideoUpload } from '../src/core/http/multipart.ts';
+import { createRequestListener, createRouter, post } from '../src/core/router/router.ts';
+import { numberField, schema } from '../src/core/schema/index.ts';
 
 interface TestServer {
   readonly baseUrl: string;
@@ -107,6 +107,17 @@ const sendChunkedMultipart = (
       ...(includeContentLength ? { 'Content-Length': payload.length } : {}),
     };
 
+    let settled = false;
+    let hasResponse = false;
+    let writeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const clearWriteTimer = (): void => {
+      if (writeTimer !== undefined) {
+        clearTimeout(writeTimer);
+        writeTimer = undefined;
+      }
+    };
+
     const req = http.request(
       {
         hostname: '127.0.0.1',
@@ -116,25 +127,41 @@ const sendChunkedMultipart = (
         headers,
       },
       (res) => {
+        hasResponse = true;
+        clearWriteTimer();
         let chunks: readonly Buffer[] = [];
-        res.on('data', (chunk: Buffer) => {
-          chunks = [...chunks, chunk];
-        });
-        res.on('end', () => {
+        const finalize = (): void => {
+          if (settled) {
+            return;
+          }
           settled = true;
           resolve({
             status: res.statusCode ?? 0,
             body: Buffer.concat([...chunks]).toString('utf8'),
           });
+        };
+        res.on('data', (chunk: Buffer) => {
+          chunks = [...chunks, chunk];
         });
+        res.on('end', finalize);
+        res.on('close', finalize);
       },
     );
 
-    let settled = false;
     req.on('error', (err) => {
+      clearWriteTimer();
       if (!settled) {
         const code = (err as NodeJS.ErrnoException).code;
+        if ((code === 'EPIPE' || code === 'ECONNRESET') && hasResponse) {
+          return;
+        }
         if (code === 'EPIPE' || code === 'ECONNRESET') {
+          setTimeout(() => {
+            if (!settled && !hasResponse) {
+              settled = true;
+              reject(err);
+            }
+          }, 100);
           return;
         }
         settled = true;
@@ -144,7 +171,7 @@ const sendChunkedMultipart = (
 
     let offset = 0;
     const writeNext = (): void => {
-      if (settled || req.destroyed || req.writableEnded) {
+      if (settled || hasResponse || req.destroyed || req.writableEnded || req.socket?.destroyed) {
         return;
       }
       if (offset >= payload.length) {
@@ -154,7 +181,7 @@ const sendChunkedMultipart = (
       const slice = payload.subarray(offset, offset + chunkSize);
       offset += chunkSize;
       req.write(slice);
-      setTimeout(writeNext, 1);
+      writeTimer = setTimeout(writeNext, 5);
     };
     writeNext();
   });
@@ -311,16 +338,15 @@ describe('native multipart/form-data parser', () => {
       ]);
 
       // Case 1: With Content-Length header (rejected upfront)
-      const resWithLength = await sendChunkedMultipart(
-        server.port,
-        '/lessons/10/video',
-        `multipart/form-data; boundary=${boundary}`,
-        oversizedPayload,
-        64,
-        true,
-      );
+      const resWithLength = await fetch(`${server.baseUrl}/lessons/10/video`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': `multipart/form-data; boundary=${boundary}`,
+        },
+        body: new Uint8Array(oversizedPayload),
+      });
       assert.equal(resWithLength.status, 413);
-      const parsedLenErr = JSON.parse(resWithLength.body) as ErrorResponsePayload;
+      const parsedLenErr = (await resWithLength.json()) as ErrorResponsePayload;
       assert.equal(parsedLenErr.error.code, 'PAYLOAD_TOO_LARGE');
       assert.equal(await fileExists(join(tempDir, 'upload-10.tmp')), false);
 

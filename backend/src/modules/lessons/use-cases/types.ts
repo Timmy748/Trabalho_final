@@ -1,5 +1,5 @@
-import type { UoWTransactionMode } from '../../../infra/db/uow.js';
-import type { LessonsRepository } from '../repository.js';
+import type { UoWTransactionMode } from '../../../infra/db/uow.ts';
+import type { LessonsRepository } from '../repository.ts';
 
 export interface LessonsUoWRepos {
   readonly lessons: LessonsRepository;

@@ -5,18 +5,18 @@ import {
   post,
   type RouteMiddleware,
   type Router,
-} from '../../core/router/router.js';
-import type { ProgressAuthState } from './dtos.js';
+} from '../../core/router/router.ts';
+import type { ProgressAuthState } from './dtos.ts';
 import {
   courseProgressSlugParamSchema,
   lessonIdParamSchema,
   updateWatchedSecondsBodySchema,
-} from './schemas.js';
-import { createCompleteLessonUseCase } from './use-cases/complete-lesson.js';
-import { createGetCourseProgressUseCase } from './use-cases/get-course-progress.js';
-import type { ProgressUnitOfWork } from './use-cases/types.js';
-import { createUncompleteLessonUseCase } from './use-cases/uncomplete-lesson.js';
-import { createUpdateLessonProgressUseCase } from './use-cases/update-lesson-progress.js';
+} from './schemas.ts';
+import { createCompleteLessonUseCase } from './use-cases/complete-lesson.ts';
+import { createGetCourseProgressUseCase } from './use-cases/get-course-progress.ts';
+import type { ProgressUnitOfWork } from './use-cases/types.ts';
+import { createUncompleteLessonUseCase } from './use-cases/uncomplete-lesson.ts';
+import { createUpdateLessonProgressUseCase } from './use-cases/update-lesson-progress.ts';
 
 export interface ProgressRoutesDeps<TState extends ProgressAuthState = ProgressAuthState> {
   readonly withUoW: ProgressUnitOfWork;

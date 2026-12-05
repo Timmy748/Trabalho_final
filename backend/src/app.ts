@@ -1,29 +1,29 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { allMigrations } from '../migrations/index.js';
-import type { ClearAuthCookieConfig } from './adapters/cookies.js';
-import { createHlsDispatcher, type HlsDispatcher } from './adapters/hls-dispatcher.js';
-import { createPasswordHasherAdapter } from './adapters/password-hasher.js';
-import { createStorageAdapter, type StorageAdapter } from './adapters/storage.js';
-import { createTokenAdapter } from './adapters/token.js';
-import type { EnvConfig } from './config/env.js';
-import { createRequestListener, createRouter, type Router } from './core/router/router.js';
-import { openDatabase } from './infra/db/connection.js';
-import { runMigrations } from './infra/db/migrator.js';
-import { createAppUnitOfWork, type AppUnitOfWork } from './infra/db/registry.js';
-import { seedAdminUser } from './infra/db/seed-admin.js';
+import { allMigrations } from '../migrations/index.ts';
+import type { ClearAuthCookieConfig } from './adapters/cookies.ts';
+import { createHlsDispatcher, type HlsDispatcher } from './adapters/hls-dispatcher.ts';
+import { createPasswordHasherAdapter } from './adapters/password-hasher.ts';
+import { createStorageAdapter, type StorageAdapter } from './adapters/storage.ts';
+import { createTokenAdapter } from './adapters/token.ts';
+import type { EnvConfig } from './config/env.ts';
+import { createRequestListener, createRouter, type Router } from './core/router/router.ts';
+import { openDatabase } from './infra/db/connection.ts';
+import { runMigrations } from './infra/db/migrator.ts';
+import { createAppUnitOfWork, type AppUnitOfWork } from './infra/db/registry.ts';
+import { seedAdminUser } from './infra/db/seed-admin.ts';
 import {
   createAuthMiddlewares,
   createCorsMiddleware,
   registerAuthRoutes,
   type AuthCookieSettings,
-} from './modules/auth/index.js';
-import { registerCategoriesRoutes } from './modules/categories/index.js';
-import { registerCoursesRoutes } from './modules/courses/index.js';
-import { registerLessonsRoutes } from './modules/lessons/index.js';
-import { registerModulesRoutes } from './modules/modules/index.js';
-import { registerPlansRoutes } from './modules/plans/index.js';
-import { registerProgressRoutes } from './modules/progress/index.js';
-import { registerUsersRoutes } from './modules/users/routes.js';
+} from './modules/auth/index.ts';
+import { registerCategoriesRoutes } from './modules/categories/index.ts';
+import { registerCoursesRoutes } from './modules/courses/index.ts';
+import { registerLessonsRoutes } from './modules/lessons/index.ts';
+import { registerModulesRoutes } from './modules/modules/index.ts';
+import { registerPlansRoutes } from './modules/plans/index.ts';
+import { registerProgressRoutes } from './modules/progress/index.ts';
+import { registerUsersRoutes } from './modules/users/routes.ts';
 
 export interface AppOverrides {
   readonly hlsDispatcher?: HlsDispatcher;

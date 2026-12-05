@@ -1,18 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadEnvConfig } from '../src/config/env.js';
+import { loadEnvConfig } from '../src/config/env.ts';
 import {
   addSecondsSaoPauloIso,
   isTimestampAfter,
   nowSaoPauloIso,
   toSaoPauloIso,
-} from '../src/shared/time.js';
+} from '../src/shared/time.ts';
 import {
   conflictError,
   isAppError,
   notFoundError,
   validationError,
-} from '../src/shared/errors.js';
+} from '../src/shared/errors.ts';
 
 describe('shared foundation', () => {
   it('formats timestamps in America/Sao_Paulo timezone (-03:00)', () => {

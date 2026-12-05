@@ -1,4 +1,4 @@
-import type { FieldErrorDetail } from '../../shared/errors.js';
+import type { FieldErrorDetail } from '../../shared/errors.ts';
 import {
   createSchemaNode,
   failureResult,
@@ -8,7 +8,7 @@ import {
   joinPath,
   singleFailure,
   successResult,
-} from './helpers.js';
+} from './helpers.ts';
 import type {
   ArrayOptions,
   Infer,
@@ -18,7 +18,7 @@ import type {
   SchemaOptions,
   SchemaShape,
   SchemaType,
-} from './types.js';
+} from './types.ts';
 
 interface FieldValidationOutcome {
   readonly entry: readonly [string, unknown] | undefined;

@@ -5,24 +5,24 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { allMigrations } from '../migrations/index.js';
-import type { HlsDispatcher } from '../src/adapters/hls-dispatcher.js';
-import { createStorageAdapter, type StorageAdapter } from '../src/adapters/storage.js';
-import { ACCESS_TOKEN_COOKIE, createTokenAdapter } from '../src/adapters/token.js';
-import type { VideoTranscoderAdapter } from '../src/adapters/video-transcoder.js';
-import { createRequestListener, createRouter, type Router } from '../src/core/router/router.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import { runMigrations } from '../src/infra/db/migrator.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
-import { createAuthMiddlewares } from '../src/modules/auth/index.js';
+import { allMigrations } from '../migrations/index.ts';
+import type { HlsDispatcher } from '../src/adapters/hls-dispatcher.ts';
+import { createStorageAdapter, type StorageAdapter } from '../src/adapters/storage.ts';
+import { ACCESS_TOKEN_COOKIE, createTokenAdapter } from '../src/adapters/token.ts';
+import type { VideoTranscoderAdapter } from '../src/adapters/video-transcoder.ts';
+import { createRequestListener, createRouter, type Router } from '../src/core/router/router.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import { runMigrations } from '../src/infra/db/migrator.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
+import { createAuthMiddlewares } from '../src/modules/auth/index.ts';
 import {
   createLessonsRepository,
   registerLessonsRoutes,
   type LessonVideoStatusDto,
   type LessonWithCourseDto,
   type UploadLessonVideoResultDto,
-} from '../src/modules/lessons/index.js';
-import { processHlsJob, type HlsWorkerPayload } from '../src/workers/hls-worker-runner.js';
+} from '../src/modules/lessons/index.ts';
+import { processHlsJob, type HlsWorkerPayload } from '../src/workers/hls-worker-runner.ts';
 
 interface ErrorPayload {
   readonly error: {

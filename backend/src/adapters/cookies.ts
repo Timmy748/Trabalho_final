@@ -1,4 +1,4 @@
-import type { CookieSameSite } from '../config/env.js';
+import type { CookieSameSite } from '../config/env.ts';
 
 export const ACCESS_TOKEN_COOKIE = 'access_token';
 export const REFRESH_TOKEN_COOKIE = 'refresh_token';

@@ -1,15 +1,15 @@
-import { createRefreshTokensRepository } from '../../modules/auth/index.js';
-import { createCategoriesRepository } from '../../modules/categories/index.js';
-import { createCoursesRepository } from '../../modules/courses/index.js';
-import { createLessonsRepository } from '../../modules/lessons/index.js';
-import { createModulesRepository } from '../../modules/modules/index.js';
-import { createPlansRepository } from '../../modules/plans/index.js';
-import { createProgressRepository } from '../../modules/progress/index.js';
+import { createRefreshTokensRepository } from '../../modules/auth/index.ts';
+import { createCategoriesRepository } from '../../modules/categories/index.ts';
+import { createCoursesRepository } from '../../modules/courses/index.ts';
+import { createLessonsRepository } from '../../modules/lessons/index.ts';
+import { createModulesRepository } from '../../modules/modules/index.ts';
+import { createPlansRepository } from '../../modules/plans/index.ts';
+import { createProgressRepository } from '../../modules/progress/index.ts';
 import {
   createUserPlansRepository,
   createUsersRepository,
-} from '../../modules/users/repository.js';
-import { createUnitOfWork, type CreateUnitOfWorkDeps, type UnitOfWork } from './uow.js';
+} from '../../modules/users/repository.ts';
+import { createUnitOfWork, type CreateUnitOfWorkDeps, type UnitOfWork } from './uow.ts';
 
 /**
  * Central repository registry composing all domain SQLite repository factories

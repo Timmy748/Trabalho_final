@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { openDatabase } from './connection.js';
+import { openDatabase } from './connection.ts';
 
 export type RepositoryFactory<TRepo = unknown> = (db: DatabaseSync) => TRepo;
 

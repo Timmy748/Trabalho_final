@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { PlanDto, UpdatePlanInput } from '../dtos.js';
-import type { PlansUoW } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { PlanDto, UpdatePlanInput } from '../dtos.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface UpdatePlanDeps {
   readonly withUoW: PlansUoW;

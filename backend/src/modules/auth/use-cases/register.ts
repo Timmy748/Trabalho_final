@@ -1,15 +1,15 @@
-import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.js';
-import type { TokenAdapter } from '../../../adapters/token.js';
-import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.js';
-import type { UnitOfWork } from '../../../infra/db/uow.js';
-import { conflictError } from '../../../shared/errors.js';
+import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.ts';
+import type { TokenAdapter } from '../../../adapters/token.ts';
+import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.ts';
+import type { UnitOfWork } from '../../../infra/db/uow.ts';
+import { conflictError } from '../../../shared/errors.ts';
 import {
   toAuthUnitOfWork,
   type AuthRepositoryRegistry,
   type AuthResponseDto,
   type RegisterInput,
-} from '../dtos.js';
-import { buildAuthResponse, persistRefreshSession, prepareRefreshSession } from './session.js';
+} from '../dtos.ts';
+import { buildAuthResponse, persistRefreshSession, prepareRefreshSession } from './session.ts';
 
 export interface RegisterUseCaseDeps<
   TRegistry extends AuthRepositoryRegistry = AuthRepositoryRegistry,

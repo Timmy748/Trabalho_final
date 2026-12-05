@@ -1,5 +1,5 @@
-import type { UoWTransactionMode } from '../../../infra/db/uow.js';
-import type { CategoriesRepository } from '../repository.js';
+import type { UoWTransactionMode } from '../../../infra/db/uow.ts';
+import type { CategoriesRepository } from '../repository.ts';
 
 export interface CategoriesUoWRepos {
   readonly categories: CategoriesRepository;

@@ -1,19 +1,19 @@
-import { del, get, patch, post, type Middleware, type Router } from '../../core/router/router.js';
-import type { PlansUoW } from './repository.js';
+import { del, get, patch, post, type Middleware, type Router } from '../../core/router/router.ts';
+import type { PlansUoW } from './repository.ts';
 import {
   createPlanBodySchema,
   linkPlanCoursesBodySchema,
   planCourseParamsSchema,
   planIdParamSchema,
   updatePlanBodySchema,
-} from './schemas.js';
-import { createCreatePlanUseCase } from './use-cases/create-plan.js';
-import { createDeletePlanUseCase } from './use-cases/delete-plan.js';
-import { createGetPlanDetailsUseCase } from './use-cases/get-plan-details.js';
-import { createLinkCoursesToPlanUseCase } from './use-cases/link-courses-to-plan.js';
-import { createListPlansUseCase } from './use-cases/list-plans.js';
-import { createUnlinkCourseFromPlanUseCase } from './use-cases/unlink-course-from-plan.js';
-import { createUpdatePlanUseCase } from './use-cases/update-plan.js';
+} from './schemas.ts';
+import { createCreatePlanUseCase } from './use-cases/create-plan.ts';
+import { createDeletePlanUseCase } from './use-cases/delete-plan.ts';
+import { createGetPlanDetailsUseCase } from './use-cases/get-plan-details.ts';
+import { createLinkCoursesToPlanUseCase } from './use-cases/link-courses-to-plan.ts';
+import { createListPlansUseCase } from './use-cases/list-plans.ts';
+import { createUnlinkCourseFromPlanUseCase } from './use-cases/unlink-course-from-plan.ts';
+import { createUpdatePlanUseCase } from './use-cases/update-plan.ts';
 
 export interface PlansRouteDeps {
   readonly withUoW: PlansUoW;

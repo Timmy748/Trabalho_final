@@ -1,7 +1,7 @@
-import { notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import { toPublicUserDto, type UserWithActivePlanDto } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import { toPublicUserDto, type UserWithActivePlanDto } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 export interface GetUserByIdDeps {
   readonly withUoW: UsersUnitOfWork;

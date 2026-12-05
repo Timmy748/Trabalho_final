@@ -9,13 +9,13 @@ import {
   serializeAuthCookies,
   serializeClearAuthCookies,
   serializeCookie,
-} from '../src/adapters/token.js';
+} from '../src/adapters/token.ts';
 import {
   parseCookies as parseCookiesFromModule,
   serializeAuthCookies as serializeAuthCookiesFromModule,
   serializeClearAuthCookies as serializeClearAuthCookiesFromModule,
-} from '../src/adapters/cookies.js';
-import type { Result } from '../src/shared/result.js';
+} from '../src/adapters/cookies.ts';
+import type { Result } from '../src/shared/result.ts';
 
 const TEST_SECRET = 'super-secret-hs256-signing-key-for-tests-32bytes';
 

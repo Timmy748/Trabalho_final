@@ -4,8 +4,8 @@ import {
   isSqliteUniqueConstraintError,
   parseJsonColumn,
   toBool,
-} from '../../infra/db/helpers.js';
-import { badRequestError, conflictError, notFoundError } from '../../shared/errors.js';
+} from '../../infra/db/helpers.ts';
+import { badRequestError, conflictError, notFoundError } from '../../shared/errors.ts';
 import type {
   ContentBlockDto,
   CreateLessonInputDto,
@@ -13,7 +13,7 @@ import type {
   LessonWithCourseDto,
   UpdateLessonPatchDto,
   VideoStatus,
-} from './dtos.js';
+} from './dtos.ts';
 
 export interface LessonsRepository {
   readonly moduleExists: (moduleId: number) => boolean;

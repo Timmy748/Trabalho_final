@@ -1,5 +1,5 @@
-import type { CourseDto, ListCoursesInput } from '../dtos.js';
-import type { CoursesUnitOfWork } from '../repository.js';
+import type { CourseDto, ListCoursesInput } from '../dtos.ts';
+import type { CoursesUnitOfWork } from '../repository.ts';
 
 export interface ListCoursesDeps {
   readonly withUoW: CoursesUnitOfWork;

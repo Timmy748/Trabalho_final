@@ -1,9 +1,9 @@
-import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.js';
-import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.js';
-import { conflictError, notFoundError, unauthorizedError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import { toPublicUserDto, type PublicUserDto, type UpdateMeInput } from '../dtos.js';
-import type { UsersUnitOfWork } from '../repository.js';
+import type { PasswordHasherAdapter } from '../../../adapters/password-hasher.ts';
+import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.ts';
+import { conflictError, notFoundError, unauthorizedError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import { toPublicUserDto, type PublicUserDto, type UpdateMeInput } from '../dtos.ts';
+import type { UsersUnitOfWork } from '../repository.ts';
 
 export interface UpdateMeDeps {
   readonly withUoW: UsersUnitOfWork;

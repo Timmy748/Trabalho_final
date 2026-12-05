@@ -1,7 +1,7 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { UpdateLessonProgressInputDto, UserLessonProgressDto } from '../dtos.js';
-import { assertLessonAccess } from './lesson-access.js';
-import type { ProgressUnitOfWork } from './types.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { UpdateLessonProgressInputDto, UserLessonProgressDto } from '../dtos.ts';
+import { assertLessonAccess } from './lesson-access.ts';
+import type { ProgressUnitOfWork } from './types.ts';
 
 export interface UpdateLessonProgressDeps {
   readonly withUoW: ProgressUnitOfWork;

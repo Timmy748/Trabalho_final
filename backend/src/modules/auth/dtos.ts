@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { CookieSameSite } from '../../config/env.js';
-import type { RepositoryRegistry, UnitOfWork } from '../../infra/db/uow.js';
+import type { CookieSameSite } from '../../config/env.ts';
+import type { RepositoryRegistry, UnitOfWork } from '../../infra/db/uow.ts';
 
 export interface AuthUser {
   readonly userId: number;

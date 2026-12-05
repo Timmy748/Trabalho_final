@@ -1,9 +1,9 @@
-import type { ByteRange, StorageAdapter } from '../../../adapters/storage.js';
-import { badRequestError, conflictError, notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { StreamLessonVideoInputDto, StreamLessonVideoResultDto } from '../dtos.js';
-import { resolveAccessibleLessonBySlug } from './lesson-access.js';
-import type { LessonsUnitOfWork } from './types.js';
+import type { ByteRange, StorageAdapter } from '../../../adapters/storage.ts';
+import { badRequestError, conflictError, notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { StreamLessonVideoInputDto, StreamLessonVideoResultDto } from '../dtos.ts';
+import { resolveAccessibleLessonBySlug } from './lesson-access.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface StreamLessonVideoDeps {
   readonly withUoW: LessonsUnitOfWork;

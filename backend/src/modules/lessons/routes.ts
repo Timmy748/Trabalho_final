@@ -1,8 +1,8 @@
 import type { ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
-import type { HlsDispatcher } from '../../adapters/hls-dispatcher.js';
-import type { StorageAdapter } from '../../adapters/storage.js';
-import { parseMultipartVideoUpload } from '../../core/http/multipart.js';
+import type { HlsDispatcher } from '../../adapters/hls-dispatcher.ts';
+import type { StorageAdapter } from '../../adapters/storage.ts';
+import { parseMultipartVideoUpload } from '../../core/http/multipart.ts';
 import {
   del,
   get,
@@ -11,12 +11,12 @@ import {
   type RouteMiddleware,
   type Router,
   type RouteState,
-} from '../../core/router/router.js';
+} from '../../core/router/router.ts';
 import type {
   CreateLessonInputDto,
   LessonAuthUser,
   UpdateLessonPatchDto,
-} from './dtos.js';
+} from './dtos.ts';
 import {
   bulkPublishLessonsBodySchema,
   createLessonBodySchema,
@@ -27,18 +27,18 @@ import {
   moduleIdParamSchema,
   reorderLessonsBodySchema,
   updateLessonBodySchema,
-} from './schemas.js';
-import { createBulkPublishLessonsUseCase } from './use-cases/bulk-publish-lessons.js';
-import { createCreateLessonUseCase } from './use-cases/create-lesson.js';
-import { createDeleteLessonVideoUseCase } from './use-cases/delete-lesson-video.js';
-import { createDeleteLessonUseCase } from './use-cases/delete-lesson.js';
-import { createGetLessonBySlugUseCase } from './use-cases/get-lesson-by-slug.js';
-import { createGetLessonVideoStatusUseCase } from './use-cases/get-lesson-video-status.js';
-import { createReorderLessonsUseCase } from './use-cases/reorder-lessons.js';
-import { createStreamLessonVideoUseCase } from './use-cases/stream-lesson-video.js';
-import type { LessonsUnitOfWork } from './use-cases/types.js';
-import { createUpdateLessonUseCase } from './use-cases/update-lesson.js';
-import { createUploadLessonVideoUseCase } from './use-cases/upload-lesson-video.js';
+} from './schemas.ts';
+import { createBulkPublishLessonsUseCase } from './use-cases/bulk-publish-lessons.ts';
+import { createCreateLessonUseCase } from './use-cases/create-lesson.ts';
+import { createDeleteLessonVideoUseCase } from './use-cases/delete-lesson-video.ts';
+import { createDeleteLessonUseCase } from './use-cases/delete-lesson.ts';
+import { createGetLessonBySlugUseCase } from './use-cases/get-lesson-by-slug.ts';
+import { createGetLessonVideoStatusUseCase } from './use-cases/get-lesson-video-status.ts';
+import { createReorderLessonsUseCase } from './use-cases/reorder-lessons.ts';
+import { createStreamLessonVideoUseCase } from './use-cases/stream-lesson-video.ts';
+import type { LessonsUnitOfWork } from './use-cases/types.ts';
+import { createUpdateLessonUseCase } from './use-cases/update-lesson.ts';
+import { createUploadLessonVideoUseCase } from './use-cases/upload-lesson-video.ts';
 
 export interface LessonsCrudRoutesDeps<TState = RouteState> {
   readonly withUoW: LessonsUnitOfWork;

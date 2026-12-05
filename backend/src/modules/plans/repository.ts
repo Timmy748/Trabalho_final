@@ -1,7 +1,7 @@
 import type { DatabaseSync, SQLOutputValue } from 'node:sqlite';
-import { isSqliteForeignKeyError } from '../../infra/db/helpers.js';
-import type { UoWTransactionMode } from '../../infra/db/uow.js';
-import type { PlanCourseSummaryDto, PlanDto, UpdatePlanInput } from './dtos.js';
+import { isSqliteForeignKeyError } from '../../infra/db/helpers.ts';
+import type { UoWTransactionMode } from '../../infra/db/uow.ts';
+import type { PlanCourseSummaryDto, PlanDto, UpdatePlanInput } from './dtos.ts';
 
 export interface CreatePlanRecordInput {
   readonly name: string;

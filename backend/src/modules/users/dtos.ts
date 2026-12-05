@@ -1,4 +1,4 @@
-import type { JsonValue } from '../../core/schema/index.js';
+import type { JsonValue } from '../../core/schema/index.ts';
 
 export type UserRole = 'student' | 'admin';
 

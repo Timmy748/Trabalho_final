@@ -1,9 +1,9 @@
-import type { HlsDispatcher } from '../../../adapters/hls-dispatcher.js';
-import type { StorageAdapter } from '../../../adapters/storage.js';
-import { conflictError, notFoundError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { UploadLessonVideoInputDto, UploadLessonVideoResultDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import type { HlsDispatcher } from '../../../adapters/hls-dispatcher.ts';
+import type { StorageAdapter } from '../../../adapters/storage.ts';
+import { conflictError, notFoundError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { UploadLessonVideoInputDto, UploadLessonVideoResultDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface UploadLessonVideoDeps {
   readonly withUoW: LessonsUnitOfWork;

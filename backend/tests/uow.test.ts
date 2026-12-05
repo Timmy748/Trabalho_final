@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DatabaseSync } from 'node:sqlite';
-import { openDatabase } from '../src/infra/db/connection.js';
+import { openDatabase } from '../src/infra/db/connection.ts';
 import {
   fromBool,
   isSqliteForeignKeyError,
@@ -12,8 +12,8 @@ import {
   parseJsonColumn,
   toBool,
   toPositiveInt,
-} from '../src/infra/db/helpers.js';
-import { createUnitOfWork } from '../src/infra/db/uow.js';
+} from '../src/infra/db/helpers.ts';
+import { createUnitOfWork } from '../src/infra/db/uow.ts';
 
 interface ItemRow {
   readonly id: number;

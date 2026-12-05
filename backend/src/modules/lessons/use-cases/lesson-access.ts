@@ -1,6 +1,6 @@
-import { forbiddenError, notFoundError, unauthorizedError } from '../../../shared/errors.js';
-import type { LessonAuthUser, LessonWithCourseDto } from '../dtos.js';
-import type { LessonsRepository } from '../repository.js';
+import { forbiddenError, notFoundError, unauthorizedError } from '../../../shared/errors.ts';
+import type { LessonAuthUser, LessonWithCourseDto } from '../dtos.ts';
+import type { LessonsRepository } from '../repository.ts';
 
 export interface LessonSlugAccessInput {
   readonly slug: string;

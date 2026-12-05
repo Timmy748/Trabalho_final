@@ -4,9 +4,9 @@ import {
   createVideoTranscoderAdapter,
   type VideoTranscoderAdapter,
   type VideoTranscoderConfig,
-} from '../adapters/video-transcoder.js';
-import { openDatabase } from '../infra/db/connection.js';
-import { nowSaoPauloIso } from '../shared/time.js';
+} from '../adapters/video-transcoder.ts';
+import { openDatabase } from '../infra/db/connection.ts';
+import { nowSaoPauloIso } from '../shared/time.ts';
 
 export interface HlsWorkerPayload {
   readonly lessonId: number;

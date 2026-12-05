@@ -1,8 +1,8 @@
-import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.js';
-import { conflictError, notFoundError, validationError } from '../../../shared/errors.js';
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { CourseDto, CreateCourseInput } from '../dtos.js';
-import type { CoursesUnitOfWork } from '../repository.js';
+import { isSqliteUniqueConstraintError } from '../../../infra/db/helpers.ts';
+import { conflictError, notFoundError, validationError } from '../../../shared/errors.ts';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { CourseDto, CreateCourseInput } from '../dtos.ts';
+import type { CoursesUnitOfWork } from '../repository.ts';
 
 export interface CreateCourseDeps {
   readonly withUoW: CoursesUnitOfWork;

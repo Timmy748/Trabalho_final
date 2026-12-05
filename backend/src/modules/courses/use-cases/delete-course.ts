@@ -1,5 +1,5 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { CoursesUnitOfWork } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { CoursesUnitOfWork } from '../repository.ts';
 
 export interface DeleteCourseDeps {
   readonly withUoW: CoursesUnitOfWork;

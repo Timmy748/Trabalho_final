@@ -1,5 +1,5 @@
-import { forbiddenError, notFoundError } from '../../../shared/errors.js';
-import type { ProgressRepository } from '../repository.js';
+import { forbiddenError, notFoundError } from '../../../shared/errors.ts';
+import type { ProgressRepository } from '../repository.ts';
 
 export interface LessonAccessCheckInput {
   readonly userId: number;

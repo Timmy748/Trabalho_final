@@ -1,6 +1,6 @@
-import { nowSaoPauloIso } from '../../../shared/time.js';
-import type { CreateLessonInputDto, LessonDto } from '../dtos.js';
-import type { LessonsUnitOfWork } from './types.js';
+import { nowSaoPauloIso } from '../../../shared/time.ts';
+import type { CreateLessonInputDto, LessonDto } from '../dtos.ts';
+import type { LessonsUnitOfWork } from './types.ts';
 
 export interface CreateLessonDeps {
   readonly withUoW: LessonsUnitOfWork;

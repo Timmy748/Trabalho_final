@@ -1,6 +1,6 @@
-import { notFoundError } from '../../../shared/errors.js';
-import type { UnlinkCourseFromPlanInput } from '../dtos.js';
-import type { PlansUoW } from '../repository.js';
+import { notFoundError } from '../../../shared/errors.ts';
+import type { UnlinkCourseFromPlanInput } from '../dtos.ts';
+import type { PlansUoW } from '../repository.ts';
 
 export interface UnlinkCourseFromPlanDeps {
   readonly withUoW: PlansUoW;

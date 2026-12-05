@@ -1,4 +1,4 @@
-import { optional, schema, stringField, withDefault, type Infer } from '../../core/schema/index.js';
+import { optional, schema, stringField, withDefault, type Infer } from '../../core/schema/index.ts';
 
 export const registerBodySchema = schema({
   email: stringField({ trim: true, email: true, maxLength: 255 }),

@@ -6,9 +6,9 @@ import {
   type RouteMiddleware,
   type Router,
   type RouteState,
-} from '../../core/router/router.js';
-import type { CoursesListDto } from './dtos.js';
-import type { CoursesUnitOfWork } from './repository.js';
+} from '../../core/router/router.ts';
+import type { CoursesListDto } from './dtos.ts';
+import type { CoursesUnitOfWork } from './repository.ts';
 import {
   courseIdParamSchema,
   courseSlugParamSchema,
@@ -16,13 +16,13 @@ import {
   listCoursesQuerySchema,
   publishCourseLessonsBodySchema,
   updateCourseBodySchema,
-} from './schemas.js';
-import { createCreateCourseUseCase } from './use-cases/create-course.js';
-import { createDeleteCourseUseCase } from './use-cases/delete-course.js';
-import { createGetCourseBySlugUseCase } from './use-cases/get-course-by-slug.js';
-import { createListCoursesUseCase } from './use-cases/list-courses.js';
-import { createPublishCourseLessonsUseCase } from './use-cases/publish-course-lessons.js';
-import { createUpdateCourseUseCase } from './use-cases/update-course.js';
+} from './schemas.ts';
+import { createCreateCourseUseCase } from './use-cases/create-course.ts';
+import { createDeleteCourseUseCase } from './use-cases/delete-course.ts';
+import { createGetCourseBySlugUseCase } from './use-cases/get-course-by-slug.ts';
+import { createListCoursesUseCase } from './use-cases/list-courses.ts';
+import { createPublishCourseLessonsUseCase } from './use-cases/publish-course-lessons.ts';
+import { createUpdateCourseUseCase } from './use-cases/update-course.ts';
 
 export interface CoursesRoutesDeps<TState = RouteState> {
   readonly withUoW: CoursesUnitOfWork;

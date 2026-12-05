@@ -11,31 +11,31 @@ import { promisify } from 'node:util';
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
-} from '../src/adapters/cookies.js';
-import { createApp, type AppInstance } from '../src/app.js';
-import type { EnvConfig } from '../src/config/env.js';
-import { openDatabase } from '../src/infra/db/connection.js';
-import type { AuthResponseDto, LogoutResponseDto } from '../src/modules/auth/index.js';
-import type { CategoryDto } from '../src/modules/categories/index.js';
+} from '../src/adapters/cookies.ts';
+import { createApp, type AppInstance } from '../src/app.ts';
+import type { EnvConfig } from '../src/config/env.ts';
+import { openDatabase } from '../src/infra/db/connection.ts';
+import type { AuthResponseDto, LogoutResponseDto } from '../src/modules/auth/index.ts';
+import type { CategoryDto } from '../src/modules/categories/index.ts';
 import type {
   CourseDetailsDto,
   CourseDto,
   CoursesListDto,
   PublishCourseLessonsResultDto,
-} from '../src/modules/courses/index.js';
+} from '../src/modules/courses/index.ts';
 import type {
   LessonDto,
   LessonVideoStatusDto,
   LessonWithCourseDto,
   UploadLessonVideoResultDto,
-} from '../src/modules/lessons/index.js';
-import type { ModuleDto, ModulesListDto } from '../src/modules/modules/index.js';
-import type { PlanDetailsDto, PlanDto } from '../src/modules/plans/index.js';
+} from '../src/modules/lessons/index.ts';
+import type { ModuleDto, ModulesListDto } from '../src/modules/modules/index.ts';
+import type { PlanDetailsDto, PlanDto } from '../src/modules/plans/index.ts';
 import type {
   CourseProgressDto,
   UserLessonProgressDto,
-} from '../src/modules/progress/index.js';
-import type { UserPlanDto } from '../src/modules/users/dtos.js';
+} from '../src/modules/progress/index.ts';
+import type { UserPlanDto } from '../src/modules/users/dtos.ts';
 
 const execFileAsync = promisify(execFile);
 
