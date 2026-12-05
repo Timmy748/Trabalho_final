@@ -7,8 +7,8 @@ import {
   Pause,
   Play,
   Volume,
-  VolumeOff,
-} from 'kubai-icons-vue';
+  VolumeX,
+} from 'kubai-icons-vue/line';
 import {
   PlayerFullscreenButton,
   PlayerPlayPauseButton,
@@ -210,10 +210,13 @@ describe('player control components', () => {
       const togglePlaySpy = vi.spyOn(mediator, 'togglePlay');
 
       const button = wrapper.get('button.c-player-play-btn');
+      expect(button.attributes('data-kubai-trigger')).toBeDefined();
       expect(button.classes()).toContain('is-paused');
       expect(button.classes()).not.toContain('is-playing');
       expect(button.classes()).not.toContain('is-overlay');
       expect(wrapper.findComponent(Play).exists()).toBe(true);
+      expect(wrapper.findComponent(Play).props('variant')).toBe('fill');
+      expect(wrapper.findComponent(Play).props('trigger')).toBe('parent');
       expect(wrapper.findComponent(Pause).exists()).toBe(false);
 
       await button.trigger('click');
@@ -364,7 +367,7 @@ describe('player control components', () => {
       await nextTick();
       expect(toggleMuteSpy).toHaveBeenCalledTimes(1);
       expect(root.classes()).toContain('is-muted');
-      expect(wrapper.findComponent(VolumeOff).exists()).toBe(true);
+      expect(wrapper.findComponent(VolumeX).exists()).toBe(true);
 
       await slider.setValue('0.45');
       await nextTick();

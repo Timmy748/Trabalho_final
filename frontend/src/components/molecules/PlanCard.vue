@@ -2,11 +2,12 @@
 import { computed } from 'vue';
 import {
   BadgeVerified,
+  Check,
   Download,
   Layers,
   ShieldCheck,
   type KubaiIconComponent,
-} from 'kubai-icons-vue';
+} from 'kubai-icons-vue/line';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import HeadingText from '@/components/atoms/HeadingText.vue';
 import { formatCurrencyBRL } from '@/utils/formatters';
@@ -26,6 +27,7 @@ export interface PlanCardProps {
   ctaLabel?: string | undefined;
   activePlan?: boolean | undefined;
   disabled?: boolean | undefined;
+  loading?: boolean | undefined;
 }
 
 const props = withDefaults(defineProps<PlanCardProps>(), {
@@ -33,6 +35,7 @@ const props = withDefaults(defineProps<PlanCardProps>(), {
   ctaLabel: 'assinar',
   activePlan: false,
   disabled: false,
+  loading: false,
 });
 
 const emit = defineEmits<{
@@ -60,7 +63,7 @@ const cardClasses = computed(() => [
 ]);
 
 function handleSubscribe(): void {
-  if (props.disabled) {
+  if (props.disabled || props.loading) {
     return;
   }
   emit('subscribe');
@@ -84,12 +87,15 @@ function handleSubscribe(): void {
           v-for="(feature, index) in props.features"
           :key="`${feature.icon}-${index}`"
           class="c-plan-card__feature"
+          data-kubai-trigger
         >
           <component
             :is="ICON_BY_KEY[feature.icon]"
             class="c-plan-card__feature-icon"
             :size="24"
             color="currentColor"
+            variant="fill"
+            trigger="parent"
             aria-hidden="true"
           />
           <span class="c-plan-card__feature-text">{{ feature.text }}</span>
@@ -107,9 +113,16 @@ function handleSubscribe(): void {
           variant="primary"
           :label="props.ctaLabel"
           :disabled="props.disabled"
+          :loading="props.loading"
+          icon-position="left"
           class="c-plan-card__cta"
           @click="handleSubscribe"
-        />
+        >
+          <template v-if="props.activePlan" #icon>
+            <Check :size="16" color="currentColor" variant="fill" trigger="parent" />
+          </template>
+          {{ props.ctaLabel }}
+        </BaseButton>
       </div>
     </div>
   </article>

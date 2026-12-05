@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { mount } from '@vue/test-utils';
-import { Monitor, Moon, Sun } from 'kubai-icons-vue';
+import { MonitorSmartphone, Moon, Sun } from 'kubai-icons-vue/line';
 import { describe, expect, it } from 'vitest';
 import BaseInput from '@/components/atoms/BaseInput.vue';
+import BaseTextarea from '@/components/atoms/BaseTextarea.vue';
 import HeadingText from '@/components/atoms/HeadingText.vue';
 import QuoteBlock from '@/components/atoms/QuoteBlock.vue';
 import SegmentedTabButton from '@/components/atoms/SegmentedTabButton.vue';
@@ -113,18 +116,23 @@ describe('SegmentedTabButton', () => {
 });
 
 describe('ThemeOptionPill', () => {
-  it('renders Sun, Moon, and Monitor icons matching the theme prop', () => {
+  it('renders Sun, Moon, and MonitorSmartphone line fill icons matching the theme prop', () => {
     const light = mount(ThemeOptionPill, { props: { theme: 'light', label: 'Claro' } });
     const dark = mount(ThemeOptionPill, { props: { theme: 'dark', label: 'Escuro' } });
     const system = mount(ThemeOptionPill, { props: { theme: 'system', label: 'Sistema' } });
 
+    expect(light.attributes('data-kubai-trigger')).toBeDefined();
     expect(light.findComponent(Sun).exists()).toBe(true);
+    expect(light.findComponent(Sun).props('variant')).toBe('fill');
+    expect(light.findComponent(Sun).props('trigger')).toBe('parent');
     expect(light.find('.c-theme-pill__label').text()).toBe('Claro');
 
     expect(dark.findComponent(Moon).exists()).toBe(true);
+    expect(dark.findComponent(Moon).props('variant')).toBe('fill');
     expect(dark.find('.c-theme-pill__label').text()).toBe('Escuro');
 
-    expect(system.findComponent(Monitor).exists()).toBe(true);
+    expect(system.findComponent(MonitorSmartphone).exists()).toBe(true);
+    expect(system.findComponent(MonitorSmartphone).props('variant')).toBe('fill');
     expect(system.find('.c-theme-pill__label').text()).toBe('Sistema');
   });
 
@@ -194,5 +202,69 @@ describe('HeadingText', () => {
     expect(wrapper.classes()).toContain('c-heading--size-heading');
     expect(wrapper.classes()).toContain('c-heading--weight-bold');
     expect(wrapper.classes()).toContain('c-heading--tone-primary');
+  });
+});
+
+describe('BaseTextarea', () => {
+  it('emits update:modelValue when typing and respects label, placeholder, and rows', async () => {
+    const wrapper = mount(BaseTextarea, {
+      props: {
+        modelValue: '',
+        label: 'Descrição',
+        placeholder: 'Descreva o curso',
+        rows: 5,
+      },
+    });
+
+    const textarea = wrapper.get('textarea.c-textarea__control');
+    expect(textarea.attributes('placeholder')).toBe('Descreva o curso');
+    expect(textarea.attributes('rows')).toBe('5');
+    expect(wrapper.get('label.c-textarea__label').text()).toBe('Descrição');
+
+    await textarea.setValue('Conteúdo completo do curso.');
+    expect(wrapper.emitted('update:modelValue')).toEqual([['Conteúdo completo do curso.']]);
+  });
+
+  it('toggles .is-focused, .has-error, and .is-disabled via state machine', async () => {
+    const wrapper = mount(BaseTextarea, {
+      props: {
+        modelValue: '',
+        error: null,
+        disabled: false,
+      },
+    });
+
+    const textarea = wrapper.get('textarea.c-textarea__control');
+    await textarea.trigger('focus');
+    expect(wrapper.classes()).toContain('is-focused');
+
+    await textarea.trigger('blur');
+    expect(wrapper.classes()).not.toContain('is-focused');
+
+    await wrapper.setProps({ error: 'Campo obrigatório' });
+    expect(wrapper.classes()).toContain('has-error');
+    expect(wrapper.get('.c-textarea__error').text()).toBe('Campo obrigatório');
+    expect(textarea.attributes('aria-invalid')).toBe('true');
+
+    await wrapper.setProps({ error: null, disabled: true });
+    expect(wrapper.classes()).not.toContain('has-error');
+    expect(wrapper.classes()).toContain('is-disabled');
+    expect(textarea.attributes('disabled')).toBeDefined();
+
+    await textarea.trigger('focus');
+    expect(wrapper.classes()).not.toContain('is-focused');
+  });
+
+  it('enforces zero width, height, or margin on .c-textarea root CSS', () => {
+    const sfc = readFileSync(
+      resolve(process.cwd(), 'src/components/atoms/BaseTextarea.vue'),
+      'utf8',
+    );
+    const styleMatch = sfc.match(/<style[^>]*>([\s\S]*?)<\/style>/);
+    const rootMatch = styleMatch?.[1]?.match(/\.c-textarea\s*\{([^}]*)\}/);
+    const rootBody = rootMatch?.[1] ?? '';
+
+    expect(rootBody).toContain('--textarea-radius: var(--radius-card)');
+    expect(rootBody).not.toMatch(/(?:^|\s|;)(?:width|height|margin)\s*:/);
   });
 });

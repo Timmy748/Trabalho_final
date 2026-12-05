@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Monitor, Moon, Sun } from 'kubai-icons-vue';
+import { MonitorSmartphone, Moon, Sun } from 'kubai-icons-vue/line';
 import type { ThemePreference } from '@/composables/theme/useThemePreference';
 
 export interface ThemeOptionPillProps {
@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const ICON_BY_THEME = {
   light: Sun,
   dark: Moon,
-  system: Monitor,
+  system: MonitorSmartphone,
 } as const;
 
 const iconComponent = computed(() => ICON_BY_THEME[props.theme]);
@@ -32,12 +32,14 @@ const iconComponent = computed(() => ICON_BY_THEME[props.theme]);
     class="c-theme-pill"
     :class="{ 'is-active': active }"
     :aria-pressed="active"
+    data-kubai-trigger
     @click="emit('select', theme)"
   >
     <component
       :is="iconComponent"
       :size="24"
       color="currentColor"
+      variant="fill"
       trigger="parent"
       class="c-theme-pill__icon"
     />

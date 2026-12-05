@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Volume, VolumeOff } from 'kubai-icons-vue';
+import { Volume, VolumeX } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 const player = useVideoPlayer();
@@ -12,7 +12,7 @@ const isFocusedWithin = ref(false);
 const isMuted = computed(() => player.muted.value || player.volume.value <= 0);
 const isSliderOpen = computed(() => isHovered.value || isFocusedWithin.value);
 const effectiveVolume = computed(() => (player.muted.value ? 0 : player.volume.value));
-const iconComponent = computed(() => (isMuted.value ? VolumeOff : Volume));
+const iconComponent = computed(() => (isMuted.value ? VolumeX : Volume));
 const muteAriaLabel = computed(() => (isMuted.value ? 'Ativar som' : 'Silenciar'));
 
 function handlePointerEnter(): void {
@@ -69,6 +69,7 @@ function handleVolumeInput(event: Event): void {
       class="c-player-volume__mute-btn"
       :aria-label="muteAriaLabel"
       :aria-pressed="isMuted"
+      data-kubai-trigger
       @click="handleToggleMute"
     >
       <component
@@ -76,6 +77,8 @@ function handleVolumeInput(event: Event): void {
         class="c-player-volume__icon"
         :size="20"
         color="currentColor"
+        variant="fill"
+        trigger="parent"
         aria-hidden="true"
       />
     </button>

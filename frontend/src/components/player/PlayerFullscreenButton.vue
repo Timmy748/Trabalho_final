@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Maximize, Minimize } from 'kubai-icons-vue';
+import { Maximize, Minimize } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 const player = useVideoPlayer();
@@ -22,6 +22,7 @@ function handleClick(): void {
     :class="{ 'is-fullscreen': isFullscreen }"
     :aria-label="ariaLabel"
     :aria-pressed="isFullscreen"
+    data-kubai-trigger
     @click="handleClick"
   >
     <Transition name="c-player-fullscreen-swap" mode="out-in">
@@ -31,6 +32,8 @@ function handleClick(): void {
         class="c-player-fullscreen-btn__icon"
         :size="20"
         color="currentColor"
+        variant="fill"
+        trigger="parent"
         aria-hidden="true"
       />
       <Maximize
@@ -39,6 +42,8 @@ function handleClick(): void {
         class="c-player-fullscreen-btn__icon"
         :size="20"
         color="currentColor"
+        variant="fill"
+        trigger="parent"
         aria-hidden="true"
       />
     </Transition>

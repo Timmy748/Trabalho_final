@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import { BookStack, Map } from 'kubai-icons-vue/line';
 import NavLink from '@/components/atoms/NavLink.vue';
 import UserAvatar from '@/components/atoms/UserAvatar.vue';
+import { resolveAssetUrl } from '@/composables/api/uploads';
 
 export type AppHeaderRoute = 'courses' | 'plans' | 'profile' | 'lesson';
 
@@ -22,6 +24,8 @@ const props = withDefaults(defineProps<AppHeaderProps>(), {
   username: null,
   isAuthenticated: false,
 });
+
+const resolvedAvatarSrc = computed(() => resolveAssetUrl(props.avatarSrc));
 
 const avatarLabel = computed(() => {
   if (props.username?.trim()) {
@@ -44,12 +48,20 @@ const avatarLabel = computed(() => {
           label="Cursos"
           to="/cursos"
           :active="props.activeRoute === 'courses'"
-        />
+        >
+          <template #icon>
+            <BookStack :size="16" color="currentColor" variant="fill" trigger="parent" />
+          </template>
+        </NavLink>
         <NavLink
           label="planos"
           to="/planos"
           :active="props.activeRoute === 'plans'"
-        />
+        >
+          <template #icon>
+            <Map :size="16" color="currentColor" variant="fill" trigger="parent" />
+          </template>
+        </NavLink>
         <NavLink
           v-if="!props.isAuthenticated"
           label="Entrar"
@@ -63,9 +75,10 @@ const avatarLabel = computed(() => {
         class="c-app-header__avatar-frame"
         :class="{ 'is-active': props.activeRoute === 'profile' }"
         :aria-label="avatarLabel"
+        data-kubai-trigger
       >
         <UserAvatar
-          :src="props.avatarSrc ?? null"
+          :src="resolvedAvatarSrc"
           :username="props.username ?? ''"
         />
       </RouterLink>

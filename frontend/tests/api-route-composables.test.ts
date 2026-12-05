@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  resolveAssetUrl,
   useAuthSession,
   useDeleteLessonComplete,
   useDeleteUsersMe,
@@ -20,6 +21,8 @@ import {
   usePostAuthRegister,
   usePostLessonComplete,
   usePostLessonVideo,
+  usePostPlanSubscribe,
+  usePostUploadImage,
 } from '@/composables/api';
 import {
   isApiClientError,
@@ -32,7 +35,9 @@ import {
   type ModulesListDto,
   type PlanDto,
   type PublicUserDto,
+  type UploadedImageDto,
   type UserLessonProgressDto,
+  type UserPlanDto,
   type UserWithActivePlanDto,
 } from '@/types/api';
 
@@ -436,5 +441,59 @@ describe('api route composables', () => {
 
     expect(fetchMock.mock.calls[3]?.[0]).toBe('http://localhost:3000/lessons/15/complete');
     expect(fetchMock.mock.calls[3]?.[1]?.method).toBe('DELETE');
+  });
+
+  it('subscribes to a plan via POST /plans/:id/subscribe and refreshes user session', async () => {
+    const subscription: UserPlanDto = {
+      id: 42,
+      user_id: 7,
+      plan_id: 3,
+      plan_name: 'Vitalício',
+      payment_value: 1997.99,
+      created_at: '2026-01-01T00:00:00Z',
+      expires_at: '2099-01-01T00:00:00Z',
+    };
+    const refreshedUser = makeUserWithPlan({
+      active_plan: subscription,
+    });
+
+    fetchMock
+      .mockResolvedValueOnce(makeJsonResponse(subscription, 200))
+      .mockResolvedValueOnce(makeJsonResponse(refreshedUser, 200));
+
+    const subscribe = usePostPlanSubscribe();
+    const result = await subscribe.execute(3);
+
+    expect(result).toEqual(subscription);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost:3000/plans/3/subscribe');
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('http://localhost:3000/users/me');
+    expect(useAuthSession().user.value?.active_plan).toEqual(subscription);
+  });
+
+  it('uploads an image with FormData via usePostUploadImage and resolves /assets/ URLs', async () => {
+    const uploaded: UploadedImageDto = {
+      url: '/assets/avatar-123.png',
+      fileName: 'avatar-123.png',
+    };
+    fetchMock.mockResolvedValueOnce(makeJsonResponse(uploaded, 201));
+
+    const upload = usePostUploadImage();
+    const file = new Blob(['png-bytes'], { type: 'image/png' });
+    const result = await upload.execute(file);
+
+    expect(result).toEqual(uploaded);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost:3000/uploads/image');
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData);
+
+    expect(resolveAssetUrl('/assets/avatar-123.png')).toBe(
+      'http://localhost:3000/assets/avatar-123.png',
+    );
+    expect(resolveAssetUrl('https://cdn.example.com/img.png')).toBe(
+      'https://cdn.example.com/img.png',
+    );
+    expect(resolveAssetUrl(null)).toBeNull();
+    expect(resolveAssetUrl('   ')).toBeNull();
   });
 });

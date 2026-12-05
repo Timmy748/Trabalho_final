@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import BaseInput from '@/components/atoms/BaseInput.vue';
@@ -122,11 +123,11 @@ describe('ProfilePage', () => {
     delete document.documentElement.dataset.theme;
   });
 
-  it('hydrates account data on mount and saves username and pending avatar via PATCH /users/me', async () => {
+  it('hydrates account data, uploads avatar file to /uploads/image, and saves /assets URL via PATCH /users/me', async () => {
     const hydratedUser = makeUserWithPlan();
     const updatedUser = makePublicUser({
       username: 'ada_lovelace',
-      profile_picture: 'data:image/png;base64,abc123',
+      profile_picture: '/assets/uploaded-avatar.png',
     });
 
     fetchMock.mockImplementation((input, init) => {
@@ -134,6 +135,14 @@ describe('ProfilePage', () => {
       const method = init?.method ?? 'GET';
       if (path === '/users/me' && method === 'GET') {
         return Promise.resolve(makeJsonResponse(hydratedUser, 200));
+      }
+      if (path === '/uploads/image' && method === 'POST') {
+        return Promise.resolve(
+          makeJsonResponse(
+            { url: '/assets/uploaded-avatar.png', fileName: 'uploaded-avatar.png' },
+            201,
+          ),
+        );
       }
       if (path === '/users/me' && method === 'PATCH') {
         return Promise.resolve(makeJsonResponse(updatedUser, 200));
@@ -170,7 +179,19 @@ describe('ProfilePage', () => {
     expect(inputs[1]?.props('modelValue')).toBe('ada@example.com');
     expect(inputs[1]?.props('disabled')).toBe(true);
 
+    const avatarFile = new File([new Uint8Array([1, 2, 3])], 'avatar.png', { type: 'image/png' });
+    dropzone.vm.$emit('fileSelected', avatarFile);
     dropzone.vm.$emit('dataUrlReady', 'data:image/png;base64,abc123');
+    await nextTick();
+    expect(dropzone.props('previewUrl')).toBe('data:image/png;base64,abc123');
+    await flushPromises();
+
+    const uploadCall = fetchMock.mock.calls.find(
+      ([url, init]) => requestPath(url) === '/uploads/image' && init?.method === 'POST',
+    );
+    expect(uploadCall).toBeDefined();
+    expect(uploadCall?.[1]?.body).toBeInstanceOf(FormData);
+
     await inputs[0]?.get('input.c-input__control').setValue('ada_lovelace');
     await wrapper.get('form.p-profile__account-form').trigger('submit.prevent');
     await flushPromises();
@@ -181,8 +202,10 @@ describe('ProfilePage', () => {
     expect(patchCall).toBeDefined();
     expect(parseRequestBody(patchCall?.[1]?.body)).toEqual({
       username: 'ada_lovelace',
-      profile_picture: 'data:image/png;base64,abc123',
+      profile_picture: '/assets/uploaded-avatar.png',
     });
+
+    expect(header.props('avatarSrc')).toBe('http://localhost:3000/assets/uploaded-avatar.png');
 
     const feedback = wrapper.get('.p-profile__feedback--success');
     expect(feedback.attributes('role')).toBe('status');
