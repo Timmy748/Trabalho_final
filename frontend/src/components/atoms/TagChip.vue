@@ -57,6 +57,7 @@ function handleClick(event: MouseEvent): void {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   padding: var(--tag-pad);
   border-radius: var(--tag-radius);
   background-color: var(--tag-bg);
@@ -64,6 +65,7 @@ function handleClick(event: MouseEvent): void {
   font-size: var(--text-size-caption);
   font-weight: 500;
   line-height: var(--p-line-height-tight);
+  white-space: nowrap;
   border: none;
   transition:
     background-color var(--duration-micro) var(--ease-hover),

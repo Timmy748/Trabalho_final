@@ -68,6 +68,19 @@ export const seedAdminUser = async (
       return Object.freeze({ created: false, user: concurrentExisting });
     }
 
+    const legacyAdmin =
+      normalizedEmail !== 'admin@example.com' ? repos.users.findByEmail('admin@example.com') : null;
+    if (legacyAdmin !== null && legacyAdmin.role === 'admin') {
+      const updatedUser = repos.users.updateAdminCredentials(legacyAdmin.id, {
+        email: normalizedEmail,
+        passwordHash,
+        updatedAt: nowIso,
+      });
+      if (updatedUser !== null) {
+        return Object.freeze({ created: false, user: updatedUser });
+      }
+    }
+
     const createdUser = repos.users.createUser({
       email: normalizedEmail,
       username: trimmedUsername,

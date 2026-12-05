@@ -153,6 +153,11 @@ describe('App router and application shell', () => {
     });
     await flushPromises();
 
+    const switchTrack = wrapper.get('.p-access__switch .c-content-switch__overlay');
+    expect(switchTrack.attributes('style')).toContain('clip-path');
+    const switchButtons = wrapper.findAll('.p-access__switch .c-segmented-tab');
+    expect(switchButtons.map((btn) => btn.text())).toEqual(['entrar', 'criar conta']);
+
     const inputs = wrapper.findAll('input');
     expect(inputs.length).toBeGreaterThanOrEqual(2);
     await inputs[0]?.setValue('timmy@example.com');

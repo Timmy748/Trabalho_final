@@ -4,8 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import BaseInput from '@/components/atoms/BaseInput.vue';
 import HeadingText from '@/components/atoms/HeadingText.vue';
-import SegmentedTabButton from '@/components/atoms/SegmentedTabButton.vue';
 import AppHeader from '@/components/molecules/AppHeader.vue';
+import ContentSwitch, { type ContentSwitchOption } from '@/components/molecules/ContentSwitch.vue';
 import {
   useAuthSession,
   usePostAuthLogin,
@@ -14,6 +14,11 @@ import {
 import { isApiClientError } from '@/types/api';
 
 type AuthMode = 'login' | 'register';
+
+const AUTH_SWITCH_OPTIONS: readonly [ContentSwitchOption, ContentSwitchOption] = [
+  { value: 'login', label: 'entrar' },
+  { value: 'register', label: 'criar conta' },
+];
 
 const route = useRoute();
 const router = useRouter();
@@ -36,7 +41,7 @@ const headerTitle = computed(() =>
 );
 
 const headerSubtitle = computed(() =>
-  session.user.value?.active_plan?.plan_name ?? 'Acesso temporário',
+  session.user.value?.active_plan?.plan_name ?? 'Acesso à plataforma',
 );
 
 function resolveRedirectTarget(): string {
@@ -47,8 +52,8 @@ function resolveRedirectTarget(): string {
   return '/cursos';
 }
 
-function selectMode(nextMode: AuthMode): void {
-  mode.value = nextMode;
+function selectMode(nextMode: string): void {
+  mode.value = nextMode === 'register' ? 'register' : 'login';
   feedbackError.value = null;
 }
 
@@ -92,16 +97,12 @@ async function handleSubmit(): Promise<void> {
 
       <main class="p-access__main">
         <section class="p-access__card">
-          <div class="p-access__switch" role="tablist" aria-label="Modo de acesso">
-            <SegmentedTabButton
-              label="entrar"
-              :active="mode === 'login'"
-              @select="selectMode('login')"
-            />
-            <SegmentedTabButton
-              label="criar conta"
-              :active="mode === 'register'"
-              @select="selectMode('register')"
+          <div class="p-access__switch">
+            <ContentSwitch
+              :model-value="mode"
+              :options="AUTH_SWITCH_OPTIONS"
+              aria-label="Modo de acesso"
+              @update:model-value="selectMode"
             />
           </div>
 
@@ -110,8 +111,7 @@ async function handleSubmit(): Promise<void> {
           </HeadingText>
 
           <p class="p-access__hint">
-            Tela funcional temporária conectada à API enquanto o layout definitivo de autenticação
-            não é desenhado no Figma.
+            Acesse sua conta ou crie um cadastro para acompanhar os cursos da plataforma.
           </p>
 
           <form class="p-access__form" @submit.prevent="handleSubmit">
@@ -193,12 +193,6 @@ async function handleSubmit(): Promise<void> {
 
 .p-access__switch {
   align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-compact);
-  padding: var(--space-tight);
-  background-color: var(--surface-muted);
-  border-radius: var(--radius-control);
 }
 
 .p-access__hint {

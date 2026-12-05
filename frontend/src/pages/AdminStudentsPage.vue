@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
-  ArrowLeft,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -684,7 +683,7 @@ onBeforeUnmount(() => {
             @click="handleBackToList"
           >
             <template #icon>
-              <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+              <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
             </template>
           </BaseButton>
 
@@ -745,7 +744,7 @@ onBeforeUnmount(() => {
 
 .p-admin-students__filter-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-compact);
 }
@@ -755,6 +754,7 @@ onBeforeUnmount(() => {
   font-size: var(--text-size-caption);
   font-weight: 500;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .p-admin-students__grid {
@@ -815,10 +815,12 @@ onBeforeUnmount(() => {
 
 .p-admin-students__tags {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: var(--space-tight);
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .p-admin-students__card-footer {
@@ -978,7 +980,7 @@ onBeforeUnmount(() => {
 
 .p-admin-students-detail__fields {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: flex-end;
   gap: var(--space-card);
 }
@@ -987,7 +989,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-compact);
-  min-width: 220px;
+  min-width: 180px;
   flex: 1;
 }
 
@@ -1025,6 +1027,8 @@ onBeforeUnmount(() => {
   font-family: var(--font-sans);
   font-size: var(--text-size-body);
   color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -1067,6 +1071,11 @@ onBeforeUnmount(() => {
 @media (max-width: 640px) {
   .p-admin-students__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .p-admin-students__filter-group,
+  .p-admin-students-detail__fields {
+    flex-wrap: wrap;
   }
 }
 </style>

@@ -1,24 +1,42 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SegmentedTabButton from '@/components/atoms/SegmentedTabButton.vue';
 
 export type ContentMode = 'video' | 'text';
 
-export interface ContentSwitchProps {
-  modelValue: ContentMode;
-  hasVideo?: boolean | undefined;
+export interface ContentSwitchOption<T extends string = string> {
+  value: T;
+  label: string;
 }
+
+export interface ContentSwitchProps {
+  modelValue: string;
+  hasVideo?: boolean | undefined;
+  options?: readonly [ContentSwitchOption, ContentSwitchOption] | undefined;
+  ariaLabel?: string | undefined;
+}
+
+const DEFAULT_OPTIONS: readonly [ContentSwitchOption, ContentSwitchOption] = [
+  { value: 'video', label: 'video' },
+  { value: 'text', label: 'texto' },
+];
 
 const props = withDefaults(defineProps<ContentSwitchProps>(), {
   hasVideo: true,
+  options: undefined,
+  ariaLabel: 'Modo de conteúdo',
 });
 
 const emit = defineEmits<{
   'update:modelValue': [value: ContentMode];
 }>();
 
+const resolvedOptions = computed(() => props.options ?? DEFAULT_OPTIONS);
+const firstOption = computed(() => resolvedOptions.value[0]);
+const secondOption = computed(() => resolvedOptions.value[1]);
+
 const trackRef = ref<HTMLElement | null>(null);
-const measuredOffsets = ref<{ video: string; text: string } | null>(null);
+const measuredOffsets = ref<{ first: string; second: string } | null>(null);
 let resizeObserver: ResizeObserver | null = null;
 
 function measureClipPaths(): void {
@@ -29,18 +47,18 @@ function measureClipPaths(): void {
   }
 
   const buttons = trackEl.querySelectorAll<HTMLButtonElement>('button.c-segmented-tab');
-  const videoBtn = buttons[0];
-  const textBtn = buttons[1];
+  const firstBtn = buttons[0];
+  const secondBtn = buttons[1];
   const trackRect = trackEl.getBoundingClientRect();
 
-  if (!videoBtn || !textBtn || trackRect.width <= 0) {
+  if (!firstBtn || !secondBtn || trackRect.width <= 0) {
     measuredOffsets.value = null;
     return;
   }
 
-  const videoRect = videoBtn.getBoundingClientRect();
-  const textRect = textBtn.getBoundingClientRect();
-  if (videoRect.width <= 0 || textRect.width <= 0) {
+  const firstRect = firstBtn.getBoundingClientRect();
+  const secondRect = secondBtn.getBoundingClientRect();
+  if (firstRect.width <= 0 || secondRect.width <= 0) {
     measuredOffsets.value = null;
     return;
   }
@@ -52,10 +70,19 @@ function measureClipPaths(): void {
   };
 
   measuredOffsets.value = {
-    video: formatInset(videoRect),
-    text: formatInset(textRect),
+    first: formatInset(firstRect),
+    second: formatInset(secondRect),
   };
 }
+
+watch(
+  () => props.options,
+  async () => {
+    await nextTick();
+    measureClipPaths();
+  },
+  { deep: true },
+);
 
 onMounted(() => {
   measureClipPaths();
@@ -72,24 +99,26 @@ onBeforeUnmount(() => {
   resizeObserver = null;
 });
 
+const isFirstActive = computed(() => props.modelValue === firstOption.value.value);
+
 const overlayClipPath = computed(() => {
   if (measuredOffsets.value) {
-    return props.modelValue === 'video' ? measuredOffsets.value.video : measuredOffsets.value.text;
+    return isFirstActive.value ? measuredOffsets.value.first : measuredOffsets.value.second;
   }
-  return props.modelValue === 'video'
+  return isFirstActive.value
     ? 'inset(0 50% 0 0 round 999px)'
     : 'inset(0 0 0 50% round 999px)';
 });
 
 const switchClasses = computed(() => [
   'c-content-switch',
-  props.modelValue === 'video' ? 'is-video' : 'is-text',
+  isFirstActive.value ? 'is-video' : 'is-text',
   { 'has-no-video': !props.hasVideo },
 ]);
 
-function selectMode(mode: ContentMode) {
+function selectMode(mode: string): void {
   if (mode !== props.modelValue) {
-    emit('update:modelValue', mode);
+    emit('update:modelValue', mode as ContentMode);
   }
 }
 </script>
@@ -98,19 +127,19 @@ function selectMode(mode: ContentMode) {
   <div
     :class="switchClasses"
     role="group"
-    aria-label="Modo de conteúdo"
+    :aria-label="props.ariaLabel"
   >
     <div ref="trackRef" class="c-content-switch__track">
       <div class="c-content-switch__base">
         <SegmentedTabButton
-          label="video"
-          :active="props.modelValue === 'video'"
-          @select="selectMode('video')"
+          :label="firstOption.label"
+          :active="props.modelValue === firstOption.value"
+          @select="selectMode(firstOption.value)"
         />
         <SegmentedTabButton
-          label="texto"
-          :active="props.modelValue === 'text'"
-          @select="selectMode('text')"
+          :label="secondOption.label"
+          :active="props.modelValue === secondOption.value"
+          @select="selectMode(secondOption.value)"
         />
       </div>
 
@@ -119,8 +148,8 @@ function selectMode(mode: ContentMode) {
         :style="{ clipPath: overlayClipPath }"
         aria-hidden="true"
       >
-        <span class="c-content-switch__overlay-item">video</span>
-        <span class="c-content-switch__overlay-item">texto</span>
+        <span class="c-content-switch__overlay-item">{{ firstOption.label }}</span>
+        <span class="c-content-switch__overlay-item">{{ secondOption.label }}</span>
       </div>
     </div>
   </div>

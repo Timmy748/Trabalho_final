@@ -2,10 +2,10 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
   Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
   GripVertical,
   Pencil,
   Plus,
@@ -958,49 +958,48 @@ onMounted(() => {
             />
 
             <div class="p-admin-course-edit__actions-card">
-              <div class="p-admin-course-edit__publish-group">
+              <div class="p-admin-course-edit__actions-bar">
                 <span class="p-admin-course-edit__actions-summary">
                   {{ publishedLessonsCount }} de {{ totalLessonsCount }} aulas publicadas
                 </span>
-                <div class="p-admin-course-edit__publish-buttons">
+
+                <div class="p-admin-course-edit__actions-buttons">
                   <BaseButton
                     variant="secondary"
                     :label="allLessonsPublished ? 'despublicar todas as aulas' : 'publicar todas as aulas'"
                     :loading="isPublishingLessons"
                     @click="handlePublishAllLessons(!allLessonsPublished)"
                   />
+
+                  <BaseButton
+                    v-if="!confirmDeleteCourse"
+                    variant="tertiary"
+                    class="p-admin-course-edit__danger-btn"
+                    icon-position="left"
+                    label="deletar curso"
+                    @click="confirmDeleteCourse = true"
+                  >
+                    <template #icon>
+                      <Trash :size="16" color="currentColor" variant="fill" trigger="parent" />
+                    </template>
+                  </BaseButton>
                 </div>
               </div>
 
-              <div class="p-admin-course-edit__danger-group">
+              <div v-if="confirmDeleteCourse" class="p-admin-course-edit__confirm-delete" role="alertdialog">
+                <span>Confirmar exclusão do curso?</span>
                 <BaseButton
-                  v-if="!confirmDeleteCourse"
                   variant="tertiary"
-                  class="p-admin-course-edit__danger-btn"
-                  icon-position="left"
-                  label="deletar curso"
-                  @click="confirmDeleteCourse = true"
-                >
-                  <template #icon>
-                    <Trash :size="16" color="currentColor" variant="fill" trigger="parent" />
-                  </template>
-                </BaseButton>
-
-                <div v-else class="p-admin-course-edit__confirm-delete" role="alertdialog">
-                  <span>Confirmar exclusão do curso?</span>
-                  <BaseButton
-                    variant="tertiary"
-                    label="cancelar"
-                    @click="confirmDeleteCourse = false"
-                  />
-                  <BaseButton
-                    variant="primary"
-                    class="p-admin-course-edit__danger-confirm-btn"
-                    label="confirmar exclusão"
-                    :loading="isDeletingCourse"
-                    @click="handleConfirmDeleteCourse"
-                  />
-                </div>
+                  label="cancelar"
+                  @click="confirmDeleteCourse = false"
+                />
+                <BaseButton
+                  variant="primary"
+                  class="p-admin-course-edit__danger-confirm-btn"
+                  label="confirmar exclusão"
+                  :loading="isDeletingCourse"
+                  @click="handleConfirmDeleteCourse"
+                />
               </div>
             </div>
 
@@ -1021,7 +1020,7 @@ onMounted(() => {
                 @click="handleBackToCourses"
               >
                 <template #icon>
-                  <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                  <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
               </BaseButton>
 
@@ -1066,7 +1065,7 @@ onMounted(() => {
                 @click="handleBackToCourses"
               >
                 <template #icon>
-                  <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                  <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
               </BaseButton>
 
@@ -1218,7 +1217,7 @@ onMounted(() => {
                       @click="handleMoveModule(index, -1)"
                     >
                       <template #icon>
-                        <ArrowUp :size="16" color="currentColor" variant="fill" trigger="parent" />
+                        <ChevronUp :size="16" color="currentColor" variant="fill" trigger="parent" />
                       </template>
                     </BaseButton>
                     <BaseButton
@@ -1229,7 +1228,7 @@ onMounted(() => {
                       @click="handleMoveModule(index, 1)"
                     >
                       <template #icon>
-                        <ArrowDown :size="16" color="currentColor" variant="fill" trigger="parent" />
+                        <ChevronDown :size="16" color="currentColor" variant="fill" trigger="parent" />
                       </template>
                     </BaseButton>
                   </div>
@@ -1317,7 +1316,7 @@ onMounted(() => {
                   @click="closeModuleDetail"
                 >
                   <template #icon>
-                    <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                    <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                 </BaseButton>
 
@@ -1379,7 +1378,7 @@ onMounted(() => {
                         @click="handleMoveLesson(selectedModule.id, lessonIndex, -1)"
                       >
                         <template #icon>
-                          <ArrowUp :size="16" color="currentColor" variant="fill" trigger="parent" />
+                          <ChevronUp :size="16" color="currentColor" variant="fill" trigger="parent" />
                         </template>
                       </BaseButton>
                       <BaseButton
@@ -1390,7 +1389,7 @@ onMounted(() => {
                         @click="handleMoveLesson(selectedModule.id, lessonIndex, 1)"
                       >
                         <template #icon>
-                          <ArrowDown :size="16" color="currentColor" variant="fill" trigger="parent" />
+                          <ChevronDown :size="16" color="currentColor" variant="fill" trigger="parent" />
                         </template>
                       </BaseButton>
                     </div>
@@ -1471,7 +1470,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-card);
-  max-width: 680px;
+  max-width: 780px;
 }
 
 .p-admin-course-edit__actions-card,
@@ -1485,10 +1484,9 @@ onMounted(() => {
   background-color: var(--surface-subtle);
 }
 
-.p-admin-course-edit__publish-group,
-.p-admin-course-edit__danger-group {
+.p-admin-course-edit__actions-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-element);
@@ -1498,15 +1496,21 @@ onMounted(() => {
   font-family: var(--font-sans);
   font-size: var(--text-size-body);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.p-admin-course-edit__publish-buttons,
+.p-admin-course-edit__actions-buttons,
 .p-admin-course-edit__confirm-delete,
 .p-admin-course-edit__row-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-compact);
+  flex-shrink: 0;
+}
+
+.p-admin-course-edit__confirm-delete {
+  justify-content: flex-end;
 }
 
 .p-admin-course-edit__danger-btn {
@@ -1565,7 +1569,7 @@ onMounted(() => {
 .p-admin-course-edit__module-card,
 .p-admin-course-edit__lesson-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-element);
@@ -1576,12 +1580,22 @@ onMounted(() => {
 }
 
 .p-admin-course-edit__module-main,
-.p-admin-course-edit__lesson-main,
-.p-admin-course-edit__lesson-meta {
+.p-admin-course-edit__lesson-main {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-element);
+  min-width: 0;
+  flex: 1;
+}
+
+.p-admin-course-edit__lesson-meta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-compact);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .p-admin-course-edit__reorder-controls {
@@ -1624,7 +1638,7 @@ onMounted(() => {
 
 .p-admin-course-edit__module-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.45fr);
   align-items: start;
   gap: var(--space-feature);
 }
@@ -1638,7 +1652,7 @@ onMounted(() => {
 
 .p-admin-course-edit__lessons-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-control);
@@ -1652,6 +1666,8 @@ onMounted(() => {
   font-family: var(--font-sans);
   font-size: var(--text-size-caption);
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .p-admin-course-edit__status-pill.is-published {
@@ -1696,6 +1712,17 @@ onMounted(() => {
 @media (max-width: 960px) {
   .p-admin-course-edit__module-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .p-admin-course-edit__actions-bar,
+  .p-admin-course-edit__actions-buttons,
+  .p-admin-course-edit__list-item,
+  .p-admin-course-edit__module-card,
+  .p-admin-course-edit__lesson-row,
+  .p-admin-course-edit__lesson-meta {
+    flex-wrap: wrap;
   }
 }
 </style>

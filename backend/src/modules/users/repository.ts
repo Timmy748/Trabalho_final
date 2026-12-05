@@ -48,11 +48,21 @@ export interface AdminUpdateUserRecord {
   readonly updatedAt: string;
 }
 
+export interface UpdateAdminCredentialsRecord {
+  readonly email: string;
+  readonly passwordHash: string;
+  readonly updatedAt: string;
+}
+
 export interface UsersRepository {
   readonly findById: (id: number) => UserEntity | null;
   readonly findByEmail: (email: string) => UserEntity | null;
   readonly createUser: (input: CreateUserRecord) => UserEntity;
   readonly updateProfile: (userId: number, input: UpdateUserProfileRecord) => UserEntity | null;
+  readonly updateAdminCredentials: (
+    userId: number,
+    input: UpdateAdminCredentialsRecord,
+  ) => UserEntity | null;
   readonly softDeleteUser: (userId: number, updatedAt: string) => boolean;
   readonly listUsers: (filter: ListUsersFilter) => ListUsersResult;
   readonly adminUpdateUser: (userId: number, input: AdminUpdateUserRecord) => UserEntity | null;
@@ -309,6 +319,18 @@ export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
     return findById(userId);
   };
 
+  const updateAdminCredentials = (
+    userId: number,
+    input: UpdateAdminCredentialsRecord,
+  ): UserEntity | null => {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    db.prepare(
+      'UPDATE users SET email = ?, password_hash = ?, updated_at = ? WHERE id = ?',
+    ).run(normalizedEmail, input.passwordHash, input.updatedAt, userId);
+
+    return findById(userId);
+  };
+
   const revokeAllUserRefreshTokens = (userId: number): number => {
     const result = db
       .prepare('UPDATE refresh_token SET revoked = 1 WHERE user_id = ? AND revoked = 0')
@@ -322,6 +344,7 @@ export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
     findByEmail,
     createUser,
     updateProfile,
+    updateAdminCredentials,
     softDeleteUser,
     listUsers,
     adminUpdateUser,

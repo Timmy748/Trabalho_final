@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { ArrowLeft, Plus } from 'kubai-icons-vue/line';
+import { ChevronLeft, Plus } from 'kubai-icons-vue/line';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import BaseInput from '@/components/atoms/BaseInput.vue';
 import BaseTextarea from '@/components/atoms/BaseTextarea.vue';
@@ -226,7 +226,7 @@ onMounted(() => {
             @click="handleBack"
           >
             <template #icon>
-              <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+              <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
             </template>
           </BaseButton>
 

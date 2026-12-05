@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { ArrowLeft, Check, Pencil, Plus, Trash } from 'kubai-icons-vue/line';
+import { Check, ChevronLeft, Pencil, Plus, Trash } from 'kubai-icons-vue/line';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import BaseInput from '@/components/atoms/BaseInput.vue';
 import HeadingText from '@/components/atoms/HeadingText.vue';
@@ -367,7 +367,7 @@ onMounted(() => {
               @click="handleCancelEdit"
             >
               <template #icon>
-                <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
               </template>
             </BaseButton>
 
