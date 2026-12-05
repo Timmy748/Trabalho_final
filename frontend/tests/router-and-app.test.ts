@@ -1,0 +1,166 @@
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryHistory } from 'vue-router';
+import App from '@/App.vue';
+import { useAuthSession } from '@/composables/api';
+import { THEME_STORAGE_KEY } from '@/composables/theme/useThemePreference';
+import { createAppRouter } from '@/router';
+
+const jsonResponse = (data: unknown, status = 200): Response =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+describe('App router and application shell', () => {
+  const session = useAuthSession();
+
+  beforeEach(() => {
+    session.clearSession();
+    window.localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('redirects root path to /cursos and renders catalog', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/users/me')) {
+        return Promise.resolve(jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No auth' } }, 401));
+      }
+      if (url.endsWith('/auth/refresh')) {
+        return Promise.resolve(jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No refresh' } }, 401));
+      }
+      if (url.endsWith('/categories')) {
+        return Promise.resolve(jsonResponse({ categories: [] }));
+      }
+      if (url.includes('/courses')) {
+        return Promise.resolve(jsonResponse({ courses: [] }));
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const router = createAppRouter(createMemoryHistory());
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/cursos');
+    expect(wrapper.find('.p-courses').exists()).toBe(true);
+  });
+
+  it('resolves /planos and redirects /perfil to /perfil/conta while syncing saved theme', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/users/me')) {
+        return Promise.resolve(
+          jsonResponse({
+            id: 1,
+            email: 'aluno@example.com',
+            username: 'aluno',
+            profile_picture: null,
+            preferences: { theme: 'dark' },
+            role: 'student',
+            active: true,
+            created_at: '2026-12-01T10:00:00.000-03:00',
+            updated_at: '2026-12-01T10:00:00.000-03:00',
+            active_plan: null,
+          }),
+        );
+      }
+      if (url.endsWith('/plans')) {
+        return Promise.resolve(jsonResponse([]));
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const router = createAppRouter(createMemoryHistory());
+    await router.push('/planos');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    expect(wrapper.find('.p-plans').exists()).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+
+    await router.push('/perfil');
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/perfil/conta');
+    expect(wrapper.find('.p-profile').exists()).toBe(true);
+  });
+
+  it('allows temporary login at /entrar and navigates to /cursos', async () => {
+    const userDto = {
+      id: 2,
+      email: 'timmy@example.com',
+      username: 'timmy',
+      profile_picture: null,
+      preferences: {},
+      role: 'student',
+      active: true,
+      created_at: '2026-12-01T10:00:00.000-03:00',
+      updated_at: '2026-12-01T10:00:00.000-03:00',
+    };
+
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/auth/login') && init?.method === 'POST') {
+        return Promise.resolve(
+          jsonResponse({
+            user: userDto,
+            access_token: 'jwt-token',
+            refresh_token: 'refresh-token',
+          }),
+        );
+      }
+      if (url.endsWith('/users/me')) {
+        return Promise.resolve(jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No auth' } }, 401));
+      }
+      if (url.endsWith('/auth/refresh')) {
+        return Promise.resolve(jsonResponse({ error: { code: 'UNAUTHORIZED', message: 'No refresh' } }, 401));
+      }
+      if (url.endsWith('/categories')) {
+        return Promise.resolve(jsonResponse({ categories: [] }));
+      }
+      if (url.includes('/courses')) {
+        return Promise.resolve(jsonResponse({ courses: [] }));
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const router = createAppRouter(createMemoryHistory());
+    await router.push('/entrar');
+    await router.isReady();
+
+    const wrapper = mount(App, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const inputs = wrapper.findAll('input');
+    expect(inputs.length).toBeGreaterThanOrEqual(2);
+    await inputs[0]?.setValue('timmy@example.com');
+    await inputs[1]?.setValue('password123');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/cursos');
+    expect(session.user.value?.username).toBe('timmy');
+  });
+});
