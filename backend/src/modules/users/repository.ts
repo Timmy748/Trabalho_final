@@ -81,6 +81,7 @@ export interface UserPlansRepository {
     nowIso: string,
   ) => UserPlanDto | null;
   readonly findPlanExistsAndValue: (planId: number) => PlanSummary | null;
+  readonly expireActivePlansForUser: (userId: number, nowIso: string) => number;
   readonly createUserPlan: (input: CreateUserPlanRecord) => UserPlanDto;
   readonly hasActiveAccessToCourse: (userId: number, courseId: number, nowIso: string) => boolean;
 }
@@ -379,6 +380,14 @@ export const createUserPlansRepository = (db: DatabaseSync): UserPlansRepository
     });
   };
 
+  const expireActivePlansForUser = (userId: number, nowIso: string): number => {
+    const result = db
+      .prepare('UPDATE user_plan SET expires_at = ? WHERE user_id = ? AND expires_at > ?')
+      .run(nowIso, userId, nowIso);
+
+    return Number(result.changes);
+  };
+
   const createUserPlan = (input: CreateUserPlanRecord): UserPlanDto => {
     const result = db
       .prepare(
@@ -422,6 +431,7 @@ export const createUserPlansRepository = (db: DatabaseSync): UserPlansRepository
     findActivePlanByUserId,
     findActivePlanByUserIdAndPlanId,
     findPlanExistsAndValue,
+    expireActivePlansForUser,
     createUserPlan,
     hasActiveAccessToCourse,
   });

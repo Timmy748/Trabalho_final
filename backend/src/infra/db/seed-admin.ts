@@ -9,6 +9,7 @@ import type { UserEntity } from '../../modules/users/dtos.ts';
 import type { UsersRepository } from '../../modules/users/repository.ts';
 import { nowSaoPauloIso } from '../../shared/time.ts';
 import { createAppUnitOfWork } from './registry.ts';
+import { seedCatalogIfEmpty, type SeedCatalogResult } from './seed-catalog.ts';
 import type { UoWTransactionMode } from './uow.ts';
 
 export interface SeedAdminUserConfig {
@@ -81,16 +82,24 @@ export const seedAdminUser = async (
   });
 };
 
-export const executeSeedAdminCli = async (): Promise<SeedAdminUserResult> => {
+export interface SeedCliResult {
+  readonly admin: SeedAdminUserResult;
+  readonly catalog: SeedCatalogResult;
+}
+
+export const executeSeedAdminCli = async (): Promise<SeedCliResult> => {
   const env = loadEnvConfig();
   const withUoW = createAppUnitOfWork(env.dbPath);
   const passwordHasher = createPasswordHasherAdapter({ pepper: env.passwordPepper });
 
-  return seedAdminUser(withUoW, passwordHasher, {
+  const admin = await seedAdminUser(withUoW, passwordHasher, {
     email: env.adminEmail,
     username: env.adminUsername,
     password: env.adminPassword,
   });
+  const catalog = await seedCatalogIfEmpty(withUoW);
+
+  return Object.freeze({ admin, catalog });
 };
 
 const isDirectExecution = (): boolean => {
@@ -101,11 +110,17 @@ const isDirectExecution = (): boolean => {
 if (isDirectExecution()) {
   void executeSeedAdminCli()
     .then((result) => {
-      const status = result.created ? 'Created' : 'Already exists';
-      console.log(`${status}: admin user ${result.user.email} (id=${result.user.id})`);
+      const adminStatus = result.admin.created ? 'Created' : 'Already exists';
+      console.log(
+        `${adminStatus}: admin user ${result.admin.user.email} (id=${result.admin.user.id})`,
+      );
+      const catalogStatus = result.catalog.seeded
+        ? `Seeded catalog (${result.catalog.plansCount} plans, ${result.catalog.coursesCount} courses, ${result.catalog.lessonsCount} lessons)`
+        : 'Catalog already populated';
+      console.log(catalogStatus);
     })
     .catch((error: unknown) => {
-      console.error('Failed to seed admin user:', error);
+      console.error('Failed to seed database:', error);
       process.exit(1);
     });
 }
