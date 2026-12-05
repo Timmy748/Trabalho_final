@@ -68,10 +68,12 @@ export const registerCoursesRoutes = <TState = RouteState>(
   const withListRoute = (current: Router): Router =>
     get<undefined, typeof listCoursesQuerySchema, undefined, TState>(current, '/courses', {
       querySchema: listCoursesQuerySchema,
+      middlewares: optionalAuthMiddlewares,
       handler: async (ctx) => {
         const courses = await listCourses({
           ...(ctx.query.category_id !== undefined ? { categoryId: ctx.query.category_id } : {}),
           ...(ctx.query.search !== undefined ? { search: ctx.query.search } : {}),
+          includeUnpublished: isAdminState(ctx.state),
         });
         const body: CoursesListDto = Object.freeze({ courses });
         return { status: 200, body };
