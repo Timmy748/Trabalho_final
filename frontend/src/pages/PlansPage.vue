@@ -6,9 +6,9 @@ import HeadingText from '@/components/atoms/HeadingText.vue';
 import AppHeader from '@/components/molecules/AppHeader.vue';
 import FaqAccordionItem from '@/components/molecules/FaqAccordionItem.vue';
 import PlanCard, { type PlanFeature } from '@/components/molecules/PlanCard.vue';
-import { useGetPlans } from '@/composables/api/plans';
+import { useGetPlans, usePostPlanSubscribe } from '@/composables/api/plans';
 import { useAuthSession } from '@/composables/api/useAuthSession';
-import type { PlanDto } from '@/types/api';
+import { isApiClientError, type PlanDto } from '@/types/api';
 import { formatCurrencyBRL } from '@/utils/formatters';
 
 interface OrderedPlanItem {
@@ -209,8 +209,11 @@ function buildOrderedPlans(plans: readonly PlanDto[]): readonly OrderedPlanItem[
 const router = useRouter();
 const { user, isAuthenticated } = useAuthSession();
 const getPlans = useGetPlans();
+const postPlanSubscribe = usePostPlanSubscribe();
 
 const feedbackPlan = ref<PlanDto | null>(null);
+const subscribingPlanId = ref<number | null>(null);
+const subscribeError = ref<string | null>(null);
 
 const headerTitle = computed(() => user.value?.username ?? 'Planos');
 const headerSubtitle = computed(() => user.value?.active_plan?.plan_name ?? null);
@@ -245,14 +248,27 @@ async function handleSubscribe(plan: PlanDto): Promise<void> {
     await router.push('/entrar');
     return;
   }
-  if (isActivePlan(plan.id)) {
+  if (isActivePlan(plan.id) || subscribingPlanId.value !== null) {
     return;
   }
-  feedbackPlan.value = plan;
+  subscribingPlanId.value = plan.id;
+  subscribeError.value = null;
+  feedbackPlan.value = null;
+  try {
+    await postPlanSubscribe.execute(plan.id);
+    feedbackPlan.value = plan;
+  } catch (error: unknown) {
+    subscribeError.value = isApiClientError(error)
+      ? error.message
+      : 'Não foi possível assinar o plano.';
+  } finally {
+    subscribingPlanId.value = null;
+  }
 }
 
 function dismissFeedback(): void {
   feedbackPlan.value = null;
+  subscribeError.value = null;
 }
 
 onMounted(() => {
@@ -284,7 +300,35 @@ onMounted(() => {
         </HeadingText>
 
         <section
-          v-if="feedbackPlan"
+          v-if="subscribeError"
+          class="p-plans__feedback p-plans__feedback--error"
+          role="alert"
+        >
+          <div class="p-plans__feedback-content">
+            <HeadingText
+              as="h2"
+              size="lead"
+              weight="medium"
+              tone="primary"
+              class="p-plans__feedback-title"
+            >
+              Não foi possível concluir a assinatura
+            </HeadingText>
+            <p class="p-plans__feedback-text">
+              {{ subscribeError }}
+            </p>
+          </div>
+
+          <BaseButton
+            variant="ghost"
+            label="fechar"
+            class="p-plans__feedback-close"
+            @click="dismissFeedback"
+          />
+        </section>
+
+        <section
+          v-else-if="feedbackPlan"
           class="p-plans__feedback"
           role="status"
           aria-live="polite"
@@ -297,13 +341,11 @@ onMounted(() => {
               tone="primary"
               class="p-plans__feedback-title"
             >
-              Ativação do plano {{ feedbackPlan.name }}
+              Plano {{ feedbackPlan.name }} ativado
             </HeadingText>
             <p class="p-plans__feedback-text">
-              A ativação de planos é realizada manualmente pela administração da plataforma.
-              Para concluir a assinatura de {{ feedbackPlan.name }} ({{ formatCurrencyBRL(feedbackPlan.value) }}),
-              envie o comprovante para o suporte informando o e-mail
-              {{ user?.email ?? 'da sua conta' }}. Assim que confirmado, o plano aparece como ativo no seu perfil.
+              Sua assinatura do plano {{ feedbackPlan.name }} ({{ formatCurrencyBRL(feedbackPlan.value) }})
+              foi confirmada para {{ user?.email ?? 'sua conta' }} e já está ativa.
             </p>
           </div>
 
@@ -377,7 +419,8 @@ onMounted(() => {
                 :featured="item.featured"
                 :active-plan="isActivePlan(item.plan.id)"
                 :cta-label="isActivePlan(item.plan.id) ? 'plano atual' : 'assinar'"
-                :disabled="isActivePlan(item.plan.id)"
+                :loading="subscribingPlanId === item.plan.id"
+                :disabled="isActivePlan(item.plan.id) || (subscribingPlanId !== null && subscribingPlanId !== item.plan.id)"
                 class="p-plans__card"
                 :class="{ 'p-plans__card--featured': item.featured }"
                 @subscribe="handleSubscribe(item.plan)"
@@ -416,6 +459,7 @@ onMounted(() => {
 <style scoped>
 .p-plans {
   min-height: 100vh;
+  padding-bottom: 160px;
   background-color: var(--surface-canvas);
   color: var(--text-primary);
 }
@@ -452,6 +496,11 @@ onMounted(() => {
   border-radius: var(--radius-card);
   background-color: var(--accent-soft);
   color: var(--text-primary);
+}
+
+.p-plans__feedback--error {
+  border-color: var(--status-danger);
+  background-color: var(--status-hard-bg);
 }
 
 .p-plans__feedback-content {

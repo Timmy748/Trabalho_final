@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { User } from 'kubai-icons-vue';
+import { User } from 'kubai-icons-vue/line';
 
 const props = withDefaults(
   defineProps<{
@@ -28,6 +28,7 @@ const avatarClasses = computed(() => [
     :class="avatarClasses"
     :role="hasImage ? undefined : 'img'"
     :aria-label="hasImage ? undefined : resolvedAlt"
+    data-kubai-trigger
   >
     <img
       v-if="hasImage"
@@ -40,6 +41,8 @@ const avatarClasses = computed(() => [
       class="c-user-avatar__icon"
       :size="24"
       color="currentColor"
+      variant="fill"
+      trigger="parent"
     />
   </span>
 </template>

@@ -4,6 +4,7 @@ import coverSample from '@/assets/figma/course-cover-sample.png';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import HeadingText from '@/components/atoms/HeadingText.vue';
 import TagChip from '@/components/atoms/TagChip.vue';
+import { resolveAssetUrl } from '@/composables/api/uploads';
 
 export interface CourseCardProps {
   name: string;
@@ -31,9 +32,9 @@ watch(
 );
 
 const resolvedCoverSrc = computed(() => {
-  const trimmed = props.thumbnailUrl?.trim();
-  if (trimmed && !hasImageError.value) {
-    return trimmed;
+  const resolved = resolveAssetUrl(props.thumbnailUrl);
+  if (resolved && !hasImageError.value) {
+    return resolved;
   }
   return coverSample;
 });

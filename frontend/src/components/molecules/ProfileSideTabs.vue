@@ -1,9 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
-import { LogOut, Settings, User } from 'kubai-icons-vue';
+import {
+  BookStack,
+  DoorOpen,
+  Newspaper,
+  Settings,
+  User,
+  UserGroup,
+} from 'kubai-icons-vue/line';
 import { buildGaussianWaveSvgPath, stepSpring } from '@/utils/gaussian-wave';
 
-export type ProfileSideTabIcon = 'account' | 'preferences' | 'logout';
+export type ProfileSideTabIcon =
+  | 'account'
+  | 'preferences'
+  | 'plans'
+  | 'courses'
+  | 'students'
+  | 'logout';
 export type ProfileSideTabIntent = 'default' | 'danger';
 
 export interface ProfileSideTabItem {
@@ -27,7 +40,10 @@ const emit = defineEmits<{
 const ICON_MAP = {
   account: User,
   preferences: Settings,
-  logout: LogOut,
+  plans: Newspaper,
+  courses: BookStack,
+  students: UserGroup,
+  logout: DoorOpen,
 } as const;
 
 const DEFAULT_ITEM_HEIGHT = 43;
@@ -310,6 +326,7 @@ function onItemLeave(id: string): void {
           'is-danger': item.intent === 'danger',
         }"
         :aria-current="item.id === activeId ? 'page' : undefined"
+        data-kubai-trigger
         @click="emit('select', item.id)"
         @mouseenter="onItemEnter(item.id)"
         @mouseleave="onItemLeave(item.id)"
@@ -321,6 +338,7 @@ function onItemLeave(id: string): void {
             :is="ICON_MAP[item.icon]"
             :size="16"
             color="currentColor"
+            variant="fill"
             trigger="parent"
           />
         </span>

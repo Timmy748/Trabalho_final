@@ -300,6 +300,7 @@ function handleClick(event: MouseEvent): void {
   <button
     :type="props.type"
     class="c-button"
+    data-kubai-trigger
     :class="[
       `is-${props.variant}`,
       {

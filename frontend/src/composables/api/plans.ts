@@ -4,9 +4,11 @@ import type {
   PlanDetailsDto,
   PlanDto,
   UpdatePlanRequest,
+  UserPlanDto,
 } from '@/types/api';
 import { requestJson } from './api-client';
 import { useApiOperation, type ApiOperation } from './useApiOperation';
+import { useGetUsersMe } from './users';
 
 export const useGetPlans = (): ApiOperation<[], readonly PlanDto[]> =>
   useApiOperation(() => requestJson<readonly PlanDto[]>('/plans'));
@@ -60,3 +62,14 @@ export const useDeletePlanCourse = (): ApiOperation<
       method: 'DELETE',
     }),
   );
+
+export const usePostPlanSubscribe = (): ApiOperation<[planId: number], UserPlanDto> => {
+  const getUsersMe = useGetUsersMe();
+  return useApiOperation(async (planId: number): Promise<UserPlanDto> => {
+    const subscription = await requestJson<UserPlanDto>(`/plans/${planId}/subscribe`, {
+      method: 'POST',
+    });
+    await getUsersMe.execute();
+    return subscription;
+  });
+};

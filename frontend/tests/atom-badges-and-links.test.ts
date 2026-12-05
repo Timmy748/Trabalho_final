@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { describe, expect, it } from 'vitest';
+import { BookStack } from 'kubai-icons-vue/line';
 import DifficultyBadge from '@/components/atoms/DifficultyBadge.vue';
 import NavLink from '@/components/atoms/NavLink.vue';
 import TagChip from '@/components/atoms/TagChip.vue';
@@ -26,8 +27,11 @@ describe('DifficultyBadge', () => {
     expect(wrapper.classes()).toContain('c-difficulty-badge');
     expect(wrapper.classes()).toContain('is-easy');
     expect(wrapper.classes()).toContain('has-label');
+    expect(wrapper.attributes('data-kubai-trigger')).toBeDefined();
     expect(wrapper.text()).toContain('fácil');
-    expect(wrapper.find('.kubai-icon-diamond').exists()).toBe(true);
+    const icon = wrapper.find('.kubai-icon-diamond');
+    expect(icon.exists()).toBe(true);
+    expect(icon.attributes('data-variant')).toBe('fill');
   });
 
   it('renders medium variant and Pentagon icon for intermediário', () => {
@@ -145,8 +149,32 @@ describe('NavLink', () => {
 
     expect(wrapper.classes()).toContain('c-nav-link');
     expect(wrapper.classes()).toContain('is-active');
+    expect(wrapper.attributes('data-kubai-trigger')).toBeDefined();
     expect(wrapper.attributes('aria-current')).toBe('page');
     expect(wrapper.text()).toBe('Perfil');
+  });
+
+  it('renders optional #icon slot next to label', async () => {
+    const router = createTestRouter();
+    await router.push('/');
+    await router.isReady();
+
+    const wrapper = mount(NavLink, {
+      props: { label: 'Cursos', to: '/courses' },
+      slots: {
+        icon: '<BookStack :size="16" variant="fill" trigger="parent" />',
+      },
+      global: {
+        plugins: [router],
+        components: { BookStack },
+      },
+    });
+
+    expect(wrapper.classes()).toContain('has-icon');
+    expect(wrapper.attributes('data-kubai-trigger')).toBeDefined();
+    expect(wrapper.find('.c-nav-link__icon').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-book-stack').exists()).toBe(true);
+    expect(wrapper.text()).toBe('Cursos');
   });
 });
 
@@ -188,7 +216,9 @@ describe('UserAvatar', () => {
 
     const icon = wrapper.find('.kubai-icon-user');
     expect(icon.exists()).toBe(true);
+    expect(icon.attributes('data-variant')).toBe('fill');
     expect(icon.attributes('width')).toBe('24');
     expect(icon.attributes('height')).toBe('24');
+    expect(wrapper.attributes('data-kubai-trigger')).toBeDefined();
   });
 });

@@ -9,10 +9,12 @@ import AppHeader from '@/components/molecules/AppHeader.vue';
 import AvatarDropzone from '@/components/molecules/AvatarDropzone.vue';
 import ProfileSideTabs, { type ProfileSideTabItem } from '@/components/molecules/ProfileSideTabs.vue';
 import {
+  resolveAssetUrl,
   useAuthSession,
   useGetUsersMe,
   usePatchUsersMe,
   usePostAuthLogout,
+  usePostUploadImage,
 } from '@/composables/api';
 import {
   useThemePreference,
@@ -56,6 +58,7 @@ const router = useRouter();
 const session = useAuthSession();
 const getUsersMeOp = useGetUsersMe();
 const patchUsersMeOp = usePatchUsersMe();
+const uploadImageOp = usePostUploadImage();
 const logoutOp = usePostAuthLogout();
 const { preference: themePreference, setThemePreference } = useThemePreference();
 
@@ -84,7 +87,9 @@ function resolveTabFromRoute(): ProfileTab | null {
 const activeTab = ref<ProfileTab>(props.initialTab ?? resolveTabFromRoute() ?? 'account');
 const username = ref('');
 const email = ref('');
-const pendingAvatar = ref<string | null>(null);
+const pendingAvatarUrl = ref<string | null>(null);
+const avatarPreviewDataUrl = ref<string | null>(null);
+const avatarUploadError = ref<string | null>(null);
 const usernameError = ref<string | null>(null);
 const accountFeedback = ref<FeedbackMessage | null>(null);
 const preferencesFeedback = ref<FeedbackMessage | null>(null);
@@ -93,7 +98,12 @@ const isHydrating = ref(true);
 
 const currentUser = computed(() => session.user.value);
 const isAuthenticated = computed(() => session.isAuthenticated.value);
+const isUploadingAvatar = computed(() => uploadImageOp.isLoading.value);
 const isSavingAccount = computed(() => activeTab.value === 'account' && patchUsersMeOp.isLoading.value);
+const resolvedAvatarPreview = computed(
+  () => avatarPreviewDataUrl.value ?? resolveAssetUrl(pendingAvatarUrl.value),
+);
+const resolvedHeaderAvatar = computed(() => resolveAssetUrl(currentUser.value?.profile_picture));
 const headerTitle = computed(() => currentUser.value?.username ?? 'Perfil');
 const headerSubtitle = computed(() => currentUser.value?.active_plan?.plan_name ?? null);
 const contentLabel = computed(() =>
@@ -103,7 +113,9 @@ const contentLabel = computed(() =>
 function syncFormFromUser(user: PublicUserDto | UserWithActivePlanDto): void {
   username.value = user.username;
   email.value = user.email;
-  pendingAvatar.value = user.profile_picture;
+  pendingAvatarUrl.value = user.profile_picture;
+  avatarPreviewDataUrl.value = null;
+  avatarUploadError.value = null;
 
   const serverTheme = user.preferences['theme'];
   if (isThemePreference(serverTheme)) {
@@ -160,13 +172,28 @@ onMounted(() => {
   void hydrateAccount();
 });
 
+async function handleAvatarFileSelected(file: File): Promise<void> {
+  avatarUploadError.value = null;
+  accountFeedback.value = null;
+  try {
+    const uploaded = await uploadImageOp.execute(file);
+    pendingAvatarUrl.value = uploaded.url;
+  } catch (error: unknown) {
+    avatarPreviewDataUrl.value = null;
+    avatarUploadError.value = isApiClientError(error)
+      ? error.message
+      : 'Não foi possível enviar a imagem.';
+  }
+}
+
 function handleAvatarDataUrl(dataUrl: string): void {
-  pendingAvatar.value = dataUrl;
+  avatarPreviewDataUrl.value = dataUrl;
+  avatarUploadError.value = null;
   accountFeedback.value = null;
 }
 
 async function handleSaveAccount(): Promise<void> {
-  if (!isAuthenticated.value || isSavingAccount.value) {
+  if (!isAuthenticated.value || isSavingAccount.value || isUploadingAvatar.value) {
     return;
   }
 
@@ -182,11 +209,12 @@ async function handleSaveAccount(): Promise<void> {
   try {
     const updated = await patchUsersMeOp.execute({
       username: trimmedUsername,
-      profile_picture: pendingAvatar.value,
+      profile_picture: pendingAvatarUrl.value,
     });
     username.value = updated.username;
     email.value = updated.email;
-    pendingAvatar.value = updated.profile_picture;
+    pendingAvatarUrl.value = updated.profile_picture;
+    avatarPreviewDataUrl.value = null;
     accountFeedback.value = {
       tone: 'success',
       message: 'Dados da conta atualizados com sucesso.',
@@ -275,7 +303,7 @@ function goToLogin(): void {
       :title="headerTitle"
       :subtitle="headerSubtitle"
       active-route="profile"
-      :avatar-src="currentUser?.profile_picture ?? null"
+      :avatar-src="resolvedHeaderAvatar"
       :username="currentUser?.username ?? null"
       :is-authenticated="isAuthenticated"
     />
@@ -331,8 +359,10 @@ function goToLogin(): void {
 
           <div class="p-profile__avatar-field">
             <AvatarDropzone
-              :preview-url="pendingAvatar"
-              :loading="isSavingAccount"
+              :preview-url="resolvedAvatarPreview"
+              :loading="isSavingAccount || isUploadingAvatar"
+              :error-message="avatarUploadError"
+              @file-selected="handleAvatarFileSelected"
               @data-url-ready="handleAvatarDataUrl"
             />
           </div>
@@ -371,6 +401,7 @@ function goToLogin(): void {
               variant="primary"
               label="atualizar"
               :loading="isSavingAccount"
+              :disabled="isUploadingAvatar"
               class="p-profile__submit"
             />
           </div>

@@ -56,6 +56,7 @@ describe('BaseButton', () => {
 
     const buttonEl = withLabel.get('button.c-button');
     expect(buttonEl.attributes('type')).toBe('submit');
+    expect(buttonEl.attributes('data-kubai-trigger')).toBeDefined();
     expect(buttonEl.classes()).toContain('has-label');
     expect(withLabel.get('.c-button__label').text()).toBe('Continuar');
 

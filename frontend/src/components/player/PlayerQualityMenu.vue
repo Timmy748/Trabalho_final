@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
-import { Sliders } from 'kubai-icons-vue';
+import { Sliders } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 const player = useVideoPlayer();
@@ -87,12 +87,15 @@ onBeforeUnmount(() => {
       aria-haspopup="menu"
       :aria-expanded="isOpen ? 'true' : 'false'"
       aria-label="Qualidade do vídeo"
+      data-kubai-trigger
       @click="toggleMenu"
     >
       <Sliders
         class="c-player-quality__icon"
         :size="20"
         color="currentColor"
+        variant="fill"
+        trigger="parent"
         aria-hidden="true"
       />
     </button>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { CircleCheck, Video } from 'kubai-icons-vue';
+import { Check, Video } from 'kubai-icons-vue/line';
 import courseCoverSample from '@/assets/figma/course-cover-sample.png';
 import DifficultyBadge from '@/components/atoms/DifficultyBadge.vue';
+import { resolveAssetUrl } from '@/composables/api/uploads';
 
 export interface LessonListItemProps {
   title: string;
@@ -27,7 +28,7 @@ const emit = defineEmits<{
   select: [slug: string];
 }>();
 
-const resolvedThumbnail = computed(() => props.thumbnailUrl?.trim() || courseCoverSample);
+const resolvedThumbnail = computed(() => resolveAssetUrl(props.thumbnailUrl) ?? courseCoverSample);
 
 const itemClasses = computed(() => [
   'c-lesson-item',
@@ -44,6 +45,7 @@ const itemClasses = computed(() => [
     type="button"
     :class="itemClasses"
     :aria-current="active ? 'true' : undefined"
+    data-kubai-trigger
     @click="emit('select', slug)"
   >
     <span class="c-lesson-item__main">
@@ -58,9 +60,11 @@ const itemClasses = computed(() => [
           class="c-lesson-item__status-overlay is-completed"
           aria-hidden="true"
         >
-          <CircleCheck
+          <Check
             :size="16"
             color="currentColor"
+            variant="fill"
+            trigger="parent"
             class="c-lesson-item__status-icon"
           />
         </span>
@@ -72,6 +76,8 @@ const itemClasses = computed(() => [
           <Video
             :size="12"
             color="currentColor"
+            variant="fill"
+            trigger="parent"
             class="c-lesson-item__status-icon"
           />
         </span>
