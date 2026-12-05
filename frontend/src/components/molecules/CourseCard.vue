@@ -12,10 +12,12 @@ export interface CourseCardProps {
   description: string;
   thumbnailUrl?: string | null | undefined;
   categories: readonly string[];
+  ctaLabel?: string | undefined;
 }
 
 const props = withDefaults(defineProps<CourseCardProps>(), {
   thumbnailUrl: null,
+  ctaLabel: 'ver curso',
 });
 
 const emit = defineEmits<{
@@ -98,7 +100,7 @@ function handleSelect(): void {
 
         <BaseButton
           variant="secondary"
-          label="ver curso"
+          :label="props.ctaLabel"
           class="c-course-card__cta"
           @click="handleSelect"
         />
