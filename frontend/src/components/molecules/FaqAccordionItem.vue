@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, watch } from 'vue';
-import { ArrowDown } from 'kubai-icons-vue/line';
+import { ChevronDown } from 'kubai-icons-vue/line';
 import { useStateMachine } from '@/machines/create-state-machine';
 
 export interface FaqAccordionItemProps {
@@ -68,7 +68,7 @@ function handleToggle(): void {
       @click="handleToggle"
     >
       <span class="c-faq-item__question">{{ props.question }}</span>
-      <ArrowDown
+      <ChevronDown
         class="c-faq-item__chevron"
         :size="24"
         color="currentColor"

@@ -97,7 +97,11 @@ export const executeSeedAdminCli = async (): Promise<SeedCliResult> => {
     username: env.adminUsername,
     password: env.adminPassword,
   });
-  const catalog = await seedCatalogIfEmpty(withUoW);
+  const catalog = await seedCatalogIfEmpty(withUoW, undefined, {
+    storagePath: env.storagePath,
+    ffmpegPath: env.ffmpegPath,
+    ffprobePath: env.ffprobePath,
+  });
 
   return Object.freeze({ admin, catalog });
 };

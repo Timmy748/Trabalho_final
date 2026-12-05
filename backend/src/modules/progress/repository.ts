@@ -11,6 +11,7 @@ export interface LessonAccessInfo {
 
 export interface ProgressRepository {
   readonly courseExists: (courseId: number) => boolean;
+  readonly findCourseIdByReference: (courseRef: string | number) => number | null;
   readonly lessonExistsAndAccessible: (lessonId: number) => LessonAccessInfo | null;
   readonly hasActivePlanAccess: (userId: number, courseId: number, nowIso: string) => boolean;
   readonly getCourseProgress: (
@@ -76,6 +77,22 @@ export const createProgressRepository = (db: DatabaseSync): ProgressRepository =
     courseExists: (courseId: number): boolean => {
       const row = db.prepare('SELECT 1 FROM courses WHERE id = ?').get(courseId);
       return row !== undefined;
+    },
+
+    findCourseIdByReference: (courseRef: string | number): number | null => {
+      if (typeof courseRef === 'number') {
+        const row = db.prepare('SELECT id FROM courses WHERE id = ?').get(courseRef);
+        return row === undefined ? null : Number(row.id);
+      }
+
+      const trimmed = courseRef.trim();
+      if (/^[1-9]\d*$/.test(trimmed)) {
+        const row = db.prepare('SELECT id FROM courses WHERE id = ?').get(Number(trimmed));
+        return row === undefined ? null : Number(row.id);
+      }
+
+      const row = db.prepare('SELECT id FROM courses WHERE slug = ?').get(trimmed);
+      return row === undefined ? null : Number(row.id);
     },
 
     lessonExistsAndAccessible: (lessonId: number): LessonAccessInfo | null => {

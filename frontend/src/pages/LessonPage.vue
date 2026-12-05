@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, ArrowRight, Check } from 'kubai-icons-vue/line';
+import { ChevronLeft, ChevronRight, Check } from 'kubai-icons-vue/line';
 import courseCoverSample from '@/assets/figma/course-cover-sample.png';
 import BaseButton from '@/components/atoms/BaseButton.vue';
 import DifficultyBadge from '@/components/atoms/DifficultyBadge.vue';
@@ -28,6 +28,11 @@ import {
 import { resolveAssetUrl } from '@/composables/api/uploads';
 import { useAuthSession } from '@/composables/api/useAuthSession';
 import {
+  getPreferredLessonMode,
+  setPreferredLessonMode,
+  type LessonContentMode,
+} from '@/composables/useLessonModePreference';
+import {
   isApiClientError,
   type CourseDetailsDto,
   type CourseProgressDto,
@@ -37,7 +42,6 @@ import {
 import { formatReadingMinutes } from '@/utils/formatters';
 
 type PageErrorKind = 'unauthorized' | 'forbidden' | 'not-found' | 'generic';
-type LessonContentMode = 'video' | 'text';
 
 interface SyllabusModule {
   readonly id: number;
@@ -271,6 +275,15 @@ function resolveInitialSeek(
   return Math.floor(entry.watchedSeconds);
 }
 
+function resolveInitialContentMode(targetLesson: LessonWithCourseDto): LessonContentMode {
+  return getPreferredLessonMode() ?? (targetLesson.videoStatus !== null ? 'video' : 'text');
+}
+
+function handleContentModeChange(nextMode: LessonContentMode): void {
+  contentMode.value = nextMode;
+  setPreferredLessonMode(nextMode);
+}
+
 async function fetchCourseProgressSafely(slug: string): Promise<CourseProgressDto | null> {
   try {
     return await getCourseProgress.execute(slug);
@@ -304,7 +317,7 @@ async function loadByCourseSlug(slug: string, loadId: number): Promise<void> {
   }
   lesson.value = lessonResult;
   initialSeekSeconds.value = resolveInitialSeek(lessonResult, progressResult);
-  contentMode.value = lessonResult.videoStatus !== null ? 'video' : 'text';
+  contentMode.value = resolveInitialContentMode(lessonResult);
 }
 
 async function loadByLessonSlug(slug: string, loadId: number): Promise<void> {
@@ -313,7 +326,7 @@ async function loadByLessonSlug(slug: string, loadId: number): Promise<void> {
     return;
   }
   lesson.value = lessonResult;
-  contentMode.value = lessonResult.videoStatus !== null ? 'video' : 'text';
+  contentMode.value = resolveInitialContentMode(lessonResult);
 
   try {
     const coursesResult = await getCourses.execute();
@@ -539,7 +552,11 @@ watch(
                 {{ readingDurationLabel }}
               </span>
             </div>
-            <ContentSwitch v-model="contentMode" :has-video="hasVideo" />
+            <ContentSwitch
+              :model-value="contentMode"
+              :has-video="hasVideo"
+              @update:model-value="handleContentModeChange"
+            />
           </div>
 
           <div
@@ -564,7 +581,7 @@ watch(
                   @click="goToPreviousLesson"
                 >
                   <template #icon>
-                    <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                    <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                   anterior
                 </BaseButton>
@@ -589,7 +606,7 @@ watch(
                   @click="goToNextLesson"
                 >
                   <template #icon>
-                    <ArrowRight :size="16" color="currentColor" variant="fill" trigger="parent" />
+                    <ChevronRight :size="16" color="currentColor" variant="fill" trigger="parent" />
                   </template>
                   próximo
                 </BaseButton>
@@ -691,7 +708,7 @@ watch(
                 @click="goToPreviousLesson"
               >
                 <template #icon>
-                  <ArrowLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
+                  <ChevronLeft :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
                 anterior
               </BaseButton>
@@ -716,7 +733,7 @@ watch(
                 @click="goToNextLesson"
               >
                 <template #icon>
-                  <ArrowRight :size="16" color="currentColor" variant="fill" trigger="parent" />
+                  <ChevronRight :size="16" color="currentColor" variant="fill" trigger="parent" />
                 </template>
                 próximo
               </BaseButton>

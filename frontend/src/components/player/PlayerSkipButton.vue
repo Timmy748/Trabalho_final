@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { ArrowLeft, ArrowRight } from 'kubai-icons-vue/line';
+import { ChevronLeft, ChevronRight } from 'kubai-icons-vue/line';
 import { useVideoPlayer } from '@/composables/player';
 
 export type SkipDirection = 'backward' | 'forward';
@@ -20,7 +20,7 @@ const safeSeconds = computed(() =>
   Number.isFinite(props.seconds) && props.seconds > 0 ? Math.round(props.seconds) : 10,
 );
 const isBackward = computed(() => props.direction === 'backward');
-const iconComponent = computed(() => (isBackward.value ? ArrowLeft : ArrowRight));
+const iconComponent = computed(() => (isBackward.value ? ChevronLeft : ChevronRight));
 const ariaLabel = computed(() =>
   isBackward.value
     ? `Retroceder ${safeSeconds.value} segundos`
