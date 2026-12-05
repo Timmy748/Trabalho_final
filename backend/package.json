@@ -1,7 +1,7 @@
 {
   "name": "courses-platform-backend",
   "version": "1.0.1",
-  "description": "Functional TypeScript backend MVP for the courses platform using native Node.js modules",
+  "description": "",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,11 +9,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\" \"migrations/**/*.ts\" \"tests/**/*.ts\" --no-error-on-unmatched-pattern",
     "test": "node --test tests/*.test.ts",
-    "migrate": "node src/infra/db/run-migrations.ts",
-    "seed": "node src/infra/db/seed-admin.ts",
-    "start": "node src/main.ts",
-    "start:dist": "node dist/src/main.js",
-    "dev": "node --watch src/main.ts"
+    "migrate": "node --env-file-if-exists=.env src/infra/db/run-migrations.ts",
+    "seed": "node --env-file-if-exists=.env src/infra/db/seed-admin.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "start:dist": "node --env-file-if-exists=.env dist/src/main.js",
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
