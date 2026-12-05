@@ -4,7 +4,7 @@ import functional from 'eslint-plugin-functional';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'dist-test/**', 'node_modules/**', 'storage/**'],
+    ignores: ['dist/**', 'node_modules/**', 'storage/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -20,7 +20,6 @@ export default tseslint.config(
       functional,
     },
     rules: {
-      // Explicit typing at boundaries and functions
       '@typescript-eslint/explicit-function-return-type': [
         'error',
         {
@@ -41,8 +40,10 @@ export default tseslint.config(
         'error',
         { allowNumber: true, allowBoolean: true },
       ],
+      '@typescript-eslint/only-throw-error': 'off',
+      '@typescript-eslint/prefer-promise-reject-errors': 'off',
+      '@typescript-eslint/no-invalid-void-type': 'off',
 
-      // Functional & Immutability rules (no classes, no this, no accidental mutation)
       'no-var': 'error',
       'prefer-const': 'error',
       'no-param-reassign': 'error',
@@ -70,6 +71,7 @@ export default tseslint.config(
       'functional/no-let': 'off',
       'functional/immutable-data': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
+      '@typescript-eslint/no-unnecessary-type-parameters': 'off',
     },
   },
 );

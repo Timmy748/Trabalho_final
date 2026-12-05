@@ -10,9 +10,6 @@ export interface UpdatePlanDeps {
 
 export type UpdatePlanUseCase = (planId: number, input: UpdatePlanInput) => Promise<PlanDto>;
 
-/**
- * Creates a use case that updates an existing plan's metadata.
- */
 export const createUpdatePlanUseCase =
   (deps: UpdatePlanDeps): UpdatePlanUseCase =>
   (planId: number, input: UpdatePlanInput): Promise<PlanDto> => {
@@ -22,7 +19,6 @@ export const createUpdatePlanUseCase =
     return deps.withUoW({ plans: true }, (repos): PlanDto => {
       const updated = repos.plans.updatePlan(planId, input, nowIso);
       if (updated === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Plan ${planId} not found`);
       }
       return updated;

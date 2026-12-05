@@ -12,10 +12,6 @@ export type UpdateLessonProgressUseCase = (
   input: UpdateLessonProgressInputDto,
 ) => Promise<UserLessonProgressDto>;
 
-/**
- * Updates `watched_seconds` for a lesson after verifying existence, publication,
- * and student/admin access, preserving existing completion status.
- */
 export const createUpdateLessonProgressUseCase =
   (deps: UpdateLessonProgressDeps): UpdateLessonProgressUseCase =>
   (input: UpdateLessonProgressInputDto): Promise<UserLessonProgressDto> => {

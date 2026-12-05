@@ -24,10 +24,6 @@ export interface ProgressRoutesDeps<TState extends ProgressAuthState = ProgressA
   readonly now?: () => string;
 }
 
-/**
- * Registers all student progress HTTP routes on the given immutable Router
- * without coupling to the `auth` module.
- */
 export const registerProgressRoutes = <TState extends ProgressAuthState = ProgressAuthState>(
   router: Router,
   deps: ProgressRoutesDeps<TState>,
@@ -47,7 +43,6 @@ export const registerProgressRoutes = <TState extends ProgressAuthState = Progre
     ...nowExtra,
   });
 
-  // Share the `:slug` param name with GET /courses/:slug on the GET Radix tree.
   const withGetCourseProgress = (current: Router): Router =>
     get<typeof courseProgressSlugParamSchema, undefined, undefined, TState>(
       current,

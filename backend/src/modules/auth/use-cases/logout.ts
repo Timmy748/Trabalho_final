@@ -16,10 +16,6 @@ export interface LogoutUseCaseDeps<
 
 export type LogoutUseCase = (input: LogoutInput) => Promise<LogoutResponseDto>;
 
-/**
- * Revokes the presented refresh token (if present and owned by the authenticated user)
- * inside a UoW transaction.
- */
 export const createLogoutUseCase = <TRegistry extends AuthRepositoryRegistry>(
   deps: LogoutUseCaseDeps<TRegistry>,
 ): LogoutUseCase => {

@@ -26,10 +26,6 @@ export interface CategoriesRoutesDeps<TState = RouteState> {
   readonly now?: () => string;
 }
 
-/**
- * Registers all `/categories` HTTP endpoints on the given immutable Router
- * without coupling to the `auth` module.
- */
 export const registerCategoriesRoutes = <TState = RouteState>(
   router: Router,
   deps: CategoriesRoutesDeps<TState>,

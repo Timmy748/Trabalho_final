@@ -87,7 +87,6 @@ const createTestHarness = async (options?: {
     accessTokenTtlSeconds: cookieSettings.accessTokenTtlSeconds,
   });
 
-  // Verify superset UoW registry is assignable directly without type assertions.
   const withUoW = createUnitOfWork(dbPath, {
     users: createAuthUsersSqlRepository,
     refreshTokens: createRefreshTokensRepository,
@@ -228,7 +227,6 @@ describe('auth module & middlewares', () => {
       assert.ok(body.access_token.length > 20);
       assert.ok(body.refresh_token.length > 20);
 
-      // Duplicate email (different casing) -> 409 Conflict
       const dupEmailRes = await fetch(`${harness.baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -242,7 +240,6 @@ describe('auth module & middlewares', () => {
       const dupEmailErr = (await dupEmailRes.json()) as ErrorPayload;
       assert.equal(dupEmailErr.error.code, 'CONFLICT');
 
-      // Duplicate username -> 409 Conflict
       const dupUserRes = await fetch(`${harness.baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -254,7 +251,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(dupUserRes.status, 409);
 
-      // Invalid payload -> 400 Validation Error
       const invalidRes = await fetch(`${harness.baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -318,7 +314,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(unknownEmailRes.status, 401);
 
-      // Deactivate user in SQLite
       const db = openDatabase(harness.dbPath);
       try {
         db.prepare('UPDATE users SET active = 0 WHERE email = ?').run('bob@example.com');
@@ -326,7 +321,6 @@ describe('auth module & middlewares', () => {
         db.close();
       }
 
-      // Wrong password on inactive user still returns 401
       const inactiveWrongPass = await fetch(`${harness.baseUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -337,7 +331,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(inactiveWrongPass.status, 401);
 
-      // Valid password on inactive user returns 403 Forbidden
       const inactiveValidPass = await fetch(`${harness.baseUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -372,7 +365,6 @@ describe('auth module & middlewares', () => {
       const initialRefresh = initialCookies[REFRESH_TOKEN_COOKIE];
       assert.ok(initialRefresh);
 
-      // Access protected route using ONLY HttpOnly cookie (no Authorization header)
       const protectedRes = await fetch(`${harness.baseUrl}/protected`, {
         headers: { Cookie: buildCookieHeader(initialCookies) },
       });
@@ -383,7 +375,6 @@ describe('auth module & middlewares', () => {
       assert.equal(protectedJson.auth.email, 'cookie@example.com');
       assert.equal(protectedJson.auth.role, 'student');
 
-      // Refresh using ONLY cookie and empty request body
       const refreshRes = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
         headers: { Cookie: buildCookieHeader(initialCookies) },
@@ -394,7 +385,6 @@ describe('auth module & middlewares', () => {
       assert.ok(rotatedRefresh);
       assert.notEqual(rotatedRefresh, initialRefresh);
 
-      // Reuse of old refresh token (either via cookie or body) must be rejected with 401
       const reuseCookieRes = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
         headers: { Cookie: `${REFRESH_TOKEN_COOKIE}=${encodeURIComponent(initialRefresh)}` },
@@ -408,7 +398,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(reuseBodyRes.status, 401);
 
-      // Logout using ONLY cookies and empty body
       const logoutRes = await fetch(`${harness.baseUrl}/auth/logout`, {
         method: 'POST',
         headers: { Cookie: buildCookieHeader(refreshedCookies) },
@@ -420,7 +409,6 @@ describe('auth module & middlewares', () => {
       assert.equal(clearedHeaders.length, 2);
       assert.ok(clearedHeaders.every((c) => c.includes('Max-Age=0') && c.includes('HttpOnly')));
 
-      // Rotated refresh token is now revoked and cannot refresh
       const afterLogoutRefresh = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -446,7 +434,6 @@ describe('auth module & middlewares', () => {
       });
       const regBody = (await regRes.json()) as AuthResponseDto;
 
-      // Logout without credentials -> 401
       const unauthLogout = await fetch(`${harness.baseUrl}/auth/logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -454,7 +441,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(unauthLogout.status, 401);
 
-      // Refresh with missing token -> 401
       const missingRefresh = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -462,7 +448,6 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(missingRefresh.status, 401);
 
-      // Advance clock past refresh TTL (61s) -> 401
       harness.setNow(new Date('2026-05-01T12:01:01.000Z'));
       const expiredRefresh = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
@@ -481,7 +466,6 @@ describe('auth module & middlewares', () => {
     });
 
     try {
-      // Preflight OPTIONS
       const preflightRes = await fetch(`${harness.baseUrl}/auth/login`, {
         method: 'OPTIONS',
         headers: { Origin: 'http://127.0.0.1:4173' },
@@ -492,7 +476,6 @@ describe('auth module & middlewares', () => {
       assert.ok(preflightRes.headers.get('access-control-allow-headers')?.includes('Authorization'));
       assert.equal(preflightRes.headers.get('vary'), 'Origin');
 
-      // Register student
       const regRes = await fetch(`${harness.baseUrl}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -504,7 +487,6 @@ describe('auth module & middlewares', () => {
       });
       const studentAuth = (await regRes.json()) as AuthResponseDto;
 
-      // requireAuth rejects missing / invalid / malformed bearer, including CORS headers on 401
       const noAuthProtected = await fetch(`${harness.baseUrl}/protected`, {
         headers: { Origin: 'http://localhost:5173' },
       });
@@ -517,13 +499,11 @@ describe('auth module & middlewares', () => {
       });
       assert.equal(badBearer.status, 401);
 
-      // requireAuth succeeds with Bearer token
       const validBearer = await fetch(`${harness.baseUrl}/protected`, {
         headers: { Authorization: `Bearer ${studentAuth.access_token}` },
       });
       assert.equal(validBearer.status, 200);
 
-      // requireAdmin rejects student with 403 and unauthenticated with 401
       const studentAdminRes = await fetch(`${harness.baseUrl}/admin-only`, {
         headers: { Authorization: `Bearer ${studentAuth.access_token}` },
       });
@@ -532,7 +512,6 @@ describe('auth module & middlewares', () => {
       const directUnauthAdmin = await fetch(`${harness.baseUrl}/admin-direct`);
       assert.equal(directUnauthAdmin.status, 401);
 
-      // Promote student to admin in DB and login as admin
       const db = openDatabase(harness.dbPath);
       try {
         db.prepare('UPDATE users SET role = ? WHERE id = ?').run('admin', studentAuth.user.id);
@@ -556,7 +535,6 @@ describe('auth module & middlewares', () => {
       assert.equal(adminAllowedRes.status, 200);
       assert.deepEqual(await adminAllowedRes.json(), { adminId: adminAuth.user.id });
 
-      // optionalAuth: anonymous, stale cookie, and valid token
       const anonOpt = await fetch(`${harness.baseUrl}/public-optional`);
       assert.equal(anonOpt.status, 200);
       assert.deepEqual(await anonOpt.json(), { authenticated: false, auth: null });

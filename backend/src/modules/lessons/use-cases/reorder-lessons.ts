@@ -11,10 +11,6 @@ export type ReorderLessonsUseCase = (
   input: ReorderLessonsInputDto,
 ) => Promise<ReorderLessonsResultDto>;
 
-/**
- * Reorders lessons and optionally moves them into the target module,
- * assigning sequential 1..n order indices inside a single transaction.
- */
 export const createReorderLessonsUseCase =
   (deps: ReorderLessonsDeps): ReorderLessonsUseCase =>
   (input: ReorderLessonsInputDto): Promise<ReorderLessonsResultDto> => {

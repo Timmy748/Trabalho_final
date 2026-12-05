@@ -69,7 +69,6 @@ describe('StorageAdapter', () => {
     await storage.deleteFileIfExists(mp4Path);
     await assert.rejects(stat(mp4Path), { code: 'ENOENT' });
 
-    // Deleting a non-existent file succeeds silently
     await storage.deleteFileIfExists(mp4Path);
 
     await assert.rejects(
@@ -133,7 +132,6 @@ describe('StorageAdapter', () => {
     assert.equal(await readFile(saved.filePath, 'utf8'), 'hello world');
     await storage.deleteFileIfExists(saved.filePath);
 
-    // Overflow test: 12 bytes with maxBytes = 10 must throw 413 and delete partial file
     const overflowSource = Readable.from([
       Buffer.from('12345'),
       Buffer.from('67890'),
@@ -148,7 +146,6 @@ describe('StorageAdapter', () => {
     const tmpEntriesAfterOverflow = await readdir(path.join(baseDir, 'tmp'));
     assert.deepEqual(tmpEntriesAfterOverflow, []);
 
-    // Stream error test: partial temp file must also be cleaned up
     const errorStream = new PassThrough();
     const savePromise = storage.saveTempStream(errorStream, 1024, '.mp4');
     errorStream.write(Buffer.from('partial'));
@@ -233,7 +230,6 @@ describe('StorageAdapter', () => {
     const stat2 = await storage.statLessonVideoFile(20, 'master.m3u8');
     assert.notEqual(stat2, null);
 
-    // Deleting a non-existent lesson video directory is idempotent
     await storage.deleteLessonVideos(999);
   });
 });

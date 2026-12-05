@@ -9,9 +9,6 @@ export interface CreatePlanDeps {
 
 export type CreatePlanUseCase = (input: CreatePlanInput) => Promise<PlanDto>;
 
-/**
- * Creates a use case that creates a new subscription plan.
- */
 export const createCreatePlanUseCase =
   (deps: CreatePlanDeps): CreatePlanUseCase =>
   (input: CreatePlanInput): Promise<PlanDto> => {

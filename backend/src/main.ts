@@ -19,10 +19,6 @@ const closeServer = (server: http.Server): Promise<void> =>
     });
   });
 
-/**
- * Boots the HTTP application server: loads env config, ensures storage/migrations/admin seed,
- * binds to `config.host:config.port`, and attaches SIGINT/SIGTERM graceful shutdown handlers.
- */
 export const startServer = async (): Promise<http.Server> => {
   const config = loadEnvConfig();
   const app = createApp(config);

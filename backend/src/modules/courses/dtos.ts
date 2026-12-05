@@ -1,8 +1,5 @@
 export type CourseLessonVideoStatus = 'pending' | 'processing' | 'ready' | 'failed';
 
-/**
- * Immutable representation of a course with its linked category IDs.
- */
 export interface CourseDto {
   readonly id: number;
   readonly name: string;
@@ -14,17 +11,11 @@ export interface CourseDto {
   readonly updatedAt: string;
 }
 
-/**
- * Immutable summary of a category linked to a course.
- */
 export interface CourseCategorySummaryDto {
   readonly id: number;
   readonly name: string;
 }
 
-/**
- * Immutable representation of a lesson inside a course's module listing.
- */
 export interface PublicCourseLessonDto {
   readonly id: number;
   readonly title: string;
@@ -39,9 +30,6 @@ export interface PublicCourseLessonDto {
   readonly order: number;
 }
 
-/**
- * Immutable representation of a module and its lessons in course details.
- */
 export interface PublicCourseModuleDto {
   readonly id: number;
   readonly title: string;
@@ -49,40 +37,25 @@ export interface PublicCourseModuleDto {
   readonly lessons: readonly PublicCourseLessonDto[];
 }
 
-/**
- * Immutable detailed course DTO including linked categories and ordered modules/lessons.
- */
 export type CourseDetailsDto = CourseDto & {
   readonly categories: readonly CourseCategorySummaryDto[];
   readonly modules: readonly PublicCourseModuleDto[];
 };
 
-/**
- * Immutable response envelope for listing published courses.
- */
 export interface CoursesListDto {
   readonly courses: readonly CourseDto[];
 }
 
-/**
- * Input DTO for querying published courses.
- */
 export interface ListCoursesInput {
   readonly categoryId?: number;
   readonly search?: string;
 }
 
-/**
- * Input DTO for retrieving course details by slug.
- */
 export interface GetCourseBySlugInput {
   readonly slug: string;
   readonly includeUnpublished?: boolean;
 }
 
-/**
- * Input DTO for creating a new course.
- */
 export interface CreateCourseInput {
   readonly name: string;
   readonly slug?: string;
@@ -91,9 +64,6 @@ export interface CreateCourseInput {
   readonly categoryIds?: readonly number[];
 }
 
-/**
- * Input DTO for partially updating an existing course.
- */
 export interface UpdateCourseInput {
   readonly courseId: number;
   readonly name?: string;
@@ -103,17 +73,11 @@ export interface UpdateCourseInput {
   readonly categoryIds?: readonly number[];
 }
 
-/**
- * Input DTO for batch publishing/unpublishing all lessons of a course.
- */
 export interface PublishCourseLessonsInput {
   readonly courseId: number;
   readonly published: boolean;
 }
 
-/**
- * Result DTO for batch publishing/unpublishing all lessons of a course.
- */
 export interface PublishCourseLessonsResultDto {
   readonly courseId: number;
   readonly published: boolean;

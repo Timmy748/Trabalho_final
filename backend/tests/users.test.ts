@@ -76,7 +76,6 @@ const createTestApp = async (fixedNow: Date = FIXED_NOW): Promise<TestApp> => {
     db.close();
   }
 
-  // Include an extra repository to verify composition-root superset compatibility
   const withUoW = createUnitOfWork(dbPath, {
     users: createUsersRepository,
     userPlans: createUserPlansRepository,
@@ -90,17 +89,14 @@ const createTestApp = async (fixedNow: Date = FIXED_NOW): Promise<TestApp> => {
     parallelization: 1,
   });
 
-  // Test auth middlewares simulating `x-test-user` header: "<id>:<role>:<email>"
   const requireAuth: Middleware = (ctx, next) => {
     const rawHeader = ctx.request.headers['x-test-user'];
     if (typeof rawHeader !== 'string' || rawHeader.trim() === '') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Authentication required');
     }
     const [rawId, rawRole, rawEmail] = rawHeader.split(':');
     const userId = Number(rawId);
     if (!Number.isInteger(userId) || userId <= 0 || rawRole === undefined || rawEmail === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Invalid auth token');
     }
 
@@ -118,7 +114,6 @@ const createTestApp = async (fixedNow: Date = FIXED_NOW): Promise<TestApp> => {
     next,
   ) => {
     if (ctx.state.auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
     return next();
@@ -240,11 +235,9 @@ describe('users module integration', () => {
       });
       const planId = seedPlan(app, 'Pro Annual', 299.9);
 
-      // Unauthenticated -> 401
       const unauthRes = await fetch(`${app.baseUrl}/users/me`);
       assert.equal(unauthRes.status, 401);
 
-      // Authenticated student with no plan -> 200 (proves /users/me precedes /users/:user_id)
       const meNoPlanRes = await fetch(`${app.baseUrl}/users/me`, {
         headers: { 'x-test-user': authHeaderFor(studentId, 'student', 'alice@example.com') },
       });
@@ -260,7 +253,6 @@ describe('users module integration', () => {
       assert.equal('passwordHash' in meNoPlan, false);
       assert.equal('password_hash' in meNoPlan, false);
 
-      // Insert an expired plan -> active_plan must still be null
       const db = openDatabase(app.dbPath);
       try {
         const plansRepo = createUserPlansRepository(db);
@@ -282,7 +274,6 @@ describe('users module integration', () => {
       const meExpired = (await meExpiredPlanRes.json()) as UserWithActivePlanDto;
       assert.equal(meExpired.active_plan, null);
 
-      // Insert an active plan -> active_plan is returned
       const activeExpiresAt = addSecondsSaoPauloIso(FIXED_NOW, 86400 * 30);
       const db2 = openDatabase(app.dbPath);
       try {
@@ -329,7 +320,6 @@ describe('users module integration', () => {
 
       const aliceAuth = authHeaderFor(aliceId, 'student', 'alice@example.com');
 
-      // Update username, preferences, profile_picture
       const patchRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -348,7 +338,6 @@ describe('users module integration', () => {
       assert.deepEqual(updated.preferences, { autoplay: true, playbackSpeed: 1.5 });
       assert.equal(updated.profile_picture, 'https://cdn.example.com/alice.jpg');
 
-      // Clear profile_picture with null
       const clearPicRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -360,7 +349,6 @@ describe('users module integration', () => {
       assert.equal(clearPicRes.status, 200);
       assert.equal(((await clearPicRes.json()) as PublicUserDto).profile_picture, null);
 
-      // Wrong current_password -> 401
       const wrongCurrentPwdRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -374,7 +362,6 @@ describe('users module integration', () => {
       });
       assert.equal(wrongCurrentPwdRes.status, 401);
 
-      // Update password with valid current_password -> 200 and hash verified
       const goodPwdRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -400,7 +387,6 @@ describe('users module integration', () => {
         db.close();
       }
 
-      // Duplicate username -> 409 Conflict
       const conflictRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -413,7 +399,6 @@ describe('users module integration', () => {
       const conflictPayload = (await conflictRes.json()) as ErrorPayload;
       assert.equal(conflictPayload.error.code, 'CONFLICT');
 
-      // Short password -> 400 VALIDATION_ERROR
       const shortPwdRes = await fetch(`${app.baseUrl}/users/me`, {
         method: 'PATCH',
         headers: {
@@ -482,7 +467,6 @@ describe('users module integration', () => {
         dbVerify.close();
       }
 
-      // Subsequent GET /users/me rejects inactive user
       const meAfterDeleteRes = await fetch(`${app.baseUrl}/users/me`, {
         headers: { 'x-test-user': authHeaderFor(aliceId, 'student', 'alice@example.com') },
       });
@@ -519,7 +503,6 @@ describe('users module integration', () => {
         active: true,
       });
 
-      // Student receives 403 on all admin endpoints
       const studentAuth = authHeaderFor(s1Id, 'student', 'student1@example.com');
       const studentListRes = await fetch(`${app.baseUrl}/users`, {
         headers: { 'x-test-user': studentAuth },
@@ -545,7 +528,6 @@ describe('users module integration', () => {
       });
       assert.equal(studentPlanRes.status, 403);
 
-      // Admin pagination
       const adminAuth = authHeaderFor(adminId, 'admin', 'admin@example.com');
       const page1Res = await fetch(`${app.baseUrl}/users?page=1&limit=2`, {
         headers: { 'x-test-user': adminAuth },
@@ -558,7 +540,6 @@ describe('users module integration', () => {
       assert.equal(page1.total_pages, 2);
       assert.equal(page1.items.length, 2);
 
-      // Filter by role=student & active=true
       const filteredRes = await fetch(`${app.baseUrl}/users?role=student&active=true`, {
         headers: { 'x-test-user': adminAuth },
       });
@@ -570,7 +551,6 @@ describe('users module integration', () => {
         ['student_one', 'carol_special'],
       );
 
-      // Search escaping literal '%' wildcard
       const searchRes = await fetch(`${app.baseUrl}/users?search=${encodeURIComponent('100%')}`, {
         headers: { 'x-test-user': adminAuth },
       });
@@ -599,19 +579,16 @@ describe('users module integration', () => {
 
       const adminAuth = authHeaderFor(adminId, 'admin', 'admin@example.com');
 
-      // 404 for unknown user
       const missingRes = await fetch(`${app.baseUrl}/users/9999`, {
         headers: { 'x-test-user': adminAuth },
       });
       assert.equal(missingRes.status, 404);
 
-      // 400 for invalid user_id param
       const invalidIdRes = await fetch(`${app.baseUrl}/users/not-a-number`, {
         headers: { 'x-test-user': adminAuth },
       });
       assert.equal(invalidIdRes.status, 400);
 
-      // 200 for existing user
       const foundRes = await fetch(`${app.baseUrl}/users/${targetId}`, {
         headers: { 'x-test-user': adminAuth },
       });
@@ -620,7 +597,6 @@ describe('users module integration', () => {
       assert.equal(found.id, targetId);
       assert.equal(found.active_plan, null);
 
-      // PATCH /users/:user_id updates role and active
       const promoteRes = await fetch(`${app.baseUrl}/users/${targetId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -631,7 +607,6 @@ describe('users module integration', () => {
       assert.equal(promoted.role, 'admin');
       assert.equal(promoted.active, false);
 
-      // PATCH empty body -> 400
       const emptyPatchRes = await fetch(`${app.baseUrl}/users/${targetId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -639,7 +614,6 @@ describe('users module integration', () => {
       });
       assert.equal(emptyPatchRes.status, 400);
 
-      // PATCH unknown user -> 404
       const missingPatchRes = await fetch(`${app.baseUrl}/users/9999`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -669,7 +643,6 @@ describe('users module integration', () => {
 
       const adminAuth = authHeaderFor(adminId, 'admin', 'admin@example.com');
 
-      // 404 when user does not exist
       const missingUserRes = await fetch(`${app.baseUrl}/users/9999/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -677,7 +650,6 @@ describe('users module integration', () => {
       });
       assert.equal(missingUserRes.status, 404);
 
-      // 404 when plan does not exist
       const missingPlanRes = await fetch(`${app.baseUrl}/users/${studentId}/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -685,7 +657,6 @@ describe('users module integration', () => {
       });
       assert.equal(missingPlanRes.status, 404);
 
-      // Assign initial plan with default duration_days = 30
       const assignRes = await fetch(`${app.baseUrl}/users/${studentId}/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -700,7 +671,6 @@ describe('users module integration', () => {
       assert.equal(firstPlan.expires_at, addSecondsSaoPauloIso(FIXED_NOW, 30 * 86_400));
       assert.match(firstPlan.expires_at, /-03:00$/);
 
-      // Renew same plan by 15 days -> extends from current expires_at (30 + 15 = 45 days)
       const renewRes = await fetch(`${app.baseUrl}/users/${studentId}/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-test-user': adminAuth },
@@ -710,7 +680,6 @@ describe('users module integration', () => {
       const renewedPlan = (await renewRes.json()) as UserPlanDto;
       assert.equal(renewedPlan.expires_at, addSecondsSaoPauloIso(FIXED_NOW, 45 * 86_400));
 
-      // Assign with explicit expires_at ISO string -> normalized to America/Sao_Paulo
       const explicitIso = '2027-06-01T12:00:00Z';
       const explicitRes = await fetch(`${app.baseUrl}/users/${studentId}/plan`, {
         method: 'POST',
@@ -725,7 +694,6 @@ describe('users module integration', () => {
       const explicitPlan = (await explicitRes.json()) as UserPlanDto;
       assert.equal(explicitPlan.expires_at, '2027-06-01T09:00:00.000-03:00');
 
-      // Verify hasActiveAccessToCourse on repository
       const db = openDatabase(app.dbPath);
       try {
         const plansRepo = createUserPlansRepository(db);

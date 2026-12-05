@@ -19,16 +19,11 @@ const slugifyCourseName = (name: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-/**
- * Creates a new course and links optional categories, failing with 409 Conflict
- * if the slug already exists or 404 Not Found if any referenced category is missing.
- */
 export const createCreateCourseUseCase =
   (deps: CreateCourseDeps): CreateCourseUseCase =>
   (input: CreateCourseInput): Promise<CourseDto> => {
     const resolvedSlug = input.slug ?? slugifyCourseName(input.name);
     if (resolvedSlug.length === 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw validationError('Invalid course data', [
         {
           path: 'slug',
@@ -54,7 +49,6 @@ export const createCreateCourseUseCase =
           });
         } catch (error: unknown) {
           if (isSqliteUniqueConstraintError(error)) {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error
             throw conflictError(`Course slug "${resolvedSlug}" already exists`);
           }
           throw error;
@@ -63,12 +57,10 @@ export const createCreateCourseUseCase =
 
       if (!result.ok) {
         if (result.reason === 'categories_not_found') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(
             `Category(ies) not found: ${result.missingCategoryIds.join(', ')}`,
           );
         }
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('Course not found');
       }
 

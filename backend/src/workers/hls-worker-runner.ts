@@ -76,12 +76,6 @@ const markLessonFailed = (
   }
 };
 
-/**
- * Pure testable handler for a single HLS background transcoding job.
- * Opens and closes SQLite around state transitions so the database is never
- * held locked during long-running FFmpeg execution, and always removes the
- * temporary raw upload file in `finally`.
- */
 export const processHlsJob = async (
   payload: HlsWorkerPayload,
   deps?: HlsWorkerDeps,
@@ -116,7 +110,7 @@ export const processHlsJob = async (
     try {
       markLessonFailed(openDb, payload.dbPath, payload.lessonId, nowIso());
     } catch {
-      // Preserve the primary transcode/processing error if marking failed also throws
+      void 0;
     }
     await rm(payload.outputDir, { recursive: true, force: true }).catch(() => undefined);
     throw error;

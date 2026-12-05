@@ -8,10 +8,6 @@ export interface CreateModuleDeps {
   readonly now?: () => string;
 }
 
-/**
- * Creates a new module inside a course, appending at `max(order) + 1` when `order` is omitted,
- * and failing with 404 Not Found if the course does not exist.
- */
 export const createCreateModuleUseCase =
   (deps: CreateModuleDeps): ((input: CreateModuleInputDto) => Promise<ModuleDto>) =>
   (input: CreateModuleInputDto): Promise<ModuleDto> => {
@@ -20,7 +16,6 @@ export const createCreateModuleUseCase =
 
     return deps.withUoW({ repos: { modules: true }, mode: 'immediate' }, (repos) => {
       if (!repos.modules.courseExists(input.courseId)) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Course ${input.courseId} not found`);
       }
 

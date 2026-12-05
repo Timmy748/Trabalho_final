@@ -155,28 +155,24 @@ describe('radix tree router', () => {
       ['/:p0/:p1/e', 'p0-p1-e'],
     ]);
 
-    // Partial static prefix match ('feat' shares prefix with 'featured') -> backtracks to :slug
     assert.deepEqual(matchRoute(tree, '/courses/feat'), {
       matched: true,
       value: 'course-detail',
       params: { slug: 'feat' },
     });
 
-    // Full static segment 'featured' matches, then '/lessons' fails '/intro' -> backtracks to :slug/lessons
     assert.deepEqual(matchRoute(tree, '/courses/featured/lessons'), {
       matched: true,
       value: 'course-lessons',
       params: { slug: 'featured' },
     });
 
-    // Static split 'me' -> 'mber' and '/settings' fails '/profile' -> backtracks to :user_id/profile
     assert.deepEqual(matchRoute(tree, '/users/me/profile'), {
       matched: true,
       value: 'user-profile',
       params: { user_id: 'me' },
     });
 
-    // Multi-level backtracking across two depth levels
     assert.deepEqual(matchRoute(tree, '/a/b/e'), {
       matched: true,
       value: 'p0-p1-e',
@@ -291,7 +287,6 @@ describe('radix tree router', () => {
       params: { slug: 'programação', file: 'seg 01.ts' },
     });
 
-    // Malformed percent encoding should fall back safely instead of throwing URIError
     assert.deepEqual(matchRoute(tree, '/courses/%E0%A4%A'), {
       matched: true,
       value: 'course',

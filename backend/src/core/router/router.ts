@@ -121,10 +121,6 @@ const createEmptyTrees = (): MethodTrees =>
     HEAD: createRadixTree<RegisteredRoute>(),
   });
 
-/**
- * Creates a new immutable HTTP Router configured with optional global middlewares,
- * JSON body limit, and production error serialization mode.
- */
 export const createRouter = (options?: RouterOptions): Router =>
   Object.freeze({
     options: Object.freeze({
@@ -135,10 +131,6 @@ export const createRouter = (options?: RouterOptions): Router =>
     trees: createEmptyTrees(),
   });
 
-/**
- * Composes an ordered list of middlewares around a final route handler.
- * Middlewares can pass partial or complete state updates into next(updatedState).
- */
 export const composeMiddlewares = <
   TParams = DefaultParams,
   TQuery = DefaultQuery,
@@ -181,9 +173,6 @@ export const composeMiddlewares = <
     dispatch(0, ctx);
 };
 
-/**
- * Registers a route definition onto a Router and returns a new immutable Router.
- */
 export const addRoute = <
   TParamsSchema extends SchemaType<unknown> | undefined = undefined,
   TQuerySchema extends SchemaType<unknown> | undefined = undefined,
@@ -267,10 +256,8 @@ const createUnmatchedHandler =
   (): never => {
     const allowedMethods = findAllowedMethods(router, pathname);
     if (allowedMethods.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw methodNotAllowedError(allowedMethods.join(', '));
     }
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw notFoundError(`Route ${rawMethod} ${pathname} not found`);
   };
 
@@ -376,9 +363,6 @@ const dispatchRequest = async (
   }
 };
 
-/**
- * Creates a Node.js http.RequestListener compatible with http.createServer.
- */
 export const createRequestListener =
   (router: Router): ((req: IncomingMessage, res: ServerResponse) => void) =>
   (req: IncomingMessage, res: ServerResponse): void => {

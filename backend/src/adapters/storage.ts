@@ -179,10 +179,6 @@ const deleteFileIfExistsImpl = async (filePath: string): Promise<void> => {
   }
 };
 
-/**
- * Creates a filesystem-backed `StorageAdapter` rooted at `baseStoragePath`
- * with isolated `videos/{lessonId}/`, `assets/`, and `tmp/` directories.
- */
 export const createStorageAdapter = (baseStoragePath: string): StorageAdapter => {
   if (baseStoragePath.trim() === '') {
     throw new Error('baseStoragePath must be a non-empty string');

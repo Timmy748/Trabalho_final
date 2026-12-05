@@ -93,7 +93,6 @@ describe('sqlite connection & migrations engine', () => {
   });
 
   it('rejects invalid migration chains (duplicates, orphans, multiple roots, cycles)', () => {
-    // Duplicate IDs
     assert.throws(
       () =>
         orderMigrations([
@@ -103,10 +102,8 @@ describe('sqlite connection & migrations engine', () => {
       /Duplicate migration id/,
     );
 
-    // Empty ID
     assert.throws(() => orderMigrations([createNoopMigration('   ', null)]), /must not be empty/);
 
-    // Missing dependency (orphan)
     assert.throws(
       () =>
         orderMigrations([
@@ -116,7 +113,6 @@ describe('sqlite connection & migrations engine', () => {
       /Missing dependency/,
     );
 
-    // Multiple roots
     assert.throws(
       () =>
         orderMigrations([
@@ -126,13 +122,11 @@ describe('sqlite connection & migrations engine', () => {
       /Multiple root migrations/,
     );
 
-    // Self-dependency cycle
     assert.throws(
       () => orderMigrations([createNoopMigration('001_self', '001_self')]),
       /Cycle detected/,
     );
 
-    // Cycle with no root
     assert.throws(
       () =>
         orderMigrations([
@@ -142,7 +136,6 @@ describe('sqlite connection & migrations engine', () => {
       /Cycle or missing root migration/,
     );
 
-    // Disconnected cycle alongside valid root
     assert.throws(
       () =>
         orderMigrations([
@@ -164,15 +157,12 @@ describe('sqlite connection & migrations engine', () => {
         allMigrations.map((m) => m.id),
       );
 
-      // Idempotent re-run
       const secondRun = runMigrations(db, allMigrations);
       assert.deepEqual(secondRun, []);
 
-      // Verify all tables + _migrations exist
       const tables = listUserTables(db);
       assert.deepEqual(tables, [...EXPECTED_MVP_TABLES, '_migrations'].toSorted());
 
-      // Verify _migrations timestamps follow America/Sao_Paulo format
       const rows = db.prepare('SELECT id, applied_at FROM _migrations ORDER BY rowid ASC').all();
       assert.equal(rows.length, 11);
       for (const row of rows) {
@@ -192,7 +182,6 @@ describe('sqlite connection & migrations engine', () => {
       runMigrations(db, allMigrations);
       const now = '2026-12-04T20:00:00.000-03:00';
 
-      // Invalid JSON in users.preferences fails CHECK
       assert.throws(() => {
         db.prepare(
           `INSERT INTO users (email, username, password_hash, preferences, role, active, created_at, updated_at)
@@ -200,7 +189,6 @@ describe('sqlite connection & migrations engine', () => {
         ).run('bad@example.com', 'badjson', 'hash', '{invalid-json', 'student', 1, now, now);
       }, /CHECK constraint failed/);
 
-      // Invalid boolean in users.active fails CHECK
       assert.throws(() => {
         db.prepare(
           `INSERT INTO users (email, username, password_hash, preferences, role, active, created_at, updated_at)
@@ -208,7 +196,6 @@ describe('sqlite connection & migrations engine', () => {
         ).run('bad2@example.com', 'badbool', 'hash', '{}', 'student', 2, now, now);
       }, /CHECK constraint failed/);
 
-      // Invalid role in users.role fails CHECK
       assert.throws(() => {
         db.prepare(
           `INSERT INTO users (email, username, password_hash, preferences, role, active, created_at, updated_at)
@@ -216,7 +203,6 @@ describe('sqlite connection & migrations engine', () => {
         ).run('bad3@example.com', 'badrole', 'hash', '{}', 'superadmin', 1, now, now);
       }, /CHECK constraint failed/);
 
-      // Valid user insertion
       const userInsert = db
         .prepare(
           `INSERT INTO users (email, username, password_hash, preferences, role, active, created_at, updated_at)
@@ -225,7 +211,6 @@ describe('sqlite connection & migrations engine', () => {
         .run('alice@example.com', 'alice', 'phc$hash', '{"theme":"dark"}', 'student', 1, now, now);
       const userId = Number(userInsert.lastInsertRowid);
 
-      // FK constraint on refresh_token prevents orphan user_id
       assert.throws(() => {
         db.prepare(
           `INSERT INTO refresh_token (token_hash, user_id, revoked, expires_at, created_at)
@@ -233,13 +218,11 @@ describe('sqlite connection & migrations engine', () => {
         ).run('tok-orphan', 99999, 0, now, now);
       }, /FOREIGN KEY constraint failed/);
 
-      // Valid refresh_token cascades when user is deleted
       db.prepare(
         `INSERT INTO refresh_token (token_hash, user_id, revoked, expires_at, created_at)
          VALUES (?, ?, ?, ?, ?)`,
       ).run('tok-valid', userId, 0, now, now);
 
-      // Plan + user_plan ON DELETE RESTRICT check
       const planInsert = db
         .prepare('INSERT INTO plans (name, value, created_at, updated_at) VALUES (?, ?, ?, ?)')
         .run('Pro', 99.9, now, now);
@@ -254,7 +237,6 @@ describe('sqlite connection & migrations engine', () => {
         db.prepare('DELETE FROM plans WHERE id = ?').run(planId);
       }, /FOREIGN KEY constraint failed/);
 
-      // Course -> Module -> Lesson -> UserLesson constraints
       const courseInsert = db
         .prepare(
           `INSERT INTO courses (name, slug, description, thumbnail_url, created_at, updated_at)
@@ -271,7 +253,6 @@ describe('sqlite connection & migrations engine', () => {
         .run(courseId, 'Intro', 1, now, now);
       const moduleId = Number(moduleInsert.lastInsertRowid);
 
-      // Invalid content_blocks JSON fails CHECK
       assert.throws(() => {
         db.prepare(
           `INSERT INTO lessons (module_id, title, slug, description, difficulty, video_status, content_blocks, reading_duration, is_free, published, "order", created_at, updated_at)
@@ -293,7 +274,6 @@ describe('sqlite connection & migrations engine', () => {
         );
       }, /CHECK constraint failed/);
 
-      // Invalid video_status fails CHECK
       assert.throws(() => {
         db.prepare(
           `INSERT INTO lessons (module_id, title, slug, description, difficulty, video_status, content_blocks, reading_duration, is_free, published, "order", created_at, updated_at)
@@ -338,7 +318,6 @@ describe('sqlite connection & migrations engine', () => {
         );
       const lessonId = Number(lessonInsert.lastInsertRowid);
 
-      // user_lessons unique (user_id, lesson_id)
       db.prepare(
         `INSERT INTO user_lessons (user_id, lesson_id, watched_seconds, completed, completed_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?)`,
@@ -351,7 +330,6 @@ describe('sqlite connection & migrations engine', () => {
         ).run(userId, lessonId, 60, 1, now, now);
       }, /UNIQUE constraint failed/);
 
-      // Deleting user cascades refresh_token, user_plan, user_lessons
       db.prepare('DELETE FROM users WHERE id = ?').run(userId);
       assert.equal(db.prepare('SELECT COUNT(*) AS count FROM refresh_token').get()?.count, 0);
       assert.equal(db.prepare('SELECT COUNT(*) AS count FROM user_plan').get()?.count, 0);
@@ -411,10 +389,8 @@ describe('sqlite connection & migrations engine', () => {
       assert.deepEqual(getAppliedMigrationIds(db), []);
       assert.deepEqual(listUserTables(db), ['_migrations']);
 
-      // Rolling back when empty returns null
       assert.equal(rollbackLastMigration(db, allMigrations), null);
 
-      // Can cleanly re-apply all migrations after full rollback
       const reapplied = runMigrations(db, allMigrations);
       assert.equal(reapplied.length, 11);
       assert.deepEqual(listUserTables(db), [...EXPECTED_MVP_TABLES, '_migrations'].toSorted());

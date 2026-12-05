@@ -8,9 +8,6 @@ export interface UpdateModuleDeps {
   readonly now?: () => string;
 }
 
-/**
- * Updates an existing module title, failing with 404 Not Found if missing.
- */
 export const createUpdateModuleUseCase =
   (deps: UpdateModuleDeps): ((input: UpdateModuleInputDto) => Promise<ModuleDto>) =>
   (input: UpdateModuleInputDto): Promise<ModuleDto> => {
@@ -20,7 +17,6 @@ export const createUpdateModuleUseCase =
     return deps.withUoW({ repos: { modules: true }, mode: 'immediate' }, (repos) => {
       const updated = repos.modules.updateModule(input.id, input.title, nowIso);
       if (updated === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Module ${input.id} not found`);
       }
       return updated;

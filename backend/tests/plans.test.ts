@@ -51,18 +51,15 @@ const requireAuthMiddleware: Middleware = (ctx, next) => {
   if (header === 'Bearer student-token') {
     return next({ auth: { userId: 2, role: 'student' } });
   }
-  // eslint-disable-next-line @typescript-eslint/only-throw-error
   throw unauthorizedError('Authentication required');
 };
 
 const requireAdminMiddleware: Middleware = (ctx, next) => {
   const state = ctx.state as AuthState;
   if (state.auth === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required');
   }
   if (state.auth.role !== 'admin') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw forbiddenError('Admin role required');
   }
   return next();
@@ -115,7 +112,6 @@ const createTestHarness = async (): Promise<TestHarness> => {
     return `2026-06-01T10:00:${sec}.000-03:00`;
   };
 
-  // Register an extra dummy repo to verify PlansUoW accepts a broader UoW registry.
   const withUoW = createUnitOfWork(dbPath, {
     plans: createPlansRepository,
     health: () => ({ ok: true }),
@@ -195,12 +191,10 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
   it('supports full CRUD lifecycle, public reads, and partial updates', async () => {
     const harness = await createTestHarness();
     try {
-      // 1. Initially empty list (public)
       const emptyListRes = await fetch(`${harness.baseUrl}/plans`);
       assert.equal(emptyListRes.status, 200);
       assert.deepEqual(await emptyListRes.json(), []);
 
-      // 2. Create two plans (admin)
       const createBasicRes = await fetch(`${harness.baseUrl}/plans`, {
         method: 'POST',
         headers: {
@@ -230,7 +224,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       assert.equal(freePlan.id, 2);
       assert.equal(freePlan.value, 0);
 
-      // 3. List plans publicly
       const listRes = await fetch(`${harness.baseUrl}/plans`);
       assert.equal(listRes.status, 200);
       const listed = (await listRes.json()) as readonly PlanDto[];
@@ -240,7 +233,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
         ['Basic Plan', 'Free Tier'],
       );
 
-      // 4. Get plan details publicly (with empty courses initially)
       const detailsRes = await fetch(`${harness.baseUrl}/plans/${basicPlan.id}`);
       assert.equal(detailsRes.status, 200);
       assert.deepEqual(await detailsRes.json(), {
@@ -248,7 +240,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
         courses: [],
       });
 
-      // 5. Partial update (name only, then value only)
       const patchNameRes = await fetch(`${harness.baseUrl}/plans/${basicPlan.id}`, {
         method: 'PATCH',
         headers: {
@@ -278,7 +269,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       assert.equal(afterValuePatch.value, 99.5);
       assert.equal(afterValuePatch.updatedAt, '2026-06-01T10:00:04.000-03:00');
 
-      // 6. Delete unreferenced plan
       const deleteRes = await fetch(`${harness.baseUrl}/plans/${freePlan.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
@@ -360,7 +350,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       const plan = (await createRes.json()) as PlanDto;
 
-      // Linking to non-existent plan -> 404
       const missingPlanLinkRes = await fetch(`${harness.baseUrl}/plans/999/courses`, {
         method: 'POST',
         headers: {
@@ -371,7 +360,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       assert.equal(missingPlanLinkRes.status, 404);
 
-      // Linking with one valid and one missing course -> 404 and nothing linked
       const missingCourseLinkRes = await fetch(`${harness.baseUrl}/plans/${plan.id}/courses`, {
         method: 'POST',
         headers: {
@@ -387,7 +375,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       ).json()) as PlanDetailsDto;
       assert.deepEqual(verifyNoneLinked.courses, []);
 
-      // Link courses with duplicates in payload -> succeeds idempotently
       const linkRes = await fetch(`${harness.baseUrl}/plans/${plan.id}/courses`, {
         method: 'POST',
         headers: {
@@ -416,7 +403,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
         },
       ]);
 
-      // Repeat linking same courses -> still 200 (idempotent INSERT OR IGNORE)
       const repeatLinkRes = await fetch(`${harness.baseUrl}/plans/${plan.id}/courses`, {
         method: 'POST',
         headers: {
@@ -429,20 +415,17 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       const repeatDetails = (await repeatLinkRes.json()) as PlanDetailsDto;
       assert.equal(repeatDetails.courses.length, 2);
 
-      // GET /plans/:plan_id shows linked courses
       const getPlanRes = await fetch(`${harness.baseUrl}/plans/${plan.id}`);
       assert.equal(getPlanRes.status, 200);
       const fetchedDetails = (await getPlanRes.json()) as PlanDetailsDto;
       assert.equal(fetchedDetails.courses.length, 2);
 
-      // Unlink course 1 -> 204
       const unlinkRes = await fetch(`${harness.baseUrl}/plans/${plan.id}/courses/${course1Id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
       });
       assert.equal(unlinkRes.status, 204);
 
-      // Unlinking already-unlinked course -> 404
       const unlinkAgainRes = await fetch(
         `${harness.baseUrl}/plans/${plan.id}/courses/${course1Id}`,
         {
@@ -452,7 +435,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       );
       assert.equal(unlinkAgainRes.status, 404);
 
-      // Unlinking from missing plan -> 404
       const unlinkMissingPlanRes = await fetch(
         `${harness.baseUrl}/plans/999/courses/${course2Id}`,
         {
@@ -462,7 +444,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       );
       assert.equal(unlinkMissingPlanRes.status, 404);
 
-      // Remaining linked course is course 2
       const afterUnlinkDetails = (await (
         await fetch(`${harness.baseUrl}/plans/${plan.id}`)
       ).json()) as PlanDetailsDto;
@@ -471,7 +452,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
         [course2Id],
       );
 
-      // Deleting plan with linked courses cascades plan_courses cleanly
       const deletePlanRes = await fetch(`${harness.baseUrl}/plans/${plan.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
@@ -517,7 +497,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       const conflictPayload = (await deleteInUseRes.json()) as ErrorPayload;
       assert.equal(conflictPayload.error.code, 'CONFLICT');
 
-      // Plan and its course links remain intact after 409 rollback
       const stillThereRes = await fetch(`${harness.baseUrl}/plans/${plan.id}`);
       assert.equal(stillThereRes.status, 200);
       const stillThere = (await stillThereRes.json()) as PlanDetailsDto;
@@ -531,7 +510,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
   it('validates route params and request bodies with 400 VALIDATION_ERROR and 404 on missing targets', async () => {
     const harness = await createTestHarness();
     try {
-      // Invalid param IDs
       const badGetRes = await fetch(`${harness.baseUrl}/plans/abc`);
       assert.equal(badGetRes.status, 400);
       assert.equal(((await badGetRes.json()) as ErrorPayload).error.code, 'VALIDATION_ERROR');
@@ -545,7 +523,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       assert.equal(badCourseParamRes.status, 400);
 
-      // Invalid create payloads
       const emptyNameRes = await fetch(`${harness.baseUrl}/plans`, {
         method: 'POST',
         headers: {
@@ -566,7 +543,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       assert.equal(negativeValueRes.status, 400);
 
-      // Empty PATCH body rejected by refine
       const emptyPatchRes = await fetch(`${harness.baseUrl}/plans/1`, {
         method: 'PATCH',
         headers: {
@@ -577,7 +553,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       assert.equal(emptyPatchRes.status, 400);
 
-      // PATCH / DELETE on non-existent plan -> 404
       const missingPatchRes = await fetch(`${harness.baseUrl}/plans/999`, {
         method: 'PATCH',
         headers: {
@@ -594,7 +569,6 @@ describe('plans & plan_courses module (HTTP + SQLite)', () => {
       });
       assert.equal(missingDeleteRes.status, 404);
 
-      // Empty course_ids array -> 400
       const emptyCoursesRes = await fetch(`${harness.baseUrl}/plans/1/courses`, {
         method: 'POST',
         headers: {

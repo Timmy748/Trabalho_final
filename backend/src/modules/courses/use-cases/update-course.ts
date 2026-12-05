@@ -11,11 +11,6 @@ export interface UpdateCourseDeps {
 
 export type UpdateCourseUseCase = (input: UpdateCourseInput) => Promise<CourseDto>;
 
-/**
- * Partially updates an existing course's metadata and/or category links,
- * failing with 404 Not Found if the course or any category is missing,
- * or 409 Conflict if the updated slug collides with another course.
- */
 export const createUpdateCourseUseCase =
   (deps: UpdateCourseDeps): UpdateCourseUseCase =>
   (input: UpdateCourseInput): Promise<CourseDto> => {
@@ -38,7 +33,6 @@ export const createUpdateCourseUseCase =
           );
         } catch (error: unknown) {
           if (isSqliteUniqueConstraintError(error)) {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error
             throw conflictError(`Course slug "${input.slug ?? ''}" already exists`);
           }
           throw error;
@@ -47,12 +41,10 @@ export const createUpdateCourseUseCase =
 
       if (!result.ok) {
         if (result.reason === 'categories_not_found') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(
             `Category(ies) not found: ${result.missingCategoryIds.join(', ')}`,
           );
         }
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Course ${input.courseId} not found`);
       }
 

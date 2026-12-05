@@ -52,8 +52,6 @@ export const createSchemaNode = <TOutput, TOptional extends boolean>(
   const parse = (input: unknown): TOutput => {
     const result = safeParse(input);
     if (!result.success) {
-      // AppError is intentionally a frozen plain object rather than an Error subclass (no classes).
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw validationError('Validation failed', result.errors);
     }
     return result.data;

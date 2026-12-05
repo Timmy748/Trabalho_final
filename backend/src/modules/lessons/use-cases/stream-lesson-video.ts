@@ -23,21 +23,18 @@ const parseByteRange = (rangeHeader: string, totalSize: number): ParsedRangeOutc
   const trimmed = rangeHeader.trim();
   const headerMatch = /^bytes=([^,]+)$/i.exec(trimmed);
   if (headerMatch === null) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Unsupported Range header format');
   }
 
   const spec = (headerMatch[1] ?? '').trim();
   const partsMatch = /^(\d*)-(\d*)$/.exec(spec);
   if (partsMatch === null) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Invalid Range header byte specification');
   }
 
   const startStr = partsMatch[1] ?? '';
   const endStr = partsMatch[2] ?? '';
   if (startStr === '' && endStr === '') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Empty Range header byte specification');
   }
 
@@ -73,11 +70,6 @@ const parseByteRange = (rangeHeader: string, totalSize: number): ParsedRangeOutc
   return { kind: 'valid', range: Object.freeze({ start, end }) };
 };
 
-/**
- * Validates lesson access, checks that HLS transcoding is `ready`, stats the requested
- * HLS playlist/segment file safely (with path traversal protection), and computes either
- * a full `200` stream, a `206` byte-range stream, or a `416` unsatisfiable range result.
- */
 export const createStreamLessonVideoUseCase =
   (deps: StreamLessonVideoDeps): StreamLessonVideoUseCase =>
   async (input: StreamLessonVideoInputDto): Promise<StreamLessonVideoResultDto> => {
@@ -95,12 +87,10 @@ export const createStreamLessonVideoUseCase =
     );
 
     if (lesson.videoStatus === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Video not found for lesson "${input.slug}"`);
     }
 
     if (lesson.videoStatus !== 'ready') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw conflictError(
         `Video for lesson "${input.slug}" is not ready (status: ${lesson.videoStatus})`,
       );
@@ -108,7 +98,6 @@ export const createStreamLessonVideoUseCase =
 
     const fileStat = await deps.storage.statLessonVideoFile(lesson.id, input.file);
     if (fileStat === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Video file "${input.file}" not found`);
     }
 

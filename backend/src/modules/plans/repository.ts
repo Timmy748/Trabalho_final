@@ -69,9 +69,6 @@ const toPlanCourseSummaryDto = (
 const deduplicatePositiveIds = (ids: readonly number[]): readonly number[] =>
   Object.freeze([...new Set(ids)]);
 
-/**
- * Creates a pure functional repository for `plans` and `plan_courses` bound to a SQLite connection.
- */
 export const createPlansRepository = (db: DatabaseSync): PlansRepository =>
   Object.freeze({
     listPlans: (): readonly PlanDto[] => {

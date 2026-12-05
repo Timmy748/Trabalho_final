@@ -12,10 +12,6 @@ export type UncompleteLessonUseCase = (
   input: LessonCompletionInputDto,
 ) => Promise<UserLessonProgressDto>;
 
-/**
- * Unmarks lesson completion for the authenticated user (`completed = 0`, `completed_at = NULL`)
- * while preserving `watched_seconds`.
- */
 export const createUncompleteLessonUseCase =
   (deps: UncompleteLessonDeps): UncompleteLessonUseCase =>
   (input: LessonCompletionInputDto): Promise<UserLessonProgressDto> => {

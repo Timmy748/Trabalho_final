@@ -25,10 +25,6 @@ export type RegisterUseCase = (input: RegisterInput) => Promise<AuthResponseDto>
 
 const DEFAULT_STUDENT_ROLE = 'student';
 
-/**
- * Registers a new student account, hashes the password with Argon2id + pepper,
- * persists a hashed refresh token, and issues an access/refresh token pair.
- */
 export const createRegisterUseCase = <TRegistry extends AuthRepositoryRegistry>(
   deps: RegisterUseCaseDeps<TRegistry>,
 ): RegisterUseCase => {
@@ -54,7 +50,6 @@ export const createRegisterUseCase = <TRegistry extends AuthRepositoryRegistry>(
         return user;
       } catch (error: unknown) {
         if (isSqliteUniqueConstraintError(error)) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError('Email or username is already registered');
         }
         throw error;

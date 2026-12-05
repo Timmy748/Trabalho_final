@@ -19,10 +19,6 @@ const mapRowToCategoryDto = (row: Readonly<Record<string, SQLOutputValue>>): Cat
     updatedAt: String(row.updated_at),
   });
 
-/**
- * Creates a functional repository for categories and `categories_courses` links
- * bound to a single SQLite `DatabaseSync` connection managed by Unit of Work.
- */
 export const createCategoriesRepository = (db: DatabaseSync): CategoriesRepository => {
   const findById = (id: number): CategoryDto | null => {
     const row = db

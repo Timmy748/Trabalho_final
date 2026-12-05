@@ -7,10 +7,6 @@ export interface ReorderModulesDeps {
   readonly now?: () => string;
 }
 
-/**
- * Reorders all modules of a course in a single transaction, assigning sequential
- * `"order"` values (`1..n`) after validating course existence, uniqueness, and ownership.
- */
 export const createReorderModulesUseCase =
   (deps: ReorderModulesDeps): ((input: ReorderModulesInputDto) => Promise<readonly ModuleDto[]>) =>
   (input: ReorderModulesInputDto): Promise<readonly ModuleDto[]> => {

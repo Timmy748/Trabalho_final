@@ -103,10 +103,6 @@ const streamToResponse = async (
   }
 };
 
-/**
- * Registers all Stage 1 Lesson CRUD, content-block, reorder, and batch-publish
- * HTTP endpoints onto the immutable Router without coupling to the `auth` module.
- */
 export const registerLessonsCrudRoutes = <TState = RouteState>(
   router: Router,
   deps: LessonsCrudRoutesDeps<TState>,
@@ -154,7 +150,6 @@ export const registerLessonsCrudRoutes = <TState = RouteState>(
       },
     );
 
-  // Register static /lessons/bulk-publish before parameterized /lessons/:lesson_id
   const withBulkPublish = (current: Router): Router =>
     patch<undefined, undefined, typeof bulkPublishLessonsBodySchema, TState>(
       current,
@@ -248,10 +243,6 @@ export const registerLessonsCrudRoutes = <TState = RouteState>(
   return registrations.reduce((currentRouter, register) => register(currentRouter), router);
 };
 
-/**
- * Registers all Stage 1 CRUD routes and Stage 2 HLS streaming, access-controlled
- * lesson retrieval, multipart video upload, video status, and video deletion routes.
- */
 export const registerLessonsRoutes = <TState = RouteState>(
   router: Router,
   deps: LessonsRoutesDeps<TState>,
@@ -284,8 +275,6 @@ export const registerLessonsRoutes = <TState = RouteState>(
   const adminMiddlewares: readonly RouteMiddleware<unknown, unknown, unknown, TState>[] =
     Object.freeze([deps.requireAuth, deps.requireAdmin]);
 
-  // Share the `:slug` param name with GET /lessons/:slug on the GET Radix tree
-  // so static suffixes `/video/status` and `/stream/:file` match without parameter conflicts.
   const withGetLessonVideoStatus = (current: Router): Router =>
     get<typeof lessonStatusSlugParamSchema, undefined, undefined, TState>(
       current,

@@ -49,10 +49,6 @@ const buildCorsHeaders = (
     Vary: 'Origin',
   });
 
-/**
- * Creates a global CORS middleware supporting credentialed requests (HttpOnly cookies)
- * and OPTIONS preflight responses with explicit allowed origins.
- */
 export const createCorsMiddleware = (corsOrigin: string): Middleware => {
   const allowedOrigins = parseAllowedOrigins(corsOrigin);
 
@@ -116,9 +112,6 @@ const toAuthUser = (payload: {
     email: payload.email,
   });
 
-/**
- * Creates authentication and authorization middlewares backed by `TokenAdapter`.
- */
 export const createAuthMiddlewares = (tokenAdapter: TokenAdapter): AuthMiddlewares => {
   const optionalAuth: Middleware = async (ctx, next) => {
     const { token, malformedBearer } = extractAccessToken(ctx.request);
@@ -139,13 +132,11 @@ export const createAuthMiddlewares = (tokenAdapter: TokenAdapter): AuthMiddlewar
   const requireAuth: Middleware = async (ctx, next) => {
     const { token, malformedBearer } = extractAccessToken(ctx.request);
     if (malformedBearer || token === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Authentication required');
     }
 
     const verification = await tokenAdapter.verifyAccessToken(token);
     if (!verification.ok) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw verification.error;
     }
 
@@ -157,12 +148,10 @@ export const createAuthMiddlewares = (tokenAdapter: TokenAdapter): AuthMiddlewar
   const requireAdmin: Middleware = (ctx, next) => {
     const auth = (ctx.state as Partial<AuthState>).auth;
     if (auth === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Authentication required');
     }
 
     if (auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
 

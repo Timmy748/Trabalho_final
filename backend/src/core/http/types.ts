@@ -23,8 +23,6 @@ export interface HttpResponseResult {
   readonly cookies?: readonly string[];
 }
 
-// Streaming handlers/middlewares write directly to ServerResponse and return void.
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 export type RouteHandlerResult = HttpResponseResult | void;
 
 export interface RouteContext<

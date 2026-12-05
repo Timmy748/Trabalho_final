@@ -166,24 +166,20 @@ describe('HTTP router & middlewares', () => {
 
     const server = await startTestServer(router);
     try {
-      // Static priority over :id
       const meRes = await fetch(`${server.baseUrl}/users/me`);
       assert.equal(meRes.status, 200);
       assert.deepEqual(await meRes.json(), { scope: 'me' });
 
-      // Coerced numeric param
       const userRes = await fetch(`${server.baseUrl}/users/42`);
       assert.equal(userRes.status, 200);
       assert.deepEqual(await userRes.json(), { userId: 42, type: 'number' });
 
-      // Invalid numeric param -> 400 VALIDATION_ERROR
       const badParamRes = await fetch(`${server.baseUrl}/users/abc`);
       assert.equal(badParamRes.status, 400);
       const badParamJson = (await badParamRes.json()) as ErrorResponsePayload;
       assert.equal(badParamJson.error.code, 'VALIDATION_ERROR');
       assert.equal(badParamJson.error.details?.[0]?.path, 'id');
 
-      // Query parsing with single + repeated keys
       const queryRes = await fetch(
         `${server.baseUrl}/courses?search=%20ts%20&page=2&tags=node&tags=sqlite`,
       );
@@ -194,7 +190,6 @@ describe('HTTP router & middlewares', () => {
         tags: ['node', 'sqlite'],
       });
 
-      // Body validation + custom headers + Set-Cookie array
       const createRes = await fetch(`${server.baseUrl}/courses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -211,7 +206,6 @@ describe('HTTP router & middlewares', () => {
         durationSeconds: 120,
       });
 
-      // Invalid body -> 400 VALIDATION_ERROR with details
       const invalidBodyRes = await fetch(`${server.baseUrl}/courses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -222,7 +216,6 @@ describe('HTTP router & middlewares', () => {
       assert.equal(invalidBodyJson.error.code, 'VALIDATION_ERROR');
       assert.equal(invalidBodyJson.error.details?.length, 2);
 
-      // PATCH / PUT / DELETE / HEAD / OPTIONS
       const patchRes = await fetch(`${server.baseUrl}/courses/7`, { method: 'PATCH' });
       assert.equal(patchRes.status, 200);
       assert.deepEqual(await patchRes.json(), { patched: 7 });
@@ -332,7 +325,6 @@ describe('HTTP router & middlewares', () => {
     const requireAuth: Middleware = (ctx, next) => {
       const authHeader = ctx.request.headers.authorization;
       if (authHeader !== 'Bearer valid-token') {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Missing or invalid bearer token');
       }
       return next({
@@ -366,7 +358,6 @@ describe('HTTP router & middlewares', () => {
 
     const server = await startTestServer(router);
     try {
-      // Preflight OPTIONS handled by global CORS middleware without 405
       const preflightRes = await fetch(`${server.baseUrl}/admin/items/5`, {
         method: 'OPTIONS',
       });
@@ -374,13 +365,11 @@ describe('HTTP router & middlewares', () => {
       assert.equal(preflightRes.headers.get('access-control-allow-origin'), 'http://localhost:5173');
       assert.equal(preflightRes.headers.get('access-control-allow-credentials'), 'true');
 
-      // Short-circuit 401 when missing token
       const unauthRes = await fetch(`${server.baseUrl}/admin/items/5`);
       assert.equal(unauthRes.status, 401);
       const unauthBody = (await unauthRes.json()) as ErrorResponsePayload;
       assert.equal(unauthBody.error.code, 'UNAUTHORIZED');
 
-      // Success with state propagated from both global & route middlewares
       const okRes = await fetch(`${server.baseUrl}/admin/items/5`, {
         headers: { Authorization: 'Bearer valid-token' },
       });
@@ -496,7 +485,6 @@ describe('HTTP router & middlewares', () => {
       '/conflict',
       {
         handler: () => {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError('Lesson already exists');
         },
       },

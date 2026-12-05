@@ -12,10 +12,6 @@ export type CompleteLessonUseCase = (
   input: LessonCompletionInputDto,
 ) => Promise<UserLessonProgressDto>;
 
-/**
- * Marks a lesson as completed for the authenticated user after verifying
- * lesson existence, publication, and access permissions.
- */
 export const createCompleteLessonUseCase =
   (deps: CompleteLessonDeps): CompleteLessonUseCase =>
   (input: LessonCompletionInputDto): Promise<UserLessonProgressDto> => {

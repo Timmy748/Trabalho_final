@@ -43,10 +43,6 @@ const isAdminState = (state: unknown): boolean => {
   return (auth as { readonly role?: unknown }).role === 'admin';
 };
 
-/**
- * Registers all `/courses` HTTP endpoints onto the given immutable Router
- * without coupling directly to the `auth` module.
- */
 export const registerCoursesRoutes = <TState = RouteState>(
   router: Router,
   deps: CoursesRoutesDeps<TState>,

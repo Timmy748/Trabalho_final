@@ -337,7 +337,6 @@ describe('native multipart/form-data parser', () => {
         },
       ]);
 
-      // Case 1: With Content-Length header (rejected upfront)
       const resWithLength = await fetch(`${server.baseUrl}/lessons/10/video`, {
         method: 'POST',
         headers: {
@@ -350,7 +349,6 @@ describe('native multipart/form-data parser', () => {
       assert.equal(parsedLenErr.error.code, 'PAYLOAD_TOO_LARGE');
       assert.equal(await fileExists(join(tempDir, 'upload-10.tmp')), false);
 
-      // Case 2: Chunked without Content-Length (rejected mid-stream after partial write)
       const resChunked = await sendChunkedMultipart(
         server.port,
         '/lessons/11/video',
@@ -374,7 +372,6 @@ describe('native multipart/form-data parser', () => {
     const server = await startMultipartServer(tempDir, 1024 * 1024);
 
     try {
-      // Non-multipart Content-Type
       const wrongType = await fetch(`${server.baseUrl}/lessons/1/video`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -383,7 +380,6 @@ describe('native multipart/form-data parser', () => {
       assert.equal(wrongType.status, 400);
       assert.equal(await fileExists(join(tempDir, 'upload-1.tmp')), false);
 
-      // Valid multipart with fields only (no file)
       const boundary = '----NoFileBoundary';
       const noFileBody = buildMultipartBody(boundary, [
         { kind: 'field', name: 'title', value: 'Only text' },
@@ -399,7 +395,6 @@ describe('native multipart/form-data parser', () => {
       assert.equal(noFileRes.status, 400);
       assert.equal(await fileExists(join(tempDir, 'upload-2.tmp')), false);
 
-      // Truncated stream (missing closing boundary)
       const fullBody = buildMultipartBody(boundary, [
         {
           kind: 'file',

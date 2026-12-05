@@ -22,11 +22,6 @@ export type UploadLessonVideoUseCase = (
   input: UploadLessonVideoInputDto,
 ) => Promise<UploadLessonVideoResultDto>;
 
-/**
- * Validates lesson eligibility for video upload (404 if missing, 409 if already processing),
- * resets any previous HLS assets, sets `video_status = 'pending'`, and dispatches the
- * background FFmpeg worker. Cleans up the temporary upload file on any rejection/failure.
- */
 export const createUploadLessonVideoUseCase =
   (deps: UploadLessonVideoDeps): UploadLessonVideoUseCase =>
   async (input: UploadLessonVideoInputDto): Promise<UploadLessonVideoResultDto> => {
@@ -36,11 +31,9 @@ export const createUploadLessonVideoUseCase =
       await deps.withUoW({ repos: { lessons: true }, mode: 'read' }, (repos): void => {
         const existing = repos.lessons.findById(input.lessonId);
         if (existing === null) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(`Lesson ${input.lessonId} not found`);
         }
         if (existing.videoStatus === 'processing') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError(`Lesson ${input.lessonId} video is already processing`);
         }
       });
@@ -51,11 +44,9 @@ export const createUploadLessonVideoUseCase =
       await deps.withUoW({ repos: { lessons: true }, mode: 'immediate' }, (repos): void => {
         const existing = repos.lessons.findById(input.lessonId);
         if (existing === null) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(`Lesson ${input.lessonId} not found`);
         }
         if (existing.videoStatus === 'processing') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError(`Lesson ${input.lessonId} video is already processing`);
         }
         repos.lessons.setVideoPending(input.lessonId, nowFn());

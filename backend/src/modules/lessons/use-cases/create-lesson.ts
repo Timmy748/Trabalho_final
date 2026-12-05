@@ -9,10 +9,6 @@ export interface CreateLessonDeps {
 
 export type CreateLessonUseCase = (input: CreateLessonInputDto) => Promise<LessonDto>;
 
-/**
- * Creates a new lesson inside an existing module, assigning default order when omitted
- * and failing with 404 if the module does not exist or 409 on duplicate slug.
- */
 export const createCreateLessonUseCase =
   (deps: CreateLessonDeps): CreateLessonUseCase =>
   (input: CreateLessonInputDto): Promise<LessonDto> => {

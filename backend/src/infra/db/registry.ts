@@ -11,10 +11,6 @@ import {
 } from '../../modules/users/repository.ts';
 import { createUnitOfWork, type CreateUnitOfWorkDeps, type UnitOfWork } from './uow.ts';
 
-/**
- * Central repository registry composing all domain SQLite repository factories
- * for the application Unit of Work.
- */
 export const appRepositoryRegistry = Object.freeze({
   users: createUsersRepository,
   userPlans: createUserPlansRepository,
@@ -31,9 +27,6 @@ export type AppRepositoryRegistry = typeof appRepositoryRegistry;
 
 export type AppUnitOfWork = UnitOfWork<AppRepositoryRegistry>;
 
-/**
- * Creates the application-wide functional Unit of Work (`withUoW`) bound to `dbPath`.
- */
 export const createAppUnitOfWork = (
   dbPath: string,
   deps?: CreateUnitOfWorkDeps,

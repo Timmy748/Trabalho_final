@@ -21,10 +21,6 @@ export interface RefreshUseCaseDeps<
 
 export type RefreshUseCase = (input: RefreshInput) => Promise<AuthResponseDto>;
 
-/**
- * Validates and rotates a refresh token atomically inside a UoW transaction,
- * revoking the presented token and issuing a fresh access/refresh token pair.
- */
 export const createRefreshUseCase = <TRegistry extends AuthRepositoryRegistry>(
   deps: RefreshUseCaseDeps<TRegistry>,
 ): RefreshUseCase => {
@@ -34,7 +30,6 @@ export const createRefreshUseCase = <TRegistry extends AuthRepositoryRegistry>(
   return async (input: RefreshInput): Promise<AuthResponseDto> => {
     const rawToken = input.refreshToken.trim();
     if (rawToken === '') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Refresh token is required');
     }
 
@@ -44,28 +39,23 @@ export const createRefreshUseCase = <TRegistry extends AuthRepositoryRegistry>(
     const user = await authUoW.withUsersAndTokens((repos) => {
       const existing = repos.refreshTokens.findByTokenHash(incomingTokenHash);
       if (existing === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Invalid refresh token');
       }
 
       if (existing.revoked) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Refresh token has been revoked');
       }
 
       if (!isTimestampAfter(existing.expiresAt, session.nowIso)) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Refresh token has expired');
       }
 
       const foundUser = repos.users.findById(existing.userId);
       if (foundUser === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('User account not found');
       }
 
       if (!foundUser.active) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw forbiddenError('User account is inactive');
       }
 

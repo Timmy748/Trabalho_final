@@ -21,7 +21,6 @@ const extractPart = (
 };
 
 const normalizeOffset = (rawOffset: string): string => {
-  // Intl returns "GMT-03:00" or "GMT-3" depending on ICU data
   const stripped = rawOffset.replace(/^GMT/, '');
   if (stripped === '' || stripped === 'Z') {
     return '+00:00';
@@ -36,10 +35,6 @@ const normalizeOffset = (rawOffset: string): string => {
   return `${sign}${hours}:${minutes}`;
 };
 
-/**
- * Formats a Date into an ISO-8601 string in the America/Sao_Paulo timezone,
- * preserving millisecond precision and lexicographical sortability in SQLite.
- */
 export const toSaoPauloIso = (date: Date): string => {
   const parts = saoPauloFormatter.formatToParts(date);
   const year = extractPart(parts, 'year');

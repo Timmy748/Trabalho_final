@@ -8,10 +8,6 @@ export interface GetLessonVideoStatusDeps {
 
 export type GetLessonVideoStatusUseCase = (lessonId: number) => Promise<LessonVideoStatusDto>;
 
-/**
- * Returns the current HLS transcoding status (`videoStatus`) and `videoDuration`
- * for the given lesson, or throws 404 if the lesson does not exist.
- */
 export const createGetLessonVideoStatusUseCase =
   (deps: GetLessonVideoStatusDeps): GetLessonVideoStatusUseCase =>
   (lessonId: number): Promise<LessonVideoStatusDto> =>
@@ -20,7 +16,6 @@ export const createGetLessonVideoStatusUseCase =
       (repos): LessonVideoStatusDto => {
         const lesson = repos.lessons.findById(lessonId);
         if (lesson === null) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(`Lesson ${lessonId} not found`);
         }
         return Object.freeze({

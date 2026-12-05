@@ -160,9 +160,6 @@ const buildListUsersWhere = (filter: ListUsersFilter): SqlClause => {
   };
 };
 
-/**
- * Creates a functional repository for user queries and mutations bound to a SQLite connection.
- */
 export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
   const findById = (id: number): UserEntity | null => {
     const row = db
@@ -331,9 +328,6 @@ export const createUsersRepository = (db: DatabaseSync): UsersRepository => {
   });
 };
 
-/**
- * Creates a functional repository for user plan queries and assignments bound to a SQLite connection.
- */
 export const createUserPlansRepository = (db: DatabaseSync): UserPlansRepository => {
   const findActivePlanByUserId = (userId: number, nowIso: string): UserPlanDto | null => {
     const row = db

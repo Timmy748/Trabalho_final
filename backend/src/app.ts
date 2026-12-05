@@ -38,10 +38,6 @@ export interface AppInstance {
   readonly ensureReady: () => Promise<void>;
 }
 
-/**
- * Composes all adapters, Unit of Work, CORS/auth middlewares, and all 8 HTTP route modules
- * into an immutable `AppInstance` ready to handle HTTP requests.
- */
 export const createApp = (config: EnvConfig, overrides?: AppOverrides): AppInstance => {
   const storage = createStorageAdapter(config.storagePath);
   const passwordHasher = createPasswordHasherAdapter({ pepper: config.passwordPepper });

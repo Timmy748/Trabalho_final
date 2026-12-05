@@ -13,9 +13,6 @@ export interface UpdateMeDeps {
 
 export type UpdateMeUseCase = (input: UpdateMeInput) => Promise<PublicUserDto>;
 
-/**
- * Updates the authenticated user's profile fields and optionally hashes a new password.
- */
 export const createUpdateMeUseCase = (deps: UpdateMeDeps): UpdateMeUseCase => {
   const getNow = deps.now ?? ((): Date => new Date());
 
@@ -25,11 +22,9 @@ export const createUpdateMeUseCase = (deps: UpdateMeDeps): UpdateMeUseCase => {
     );
 
     if (existing === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError('User not found');
     }
     if (!existing.active) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('User account is inactive');
     }
 
@@ -39,7 +34,6 @@ export const createUpdateMeUseCase = (deps: UpdateMeDeps): UpdateMeUseCase => {
         existing.passwordHash,
       );
       if (!validCurrent) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Current password is incorrect');
       }
     }
@@ -70,14 +64,12 @@ export const createUpdateMeUseCase = (deps: UpdateMeDeps): UpdateMeUseCase => {
         });
 
         if (updated === null) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError('User not found');
         }
 
         return toPublicUserDto(updated);
       } catch (err: unknown) {
         if (isSqliteUniqueConstraintError(err)) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError('Username already in use');
         }
         throw err;

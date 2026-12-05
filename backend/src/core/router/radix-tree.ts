@@ -1,7 +1,3 @@
-/**
- * Pure functional, immutable compressed prefix tree (Radix Tree) for HTTP route matching.
- */
-
 export interface RadixEntry<T> {
   readonly value: T;
 }
@@ -341,26 +337,14 @@ const matchNode = <T>(
   return UNMATCHED;
 };
 
-/**
- * Creates an empty immutable Radix Tree root node.
- */
 export const createRadixTree = <T>(): RadixNode<T> => createNode<T>('/', []);
 
-/**
- * Returns a new Radix Tree with the given route path and value inserted.
- * Does not mutate the input tree.
- */
 export const insertRoute = <T>(root: RadixNode<T>, path: string, value: T): RadixNode<T> => {
   const normalizedPath = normalizePath(path);
   const tokens = tokenizePath(normalizedPath);
   return insertTokens(root, tokens, value, normalizedPath);
 };
 
-/**
- * Matches an incoming request path against the Radix Tree.
- * Static routes always take priority over parameter routes at the same depth,
- * with backtracking if a static branch fails deeper down.
- */
 export const matchRoute = <T>(root: RadixNode<T>, path: string): MatchResult<T> => {
   const normalizedPath = normalizePath(path);
   return matchNode(root, normalizedPath.slice(1), {});

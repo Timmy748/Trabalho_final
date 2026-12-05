@@ -7,9 +7,6 @@ export interface DeleteCourseDeps {
 
 export type DeleteCourseUseCase = (courseId: number) => Promise<void>;
 
-/**
- * Deletes an existing course, failing with 404 Not Found if it does not exist.
- */
 export const createDeleteCourseUseCase =
   (deps: DeleteCourseDeps): DeleteCourseUseCase =>
   async (courseId: number): Promise<void> => {
@@ -19,7 +16,6 @@ export const createDeleteCourseUseCase =
     );
 
     if (!deleted) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Course ${courseId} not found`);
     }
   };

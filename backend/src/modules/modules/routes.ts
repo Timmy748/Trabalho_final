@@ -31,10 +31,6 @@ export interface ModulesRoutesDeps<TState = RouteState> {
   readonly now?: () => string;
 }
 
-/**
- * Registers all course module endpoints on the given immutable Router
- * without coupling to the `auth` module.
- */
 export const registerModulesRoutes = <TState = RouteState>(
   router: Router,
   deps: ModulesRoutesDeps<TState>,
@@ -46,7 +42,6 @@ export const registerModulesRoutes = <TState = RouteState>(
   const reorderModules = createReorderModulesUseCase({ withUoW: deps.withUoW, ...nowExtra });
   const deleteModule = createDeleteModuleUseCase({ withUoW: deps.withUoW });
 
-  // Share the `:slug` param name with GET /courses/:slug on the GET Radix tree.
   const withListRoute = (current: Router): Router =>
     get<typeof courseModulesSlugParamSchema, undefined, undefined, TState>(
       current,

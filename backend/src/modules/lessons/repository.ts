@@ -135,10 +135,6 @@ const mapRowToLessonWithCourseDto = (
 const deduplicateIds = (ids: readonly number[]): readonly number[] =>
   Object.freeze(Array.from(new Set(ids)));
 
-/**
- * Creates a functional repository for `lessons` bound to a single SQLite `DatabaseSync`
- * connection managed by Unit of Work.
- */
 export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => {
   const moduleExists = (moduleId: number): boolean => {
     const row = db.prepare('SELECT 1 FROM modules WHERE id = ?').get(moduleId);
@@ -194,7 +190,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
 
   const createLesson = (input: CreateLessonInputDto, nowIso: string): LessonDto => {
     if (!moduleExists(input.moduleId)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Module ${input.moduleId} not found`);
     }
 
@@ -252,7 +247,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
       return mapRowToLessonDto(row);
     } catch (error: unknown) {
       if (isSqliteUniqueConstraintError(error)) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw conflictError(`Lesson with slug "${input.slug}" already exists`);
       }
       throw error;
@@ -270,14 +264,12 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     }
 
     if (patch.published === true && isBlockedVideoStatus(existing.videoStatus)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw conflictError(
         `Cannot publish lesson ${lessonId} while video_status is "${existing.videoStatus}"`,
       );
     }
 
     if (patch.moduleId !== undefined && !moduleExists(patch.moduleId)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Module ${patch.moduleId} not found`);
     }
 
@@ -318,7 +310,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
       return row === undefined ? null : mapRowToLessonDto(row);
     } catch (error: unknown) {
       if (isSqliteUniqueConstraintError(error) && patch.slug !== undefined) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw conflictError(`Lesson with slug "${patch.slug}" already exists`);
       }
       throw error;
@@ -340,7 +331,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     const missingIds = uniqueIds.filter((id): boolean => !existingSet.has(id));
 
     if (missingIds.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Lesson(s) not found: ${missingIds.join(', ')}`);
     }
 
@@ -350,7 +340,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
         .map((lesson): number => lesson.id);
 
       if (ineligibleIds.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw conflictError(
           `Cannot publish lessons with processing or failed video: ${ineligibleIds.join(', ')}`,
         );
@@ -373,13 +362,11 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     nowIso: string,
   ): readonly LessonDto[] => {
     if (!moduleExists(targetModuleId)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Module ${targetModuleId} not found`);
     }
 
     const uniqueIds = deduplicateIds(lessonIds);
     if (uniqueIds.length !== lessonIds.length) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw badRequestError('lesson_ids must not contain duplicate IDs');
     }
 
@@ -388,7 +375,6 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     const missingIds = uniqueIds.filter((id): boolean => !existingSet.has(id));
 
     if (missingIds.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw notFoundError(`Lesson(s) not found: ${missingIds.join(', ')}`);
     }
 

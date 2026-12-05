@@ -71,10 +71,6 @@ const mapRowToLessonAccessInfo = (
     courseId: Number(row.course_id),
   });
 
-/**
- * Creates a pure functional repository for student lesson progress (`user_lessons`)
- * and lesson/course access lookups bound to a single SQLite connection managed by UoW.
- */
 export const createProgressRepository = (db: DatabaseSync): ProgressRepository =>
   Object.freeze({
     courseExists: (courseId: number): boolean => {

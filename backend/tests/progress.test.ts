@@ -96,7 +96,6 @@ const seedDatabase = (dbPath: string): SeededFixture => {
       `INSERT INTO modules (course_id, title, "order", created_at, updated_at)
        VALUES (?, ?, ?, ?, ?)`,
     );
-    // Insert mod2 before mod1 with reversed "order" to test ORDER BY modules."order" ASC
     const mod2Id = Number(insertModule.run(courseId, 'Module 2', 2, TS, TS).lastInsertRowid);
     const mod1Id = Number(insertModule.run(courseId, 'Module 1', 1, TS, TS).lastInsertRowid);
     const otherModId = Number(
@@ -111,7 +110,6 @@ const seedDatabase = (dbPath: string): SeededFixture => {
        ) VALUES (?, ?, ?, ?, ?, NULL, NULL, '[]', 0, ?, ?, ?, ?, ?)`,
     );
 
-    // Module 1: order 2 (published free), order 1 (published paid) -> tests lessons."order" ASC
     const freePublishedLessonId = Number(
       insertLesson.run(mod1Id, 'Free Intro', 'free-intro', 'Desc', 'beginner', 1, 1, 2, TS, TS)
         .lastInsertRowid,
@@ -121,7 +119,6 @@ const seedDatabase = (dbPath: string): SeededFixture => {
         .lastInsertRowid,
     );
 
-    // Module 2: order 1 (published paid), order 2 (unpublished)
     const paidPublishedLesson2Id = Number(
       insertLesson.run(
         mod2Id,
@@ -156,7 +153,6 @@ const seedDatabase = (dbPath: string): SeededFixture => {
       ).lastInsertRowid,
     );
 
-    // Plans & subscriptions
     const insertPlan = db.prepare(
       `INSERT INTO plans (name, value, created_at, updated_at) VALUES (?, ?, ?, ?)`,
     );
@@ -171,9 +167,7 @@ const seedDatabase = (dbPath: string): SeededFixture => {
       `INSERT INTO user_plan (user_id, plan_id, payment_value, created_at, expires_at)
        VALUES (?, ?, 99.9, ?, ?)`,
     );
-    // Active plan expires in the future relative to FIXED_INITIAL_NOW
     insertUserPlan.run(studentWithPlanId, mainPlanId, TS, '2026-12-31T23:59:59.000-03:00');
-    // Expired plan expired before FIXED_INITIAL_NOW
     insertUserPlan.run(studentExpiredPlanId, mainPlanId, TS, '2026-05-01T00:00:00.000-03:00');
 
     return {
@@ -209,7 +203,6 @@ const createTestAuthMiddleware = (seed: SeededFixture): Middleware => {
     const header = ctx.request.headers.authorization;
     const authUser = typeof header === 'string' ? tokenMap.get(header) : undefined;
     if (authUser === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Authentication required');
     }
     return next({ auth: authUser });
@@ -320,7 +313,6 @@ describe('progress module (HTTP + SQLite)', () => {
         unpublishedLessonId,
       } = app.seed;
 
-      // Student without plan: 403 on paid lesson across PATCH, POST, DELETE
       const forbiddenPatch = await fetch(
         `${app.baseUrl}/lessons/${paidPublishedLesson1Id}/progress`,
         {
@@ -355,7 +347,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(forbiddenUncomplete.status, 403);
       assert.equal(((await forbiddenUncomplete.json()) as ErrorPayload).error.code, 'FORBIDDEN');
 
-      // Student with expired plan: 403 on paid lesson
       const expiredPatch = await fetch(
         `${app.baseUrl}/lessons/${paidPublishedLesson1Id}/progress`,
         {
@@ -370,7 +361,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(expiredPatch.status, 403);
       assert.equal(((await expiredPatch.json()) as ErrorPayload).error.code, 'FORBIDDEN');
 
-      // Student with active plan for courseId: 403 on lesson belonging to unlinked otherCourseId
       const unlinkedCoursePatch = await fetch(
         `${app.baseUrl}/lessons/${otherCourseLessonId}/progress`,
         {
@@ -385,7 +375,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(unlinkedCoursePatch.status, 403);
       assert.equal(((await unlinkedCoursePatch.json()) as ErrorPayload).error.code, 'FORBIDDEN');
 
-      // Student without plan: 200 on free published lesson
       const freePatch = await fetch(`${app.baseUrl}/lessons/${freePublishedLessonId}/progress`, {
         method: 'PATCH',
         headers: {
@@ -399,7 +388,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(freeProgress.watchedSeconds, 45);
       assert.equal(freeProgress.completed, false);
 
-      // Student with active plan: 200 on paid published lesson
       const paidPatch = await fetch(`${app.baseUrl}/lessons/${paidPublishedLesson1Id}/progress`, {
         method: 'PATCH',
         headers: {
@@ -412,7 +400,6 @@ describe('progress module (HTTP + SQLite)', () => {
       const paidProgress = (await paidPatch.json()) as UserLessonProgressDto;
       assert.equal(paidProgress.watchedSeconds, 90);
 
-      // Admin: 200 on any paid lesson without a plan, and even unpublished lessons
       const adminPaidComplete = await fetch(
         `${app.baseUrl}/lessons/${otherCourseLessonId}/complete`,
         {
@@ -443,7 +430,6 @@ describe('progress module (HTTP + SQLite)', () => {
     try {
       const lessonId = app.seed.paidPublishedLesson1Id;
 
-      // 1. Update watched_seconds to 120
       const patch1 = await fetch(`${app.baseUrl}/lessons/${lessonId}/progress`, {
         method: 'PATCH',
         headers: {
@@ -459,7 +445,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(dto1.completedAt, null);
       assert.equal(dto1.updatedAt, FIXED_INITIAL_NOW);
 
-      // 2. Mark completed -> preserves watched_seconds = 120, sets completedAt
       const completeTime = '2026-06-01T12:05:00.000-03:00';
       app.advanceClock(completeTime);
       const complete1 = await fetch(`${app.baseUrl}/lessons/${lessonId}/complete`, {
@@ -474,7 +459,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(dto2.completedAt, completeTime);
       assert.equal(dto2.updatedAt, completeTime);
 
-      // 3. Re-complete -> preserves original completedAt and watchedSeconds
       const laterTime = '2026-06-01T12:10:00.000-03:00';
       app.advanceClock(laterTime);
       const complete2 = await fetch(`${app.baseUrl}/lessons/${lessonId}/complete`, {
@@ -488,7 +472,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(dto3.completedAt, completeTime);
       assert.equal(dto3.updatedAt, laterTime);
 
-      // 4. Update watched_seconds while completed -> preserves completed = true & completedAt
       const watchMoreTime = '2026-06-01T12:12:00.000-03:00';
       app.advanceClock(watchMoreTime);
       const patch2 = await fetch(`${app.baseUrl}/lessons/${lessonId}/progress`, {
@@ -506,7 +489,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(dto4.completedAt, completeTime);
       assert.equal(dto4.updatedAt, watchMoreTime);
 
-      // 5. Uncomplete -> resets completed = false & completedAt = null, preserves watched_seconds = 185
       const uncompleteTime = '2026-06-01T12:15:00.000-03:00';
       app.advanceClock(uncompleteTime);
       const uncomplete = await fetch(`${app.baseUrl}/lessons/${lessonId}/complete`, {
@@ -521,7 +503,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(dto5.completedAt, null);
       assert.equal(dto5.updatedAt, uncompleteTime);
 
-      // 6. Idempotent DELETE on a lesson with no prior user_lessons row
       const idempotentDelete = await fetch(
         `${app.baseUrl}/lessons/${app.seed.paidPublishedLesson2Id}/complete`,
         {
@@ -553,7 +534,6 @@ describe('progress module (HTTP + SQLite)', () => {
         unpublishedLessonId,
       } = app.seed;
 
-      // Empty course (0 published lessons) -> 0%
       const emptyRes = await fetch(`${app.baseUrl}/courses/${emptyCourseId}/progress`, {
         headers: { Authorization: 'Bearer paid-student-token' },
       });
@@ -567,7 +547,6 @@ describe('progress module (HTTP + SQLite)', () => {
         lessons: [],
       });
 
-      // Initial progress on main course (3 published lessons, 1 unpublished ignored)
       const initialRes = await fetch(`${app.baseUrl}/courses/${courseId}/progress`, {
         headers: { Authorization: 'Bearer paid-student-token' },
       });
@@ -590,7 +569,6 @@ describe('progress module (HTTP + SQLite)', () => {
         ],
       );
 
-      // Admin marks the unpublished lesson complete -> should NOT affect published count or percentage
       const adminUnpub = await fetch(`${app.baseUrl}/lessons/${unpublishedLessonId}/complete`, {
         method: 'POST',
         headers: { Authorization: 'Bearer admin-token' },
@@ -606,7 +584,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(adminProgress.completedLessons, 0);
       assert.equal(adminProgress.completionPercentage, 0);
 
-      // Paid student watches free lesson & completes 1 of 3 -> 33.33%
       await fetch(`${app.baseUrl}/lessons/${freePublishedLessonId}/progress`, {
         method: 'PATCH',
         headers: {
@@ -635,7 +612,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(lesson1.watchedSeconds, 55);
       assert.equal(lesson1.completed, false);
 
-      // Complete 2 of 3 -> 66.67%
       await fetch(`${app.baseUrl}/lessons/${freePublishedLessonId}/complete`, {
         method: 'POST',
         headers: { Authorization: 'Bearer paid-student-token' },
@@ -647,7 +623,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(twoOfThree.completedLessons, 2);
       assert.equal(twoOfThree.completionPercentage, 66.67);
 
-      // Complete 3 of 3 -> 100%
       await fetch(`${app.baseUrl}/lessons/${paidPublishedLesson2Id}/complete`, {
         method: 'POST',
         headers: { Authorization: 'Bearer paid-student-token' },
@@ -659,7 +634,6 @@ describe('progress module (HTTP + SQLite)', () => {
       assert.equal(threeOfThree.completedLessons, 3);
       assert.equal(threeOfThree.completionPercentage, 100);
 
-      // Progress is isolated per user: free-student still sees 0%
       const otherUserRes = await fetch(`${app.baseUrl}/courses/${courseId}/progress`, {
         headers: { Authorization: 'Bearer free-student-token' },
       });
@@ -674,14 +648,12 @@ describe('progress module (HTTP + SQLite)', () => {
   it('returns 404 Not Found for missing courses/lessons or unpublished lessons accessed by non-admin, and 400 on invalid input', async () => {
     const app = await setupTestApp();
     try {
-      // Missing course
       const missingCourse = await fetch(`${app.baseUrl}/courses/99999/progress`, {
         headers: { Authorization: 'Bearer paid-student-token' },
       });
       assert.equal(missingCourse.status, 404);
       assert.equal(((await missingCourse.json()) as ErrorPayload).error.code, 'NOT_FOUND');
 
-      // Missing lesson
       const missingLessonPatch = await fetch(`${app.baseUrl}/lessons/99999/progress`, {
         method: 'PATCH',
         headers: {
@@ -698,7 +670,6 @@ describe('progress module (HTTP + SQLite)', () => {
       });
       assert.equal(missingLessonComplete.status, 404);
 
-      // Unpublished lesson for student (even if is_free = 1) -> 404
       const studentUnpublishedPatch = await fetch(
         `${app.baseUrl}/lessons/${app.seed.unpublishedLessonId}/progress`,
         {
@@ -725,7 +696,6 @@ describe('progress module (HTTP + SQLite)', () => {
       );
       assert.equal(studentUnpublishedComplete.status, 404);
 
-      // Validation errors (400)
       const invalidCourseParam = await fetch(`${app.baseUrl}/courses/abc/progress`, {
         headers: { Authorization: 'Bearer paid-student-token' },
       });

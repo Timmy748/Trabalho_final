@@ -5,9 +5,6 @@ export interface ListCategoriesDeps {
   readonly withUoW: CategoriesUnitOfWork;
 }
 
-/**
- * Lists all categories ordered alphabetically by name.
- */
 export const createListCategoriesUseCase =
   (deps: ListCategoriesDeps): (() => Promise<readonly CategoryDto[]>) =>
   (): Promise<readonly CategoryDto[]> =>

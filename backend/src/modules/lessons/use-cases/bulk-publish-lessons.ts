@@ -11,11 +11,6 @@ export type BulkPublishLessonsUseCase = (
   input: BulkPublishLessonsInputDto,
 ) => Promise<BulkPublishLessonsResultDto>;
 
-/**
- * Atomically publishes or unpublishes a batch of lessons.
- * Fails with 404 if any lesson is missing, or 409 Conflict (updating zero rows)
- * if `published === true` and any target lesson has `video_status` in `processing` or `failed`.
- */
 export const createBulkPublishLessonsUseCase =
   (deps: BulkPublishLessonsDeps): BulkPublishLessonsUseCase =>
   (input: BulkPublishLessonsInputDto): Promise<BulkPublishLessonsResultDto> => {

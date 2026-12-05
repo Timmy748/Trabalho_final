@@ -268,7 +268,6 @@ describe('Full Application E2E Integration', () => {
     const harness = await startE2EApp();
 
     try {
-      // 1. Verify ensureReady() is idempotent and seeded exactly one admin user
       await harness.app.ensureReady();
       const dbCheck = openDatabase(harness.config.dbPath);
       try {
@@ -280,7 +279,6 @@ describe('Full Application E2E Integration', () => {
         dbCheck.close();
       }
 
-      // 2. Verify 404 & 405 (Allow header) and CORS preflight across the wired app
       const notFoundRes = await fetch(`${harness.baseUrl}/non-existent-endpoint`);
       assert.equal(notFoundRes.status, 404);
       const notFoundBody = (await notFoundRes.json()) as ErrorPayload;
@@ -308,7 +306,6 @@ describe('Full Application E2E Integration', () => {
       );
       assert.equal(preflightRes.headers.get('access-control-allow-credentials'), 'true');
 
-      // 3. Admin login via HttpOnly cookies (manual cookie jar)
       const adminJar = createCookieJar();
       const adminLoginRes = await requestWithJar(harness.baseUrl, '/auth/login', {
         method: 'POST',
@@ -328,7 +325,6 @@ describe('Full Application E2E Integration', () => {
       assert.ok(adminAccessAttr.includes('HttpOnly'));
       assert.ok(adminAccessAttr.includes('SameSite=Lax'));
 
-      // 4. Admin creates category, course linked to category, module, and 2 lessons
       const createCategoryRes = await requestWithJar(harness.baseUrl, '/categories', {
         method: 'POST',
         jar: adminJar,
@@ -365,7 +361,6 @@ describe('Full Application E2E Integration', () => {
       const courseModule = (await createModuleRes.json()) as ModuleDto;
       assert.equal(courseModule.courseId, course.id);
 
-      // Verify aligned GET /courses/:slug/modules route works alongside GET /courses/:slug
       const listModulesRes = await requestWithJar(
         harness.baseUrl,
         `/courses/${course.id}/modules`,
@@ -443,7 +438,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(paidLesson.isFree, false);
       assert.equal(paidLesson.readingDuration, 300);
 
-      // 5. Admin creates plan and links course to plan
       const createPlanRes = await requestWithJar(harness.baseUrl, '/plans', {
         method: 'POST',
         jar: adminJar,
@@ -466,7 +460,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(planDetails.courses.length, 1);
       assert.equal(planDetails.courses[0]?.id, course.id);
 
-      // 6. Admin generates synthetic MP4 and uploads to both lessons via multipart/form-data
       const sampleVideoPath = join(harness.tempDir, 'synthetic-lesson.mp4');
       await generateSyntheticMp4(harness.config.ffmpegPath, sampleVideoPath);
       const sampleVideoBytes = await readFile(sampleVideoPath);
@@ -512,7 +505,6 @@ describe('Full Application E2E Integration', () => {
         paidVideoStatus.videoDuration !== null && paidVideoStatus.videoDuration >= 1,
       );
 
-      // 7. Admin publishes all lessons in the course via PATCH /courses/:course_id/lessons/publish
       const publishRes = await requestWithJar(
         harness.baseUrl,
         `/courses/${course.id}/lessons/publish`,
@@ -528,7 +520,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(publishBody.published, true);
       assert.equal(publishBody.updatedCount, 2);
 
-      // 8. Student registers via POST /auth/register (cookie jar)
       const studentJar = createCookieJar();
       const registerRes = await requestWithJar(harness.baseUrl, '/auth/register', {
         method: 'POST',
@@ -546,7 +537,6 @@ describe('Full Application E2E Integration', () => {
       assert.ok(studentJar.getValue(ACCESS_TOKEN_COOKIE) !== undefined);
       assert.ok(studentJar.getValue(REFRESH_TOKEN_COOKIE) !== undefined);
 
-      // 9. Public catalog & course details
       const catalogRes = await fetch(
         `${harness.baseUrl}/courses?category_id=${category.id}&search=Mastery`,
       );
@@ -561,7 +551,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(courseDetailsBody.modules.length, 1);
       assert.equal(courseDetailsBody.modules[0]?.lessons.length, 2);
 
-      // 10. Student accesses free lesson & streams master.m3u8, 720p.m3u8, and .ts segment via cookie
       const freeLessonRes = await requestWithJar(
         harness.baseUrl,
         `/lessons/${freeLesson.slug}`,
@@ -606,7 +595,6 @@ describe('Full Application E2E Integration', () => {
       const freeSegmentBytes = Buffer.from(await freeSegmentRes.arrayBuffer());
       assert.ok(freeSegmentBytes.byteLength > 0);
 
-      // 11. Student gets 403 on paid lesson before plan assignment
       const unpaidDetailRes = await requestWithJar(
         harness.baseUrl,
         `/lessons/${paidLesson.slug}`,
@@ -621,7 +609,6 @@ describe('Full Application E2E Integration', () => {
       );
       assert.equal(unpaidStreamRes.status, 403);
 
-      // 12. Admin assigns plan to student
       const assignPlanRes = await requestWithJar(
         harness.baseUrl,
         `/users/${studentId}/plan`,
@@ -640,7 +627,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(assignedPlan.user_id, studentId);
       assert.equal(assignedPlan.plan_id, plan.id);
 
-      // 13. Student now accesses & streams paid lesson with HTTP 206 Range
       const paidDetailRes = await requestWithJar(
         harness.baseUrl,
         `/lessons/${paidLesson.slug}`,
@@ -672,7 +658,6 @@ describe('Full Application E2E Integration', () => {
       const partialChunk = Buffer.from(await paidRangeRes.arrayBuffer());
       assert.equal(partialChunk.byteLength, 512);
 
-      // 14. Student updates watched_seconds, completes lessons, checks course progress (50% -> 100%)
       const watchRes = await requestWithJar(
         harness.baseUrl,
         `/lessons/${freeLesson.id}/progress`,
@@ -732,7 +717,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(fullProgress.completedLessons, 2);
       assert.equal(fullProgress.completionPercentage, 100);
 
-      // 15. Student refreshes token with rotation (empty body, cookie-based)
       const previousRefreshToken = studentJar.getValue(REFRESH_TOKEN_COOKIE);
       assert.ok(previousRefreshToken !== undefined);
 
@@ -747,7 +731,6 @@ describe('Full Application E2E Integration', () => {
       assert.ok(rotatedRefreshToken !== undefined);
       assert.notEqual(rotatedRefreshToken, previousRefreshToken);
 
-      // Replaying revoked refresh token must fail with 401
       const replayRes = await fetch(`${harness.baseUrl}/auth/refresh`, {
         method: 'POST',
         headers: {
@@ -756,13 +739,11 @@ describe('Full Application E2E Integration', () => {
       });
       assert.equal(replayRes.status, 401);
 
-      // Rotated cookie works on protected /users/me
       const meAfterRefreshRes = await requestWithJar(harness.baseUrl, '/users/me', {
         jar: studentJar,
       });
       assert.equal(meAfterRefreshRes.status, 200);
 
-      // 16. Student logs out (cookies cleared + refresh token revoked)
       const logoutRes = await requestWithJar(harness.baseUrl, '/auth/logout', {
         method: 'POST',
         jar: studentJar,
@@ -778,7 +759,6 @@ describe('Full Application E2E Integration', () => {
       });
       assert.equal(meAfterLogoutRes.status, 401);
 
-      // 17. Student logs back in and soft-deletes account (DELETE /users/me)
       const reloginRes = await requestWithJar(harness.baseUrl, '/auth/login', {
         method: 'POST',
         jar: studentJar,
@@ -799,7 +779,6 @@ describe('Full Application E2E Integration', () => {
       assert.equal(studentJar.getValue(ACCESS_TOKEN_COOKIE), undefined);
       assert.equal(studentJar.getValue(REFRESH_TOKEN_COOKIE), undefined);
 
-      // Soft-deleted user cannot log in anymore (403 inactive)
       const loginAfterDeleteRes = await requestWithJar(harness.baseUrl, '/auth/login', {
         method: 'POST',
         jsonBody: {

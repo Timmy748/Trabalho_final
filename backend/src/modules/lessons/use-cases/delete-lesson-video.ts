@@ -11,10 +11,6 @@ export interface DeleteLessonVideoDeps {
 
 export type DeleteLessonVideoUseCase = (lessonId: number) => Promise<void>;
 
-/**
- * Resets `video_status` and `video_duration` to `null` for a lesson inside a Unit of Work
- * transaction (rejecting with 409 if currently processing) and deletes its HLS directory.
- */
 export const createDeleteLessonVideoUseCase =
   (deps: DeleteLessonVideoDeps): DeleteLessonVideoUseCase =>
   async (lessonId: number): Promise<void> => {
@@ -24,11 +20,9 @@ export const createDeleteLessonVideoUseCase =
     await deps.withUoW({ repos: { lessons: true }, mode: 'immediate' }, (repos): void => {
       const lesson = repos.lessons.findById(lessonId);
       if (lesson === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Lesson ${lessonId} not found`);
       }
       if (lesson.videoStatus === 'processing') {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw conflictError(`Cannot delete video while lesson ${lessonId} is processing`);
       }
       repos.lessons.clearLessonVideo(lessonId, nowIso);

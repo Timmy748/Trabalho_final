@@ -8,21 +8,12 @@ export interface LessonSlugAccessInput {
   readonly nowIso: string;
 }
 
-/**
- * Resolves a lesson by slug and enforces Stage 2 visibility and entitlement rules:
- * - Missing lesson -> 404 Not Found
- * - Admin (`auth.role === 'admin'`) -> full access regardless of published/plan
- * - Unpublished lesson for non-admin -> 404 Not Found
- * - Free & published lesson -> allowed for anonymous visitors and all users
- * - Paid & published lesson -> requires authenticated user (401) with active plan covering the course (403)
- */
 export const resolveAccessibleLessonBySlug = (
   repo: LessonsRepository,
   input: LessonSlugAccessInput,
 ): LessonWithCourseDto => {
   const lesson = repo.findBySlugWithCourse(input.slug);
   if (lesson === null) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw notFoundError(`Lesson "${input.slug}" not found`);
   }
 
@@ -31,7 +22,6 @@ export const resolveAccessibleLessonBySlug = (
   }
 
   if (!lesson.published) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw notFoundError(`Lesson "${input.slug}" not found`);
   }
 
@@ -40,7 +30,6 @@ export const resolveAccessibleLessonBySlug = (
   }
 
   if (input.auth === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required to access this lesson');
   }
 
@@ -50,7 +39,6 @@ export const resolveAccessibleLessonBySlug = (
     input.nowIso,
   );
   if (!hasActivePlan) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw forbiddenError('Active plan required to access this lesson');
   }
 

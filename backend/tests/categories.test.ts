@@ -56,13 +56,11 @@ const createAuthMiddlewares = (): {
     if (header === 'Bearer student-token') {
       return next({ auth: { userId: 2, role: 'student' } });
     }
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required');
   };
 
   const requireAdmin: Middleware<TestAuthState> = (ctx, next) => {
     if (ctx.state.auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
     return next();
@@ -82,7 +80,6 @@ const setupTestApp = async (): Promise<TestHarness> => {
     db.close();
   }
 
-  // Also verifies a multi-repo UoW registry is directly assignable to CategoriesUnitOfWork.
   const withUoW = createUnitOfWork(dbPath, {
     categories: createCategoriesRepository,
     health: () => ({ ok: true }),
@@ -127,12 +124,10 @@ describe('categories module (HTTP + SQLite)', () => {
   it('supports full CRUD lifecycle: public GET /categories and admin POST/PATCH/DELETE', async () => {
     const app = await setupTestApp();
     try {
-      // 1. Public list starts empty
       const initialListRes = await fetch(`${app.baseUrl}/categories`);
       assert.equal(initialListRes.status, 200);
       assert.deepEqual(await initialListRes.json(), { categories: [] });
 
-      // 2. Admin creates categories (name is trimmed)
       const createRes1 = await fetch(`${app.baseUrl}/categories`, {
         method: 'POST',
         headers: {
@@ -161,7 +156,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(cat2.id, 2);
       assert.equal(cat2.name, 'Backend');
 
-      // 3. Public GET lists both categories alphabetically
       const listRes = await fetch(`${app.baseUrl}/categories`);
       assert.equal(listRes.status, 200);
       const listPayload = (await listRes.json()) as CategoriesListDto;
@@ -171,7 +165,6 @@ describe('categories module (HTTP + SQLite)', () => {
         ['Backend', 'TypeScript'],
       );
 
-      // 4. Admin updates a category name
       const patchRes = await fetch(`${app.baseUrl}/categories/${cat1.id}`, {
         method: 'PATCH',
         headers: {
@@ -186,7 +179,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(updated.name, 'TypeScript Avançado');
       assert.equal(updated.createdAt, cat1.createdAt);
 
-      // Updating with its own current name succeeds without self-conflict
       const selfPatchRes = await fetch(`${app.baseUrl}/categories/${cat1.id}`, {
         method: 'PATCH',
         headers: {
@@ -197,7 +189,6 @@ describe('categories module (HTTP + SQLite)', () => {
       });
       assert.equal(selfPatchRes.status, 200);
 
-      // 5. Admin deletes a category
       const deleteRes = await fetch(`${app.baseUrl}/categories/${cat2.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
@@ -244,7 +235,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(res2.status, 201);
       const devops = (await res2.json()) as CategoryDto;
 
-      // Duplicate on POST
       const dupCreateRes = await fetch(`${app.baseUrl}/categories`, {
         method: 'POST',
         headers: {
@@ -257,7 +247,6 @@ describe('categories module (HTTP + SQLite)', () => {
       const dupCreateJson = (await dupCreateRes.json()) as ErrorPayload;
       assert.equal(dupCreateJson.error.code, 'CONFLICT');
 
-      // Duplicate on PATCH
       const dupPatchRes = await fetch(`${app.baseUrl}/categories/${devops.id}`, {
         method: 'PATCH',
         headers: {
@@ -270,7 +259,6 @@ describe('categories module (HTTP + SQLite)', () => {
       const dupPatchJson = (await dupPatchRes.json()) as ErrorPayload;
       assert.equal(dupPatchJson.error.code, 'CONFLICT');
 
-      // Verify existing data remained intact
       const listRes = await fetch(`${app.baseUrl}/categories`);
       const listJson = (await listRes.json()) as CategoriesListDto;
       assert.deepEqual(
@@ -312,7 +300,6 @@ describe('categories module (HTTP + SQLite)', () => {
   it('enforces admin authorization (401 unauthenticated, 403 non-admin) on mutating routes', async () => {
     const app = await setupTestApp();
     try {
-      // Create a category first as admin so PATCH/DELETE target an existing resource
       const seedRes = await fetch(`${app.baseUrl}/categories`, {
         method: 'POST',
         headers: {
@@ -324,7 +311,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(seedRes.status, 201);
       const seeded = (await seedRes.json()) as CategoryDto;
 
-      // 401 when unauthenticated
       const unauthPost = await fetch(`${app.baseUrl}/categories`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -347,7 +333,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(unauthDelete.status, 401);
       assert.equal(((await unauthDelete.json()) as ErrorPayload).error.code, 'UNAUTHORIZED');
 
-      // 403 when authenticated as student (non-admin)
       const forbiddenPost = await fetch(`${app.baseUrl}/categories`, {
         method: 'POST',
         headers: {
@@ -377,7 +362,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(forbiddenDelete.status, 403);
       assert.equal(((await forbiddenDelete.json()) as ErrorPayload).error.code, 'FORBIDDEN');
 
-      // Public GET remains accessible without auth and category was untouched
       const listRes = await fetch(`${app.baseUrl}/categories`);
       assert.equal(listRes.status, 200);
       const listJson = (await listRes.json()) as CategoriesListDto;
@@ -450,7 +434,6 @@ describe('categories module (HTTP + SQLite)', () => {
         categories: createCategoriesRepository,
       });
 
-      // Create 3 categories via HTTP
       const createCat = async (name: string): Promise<CategoryDto> => {
         const res = await fetch(`${app.baseUrl}/categories`, {
           method: 'POST',
@@ -468,7 +451,6 @@ describe('categories module (HTTP + SQLite)', () => {
       const cat2 = await createCat('SQLite');
       const cat3 = await createCat('HLS');
 
-      // Seed a course directly for categories_courses FK testing
       const db = openDatabase(app.dbPath);
       const courseId = ((): number => {
         try {
@@ -516,13 +498,11 @@ describe('categories module (HTTP + SQLite)', () => {
 
       assert.deepEqual(readLinkedIds(), [cat1.id, cat2.id]);
 
-      // Replace links with [cat2.id, cat3.id]
       await withUoW({ categories: true }, (repos) => {
         repos.categories.replaceCourseCategories(courseId, [cat2.id, cat3.id]);
       });
       assert.deepEqual(readLinkedIds(), [cat2.id, cat3.id]);
 
-      // Deleting cat2 via HTTP cascades to categories_courses
       const delRes = await fetch(`${app.baseUrl}/categories/${cat2.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
@@ -530,7 +510,6 @@ describe('categories module (HTTP + SQLite)', () => {
       assert.equal(delRes.status, 204);
       assert.deepEqual(readLinkedIds(), [cat3.id]);
 
-      // Replacing with empty array clears links
       await withUoW({ categories: true }, (repos) => {
         repos.categories.replaceCourseCategories(courseId, []);
       });

@@ -33,10 +33,6 @@ const mapRowToModuleDto = (row: Readonly<Record<string, SQLOutputValue>>): Modul
     updatedAt: String(row.updated_at),
   });
 
-/**
- * Creates a functional repository for course `modules` bound to a single
- * SQLite `DatabaseSync` connection managed by Unit of Work.
- */
 export const createModulesRepository = (db: DatabaseSync): ModulesRepository => {
   const courseExists = (courseId: number): boolean => {
     const row = db.prepare('SELECT 1 FROM courses WHERE id = ?').get(courseId);
@@ -115,13 +111,11 @@ export const createModulesRepository = (db: DatabaseSync): ModulesRepository => 
       nowIso: string,
     ): readonly ModuleDto[] => {
       if (!courseExists(courseId)) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(`Course ${courseId} not found`);
       }
 
       const uniqueIds = new Set(moduleIds);
       if (uniqueIds.size !== moduleIds.length) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError('Duplicate module IDs are not allowed');
       }
 
@@ -130,14 +124,12 @@ export const createModulesRepository = (db: DatabaseSync): ModulesRepository => 
       const invalidIds = moduleIds.filter((id) => !existingIdSet.has(id));
 
       if (invalidIds.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError(
           `Module IDs [${invalidIds.join(', ')}] do not belong to course ${courseId}`,
         );
       }
 
       if (moduleIds.length !== existingModules.length) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError(
           `module_ids must include all modules of course ${courseId}`,
         );

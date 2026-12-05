@@ -30,10 +30,6 @@ interface MediaProbeSummary {
 const HLS_MASTER_PLAYLIST = 'master.m3u8';
 const HLS_PRIMARY_VARIANT_PLAYLIST = '720p.m3u8';
 
-/**
- * Extracts total video duration in whole seconds by summing `#EXTINF:<seconds>`
- * directives from an HLS `.m3u8` variant playlist.
- */
 export const parseHlsDurationSeconds = (m3u8Content: string): number => {
   const totalSeconds = m3u8Content.split(/\r?\n/).reduce<number>((acc, line) => {
     const match = /^#EXTINF:\s*([0-9]+(?:\.[0-9]+)?)/.exec(line.trim());
@@ -180,10 +176,6 @@ const runFfmpegHlsTranscode = (
       .run();
   });
 
-/**
- * Creates a functional VideoTranscoderAdapter backed by FFmpeg and FFprobe,
- * producing flat 720p + 1080p ABR HLS playlists and MPEG-TS segments.
- */
 export const createVideoTranscoderAdapter = (
   config: VideoTranscoderConfig,
 ): VideoTranscoderAdapter =>

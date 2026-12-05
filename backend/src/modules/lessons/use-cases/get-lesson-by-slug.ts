@@ -10,10 +10,6 @@ export interface GetLessonBySlugDeps {
 
 export type GetLessonBySlugUseCase = (input: GetLessonBySlugInputDto) => Promise<LessonWithCourseDto>;
 
-/**
- * Retrieves a single lesson by slug after validating publication visibility
- * and free/plan/admin access rules.
- */
 export const createGetLessonBySlugUseCase =
   (deps: GetLessonBySlugDeps): GetLessonBySlugUseCase =>
   (input: GetLessonBySlugInputDto): Promise<LessonWithCourseDto> => {

@@ -7,10 +7,6 @@ export interface ListCoursesDeps {
 
 export type ListCoursesUseCase = (input?: ListCoursesInput) => Promise<readonly CourseDto[]>;
 
-/**
- * Lists published courses (courses that have at least one published lesson),
- * optionally filtered by category ID and/or search term.
- */
 export const createListCoursesUseCase =
   (deps: ListCoursesDeps): ListCoursesUseCase =>
   (input?: ListCoursesInput): Promise<readonly CourseDto[]> =>

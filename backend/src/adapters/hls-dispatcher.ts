@@ -26,11 +26,6 @@ const resolveDefaultWorkerScriptUrl = (): URL => {
   return compiledJsUrl;
 };
 
-/**
- * Creates a functional HLS background dispatcher backed by `node:worker_threads`.
- * Resolves once the worker thread has started (`online`) so HTTP upload handlers
- * can return without blocking on FFmpeg transcoding.
- */
 export const createHlsDispatcher = (options?: HlsDispatcherOptions): HlsDispatcher => {
   const workerScriptUrl = options?.workerScriptUrl ?? resolveDefaultWorkerScriptUrl();
 

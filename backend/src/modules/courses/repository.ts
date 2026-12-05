@@ -357,10 +357,6 @@ const fetchAllModulesWithLessons = (
   );
 };
 
-/**
- * Creates a pure functional repository for `courses` and `categories_courses`
- * bound to a single SQLite connection managed by Unit of Work.
- */
 export const createCoursesRepository = (db: DatabaseSync): CoursesRepository => {
   const findById = (courseId: number): CourseDto | null => {
     const row = db

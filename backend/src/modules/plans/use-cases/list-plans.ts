@@ -7,9 +7,6 @@ export interface ListPlansDeps {
 
 export type ListPlansUseCase = () => Promise<readonly PlanDto[]>;
 
-/**
- * Creates a use case that lists all available plans.
- */
 export const createListPlansUseCase =
   (deps: ListPlansDeps): ListPlansUseCase =>
   (): Promise<readonly PlanDto[]> =>

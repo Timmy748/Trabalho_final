@@ -93,9 +93,6 @@ export interface AssignUserPlanInput {
   readonly expires_at?: string;
 }
 
-/**
- * Projects a full UserEntity onto a safe PublicUserDto without passwordHash.
- */
 export const toPublicUserDto = (user: UserEntity): PublicUserDto =>
   Object.freeze({
     id: user.id,

@@ -43,10 +43,6 @@ const writeBody = (res: ServerResponse, body: unknown): void => {
   res.end(JSON.stringify(body));
 };
 
-/**
- * Serializes an HttpResponseResult (or void -> 204) onto a Node ServerResponse
- * if the handler has not already ended the response stream.
- */
 export const sendHttpResult = (res: ServerResponse, result: RouteHandlerResult): void => {
   if (res.writableEnded) {
     return;
@@ -123,9 +119,6 @@ const formatUnknownErrorPayload = (error: unknown, isProduction: boolean): Seria
   };
 };
 
-/**
- * Centralized HTTP error serializer mapping AppError and unexpected errors to JSON responses.
- */
 export const sendErrorResponse = (
   res: ServerResponse,
   error: unknown,

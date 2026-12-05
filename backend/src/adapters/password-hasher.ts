@@ -10,13 +10,9 @@ export interface PhcParts {
 
 export interface PasswordHasherOptions {
   readonly pepper: string;
-  /** scrypt CPU/memory cost N (must be a power of 2 >= 2, default 16384 = 2^14). */
   readonly cost?: number | undefined;
-  /** scrypt block size r (default 8). */
   readonly blockSize?: number | undefined;
-  /** scrypt parallelization factor p (default 1). */
   readonly parallelization?: number | undefined;
-  /** Derived key length in bytes (default 32). */
   readonly hashLength?: number | undefined;
 }
 
@@ -25,7 +21,7 @@ export interface PasswordHasherAdapter {
   readonly verify: (password: string, storedHash: string) => Promise<boolean>;
 }
 
-const DEFAULT_SCRYPT_COST = 16384; // 2^14
+const DEFAULT_SCRYPT_COST = 16384;
 const DEFAULT_SCRYPT_BLOCK_SIZE = 8;
 const DEFAULT_SCRYPT_PARALLELIZATION = 1;
 const DEFAULT_HASH_LENGTH = 32;
@@ -131,24 +127,13 @@ const parseVersionSegment = (versionRaw: string | undefined): number | undefined
   return parseNonNegativeInt(versionRaw.slice(2), 'version');
 };
 
-/**
- * Normalizes a raw password with Unicode NFKC so canonically and compatibly
- * equivalent code-point sequences derive identical keys.
- */
 export const normalizePassword = (raw: string): string => raw.normalize('NFKC');
 
-/**
- * Cryptographically binds the normalized password to the configured pepper
- * via HMAC-SHA256 prior to scrypt key derivation.
- */
 const applyPepper = (normalizedPassword: string, pepper: string): Buffer =>
   createHmac('sha256', Buffer.from(pepper, 'utf8'))
     .update(normalizedPassword, 'utf8')
     .digest();
 
-/**
- * Serializes structured PHC components into a canonical PHC string without base64 padding.
- */
 export const serializePhc = (parts: PhcParts): string => {
   if (!ALGORITHM_PATTERN.test(parts.algorithm)) {
     throw new Error(`Invalid PHC algorithm "${parts.algorithm}"`);
@@ -180,9 +165,6 @@ export const serializePhc = (parts: PhcParts): string => {
   return `$${parts.algorithm}${versionSegment}$${formattedParams}$${encodeBase64NoPad(parts.salt)}$${encodeBase64NoPad(parts.hash)}`;
 };
 
-/**
- * Parses and strictly validates a PHC formatted password hash string.
- */
 export const parsePhc = (phcString: string): PhcParts => {
   if (typeof phcString !== 'string' || !phcString.startsWith('$') || /\s/.test(phcString)) {
     throw new Error('Invalid PHC string: malformed prefix or whitespace');
@@ -287,11 +269,6 @@ const deriveKeyFromParsedPhc = async (
   );
 };
 
-/**
- * Creates an immutable functional `PasswordHasherAdapter` using native `node:crypto`
- * `scrypt`, per-password 16-byte random salts, Unicode NFKC normalization,
- * HMAC-SHA256 pepper binding, and PHC-formatted serialization (`$scrypt$v=1$ln=...,r=...,p=...$salt$hash`).
- */
 export const createPasswordHasherAdapter = (
   options: PasswordHasherOptions,
 ): PasswordHasherAdapter => {

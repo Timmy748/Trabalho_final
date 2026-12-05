@@ -22,10 +22,6 @@ export interface LoginUseCaseDeps<
 
 export type LoginUseCase = (input: LoginInput) => Promise<AuthResponseDto>;
 
-/**
- * Authenticates a user by email and password, verifies active status,
- * persists a new refresh token, and issues an access/refresh token pair.
- */
 export const createLoginUseCase = <TRegistry extends AuthRepositoryRegistry>(
   deps: LoginUseCaseDeps<TRegistry>,
 ): LoginUseCase => {
@@ -40,18 +36,15 @@ export const createLoginUseCase = <TRegistry extends AuthRepositoryRegistry>(
     );
 
     if (user === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Invalid email or password');
     }
 
     const isPasswordValid = await deps.passwordHasher.verify(input.password, user.passwordHash);
     if (!isPasswordValid) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw unauthorizedError('Invalid email or password');
     }
 
     if (!user.active) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('User account is inactive');
     }
 

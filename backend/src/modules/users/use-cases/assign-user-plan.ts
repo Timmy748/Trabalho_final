@@ -16,11 +16,6 @@ export interface AssignUserPlanDeps {
 
 export type AssignUserPlanUseCase = (input: AssignUserPlanInput) => Promise<UserPlanDto>;
 
-/**
- * Manually assigns or renews a plan for a user (Admin).
- * When extending an active plan with the same plan_id and no explicit expires_at,
- * duration is added starting from max(now, currentExpiresAt).
- */
 export const createAssignUserPlanUseCase = (deps: AssignUserPlanDeps): AssignUserPlanUseCase => {
   const getNow = deps.now ?? ((): Date => new Date());
 
@@ -28,13 +23,11 @@ export const createAssignUserPlanUseCase = (deps: AssignUserPlanDeps): AssignUse
     deps.withUoW({ repos: { users: true, userPlans: true }, mode: 'immediate' }, (repos) => {
       const user = repos.users.findById(input.userId);
       if (user === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('User not found');
       }
 
       const plan = repos.userPlans.findPlanExistsAndValue(input.plan_id);
       if (plan === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('Plan not found');
       }
 

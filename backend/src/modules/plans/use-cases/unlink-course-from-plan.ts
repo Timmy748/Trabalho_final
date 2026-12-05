@@ -8,9 +8,6 @@ export interface UnlinkCourseFromPlanDeps {
 
 export type UnlinkCourseFromPlanUseCase = (input: UnlinkCourseFromPlanInput) => Promise<void>;
 
-/**
- * Creates a use case that removes a course association from a plan.
- */
 export const createUnlinkCourseFromPlanUseCase =
   (deps: UnlinkCourseFromPlanDeps): UnlinkCourseFromPlanUseCase =>
   (input: UnlinkCourseFromPlanInput): Promise<void> =>
@@ -18,10 +15,8 @@ export const createUnlinkCourseFromPlanUseCase =
       const result = repos.plans.unlinkCourse(input.planId, input.courseId);
       if (!result.ok) {
         if (result.reason === 'plan_not_found') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(`Plan ${input.planId} not found`);
         }
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError(
           `Course ${input.courseId} is not linked to plan ${input.planId}`,
         );

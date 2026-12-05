@@ -10,10 +10,6 @@ export interface DeleteMeDeps {
 
 export type DeleteMeUseCase = (userId: number) => Promise<DeleteMeResult>;
 
-/**
- * Soft-deletes the authenticated user account (`active = 0`), revokes all refresh tokens,
- * and returns an instruction for the HTTP layer to clear authentication cookies.
- */
 export const createDeleteMeUseCase = (deps: DeleteMeDeps): DeleteMeUseCase => {
   const getNow = deps.now ?? ((): Date => new Date());
 
@@ -21,7 +17,6 @@ export const createDeleteMeUseCase = (deps: DeleteMeDeps): DeleteMeUseCase => {
     deps.withUoW({ repos: { users: true }, mode: 'immediate' }, (repos) => {
       const existing = repos.users.findById(userId);
       if (existing === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('User not found');
       }
 

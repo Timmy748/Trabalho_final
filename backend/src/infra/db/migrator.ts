@@ -76,10 +76,6 @@ const traverseTopologically = (
   );
 };
 
-/**
- * Validates migration integrity (unique IDs, single root, no missing dependencies,
- * and no cycles) and returns migrations ordered topologically from root to leaf.
- */
 export const orderMigrations = (migrations: readonly Migration[]): readonly Migration[] => {
   if (migrations.length === 0) {
     return Object.freeze([]);
@@ -151,10 +147,6 @@ const runInTransaction = <T>(db: DatabaseSync, action: () => T): T => {
   }
 };
 
-/**
- * Validates the migration chain and applies all pending migrations inside
- * individual transactions, recording `applied_at` in America/Sao_Paulo ISO-8601.
- */
 export const runMigrations = (
   db: DatabaseSync,
   migrations: readonly Migration[],
@@ -186,9 +178,6 @@ const rollbackSingleMigration = (db: DatabaseSync, migration: Migration): string
   return migration.id;
 };
 
-/**
- * Rolls back the most recently applied migration inside a transaction.
- */
 export const rollbackLastMigration = (
   db: DatabaseSync,
   migrations: readonly Migration[],
@@ -210,9 +199,6 @@ export const rollbackLastMigration = (
   return rollbackSingleMigration(db, migration);
 };
 
-/**
- * Rolls back all applied migrations in reverse application order, each inside a transaction.
- */
 export const rollbackAllMigrations = (
   db: DatabaseSync,
   migrations: readonly Migration[],

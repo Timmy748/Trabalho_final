@@ -22,9 +22,6 @@ export interface PlansRouteDeps {
   readonly now?: () => string;
 }
 
-/**
- * Registers all `/plans` HTTP routes onto an immutable Router.
- */
 export const registerPlansRoutes = (router: Router, deps: PlansRouteDeps): Router => {
   const listPlans = createListPlansUseCase({ withUoW: deps.withUoW });
   const getPlanDetails = createGetPlanDetailsUseCase({ withUoW: deps.withUoW });

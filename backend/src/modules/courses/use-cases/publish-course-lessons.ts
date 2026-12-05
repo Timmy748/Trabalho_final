@@ -12,11 +12,6 @@ export type PublishCourseLessonsUseCase = (
   input: PublishCourseLessonsInput,
 ) => Promise<PublishCourseLessonsResultDto>;
 
-/**
- * Publishes or unpublishes all lessons belonging to a course in a single transaction.
- * When `published` is true and any lesson has `video_status` in `'processing'` or `'failed'`,
- * refuses the entire batch with 409 Conflict without modifying any lessons.
- */
 export const createPublishCourseLessonsUseCase =
   (deps: PublishCourseLessonsDeps): PublishCourseLessonsUseCase =>
   (input: PublishCourseLessonsInput): Promise<PublishCourseLessonsResultDto> => {
@@ -32,10 +27,8 @@ export const createPublishCourseLessonsUseCase =
 
       if (!result.ok) {
         if (result.reason === 'course_not_found') {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw notFoundError(`Course ${input.courseId} not found`);
         }
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw conflictError(
           `Cannot publish course ${input.courseId}: lesson(s) ${result.blockingLessonIds.join(', ')} have video_status in processing or failed`,
         );

@@ -69,13 +69,11 @@ const createAuthMiddlewares = (): {
     if (header === 'Bearer student-token') {
       return next({ auth: { userId: 2, role: 'student' } });
     }
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required');
   };
 
   const requireAdmin: Middleware<TestAuthState> = (ctx, next) => {
     if (ctx.state.auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
     return next();
@@ -248,7 +246,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(lesson1.order, 1);
       assert.match(lesson1.createdAt, /-\d{2}:\d{2}$/);
 
-      // Second lesson omits optional defaults and order -> gets defaults + order = 2
       const createRes2 = await fetch(`${app.baseUrl}/modules/${module1Id}/lessons`, {
         method: 'POST',
         headers: {
@@ -270,7 +267,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(lesson2.isFree, false);
       assert.equal(lesson2.published, false);
 
-      // Duplicate slug returns 409 Conflict
       const dupSlugRes = await fetch(`${app.baseUrl}/modules/${module1Id}/lessons`, {
         method: 'POST',
         headers: {
@@ -287,7 +283,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(dupSlugRes.status, 409);
       assert.equal(((await dupSlugRes.json()) as ErrorPayload).error.code, 'CONFLICT');
 
-      // Missing module returns 404 Not Found
       const missingModuleRes = await fetch(`${app.baseUrl}/modules/9999/lessons`, {
         method: 'POST',
         headers: {
@@ -314,7 +309,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       const { module1Id } = app.seedCourseAndModules();
 
       const invalidPayloads: readonly Record<string, unknown>[] = [
-        // Missing body in content block
         {
           title: 'Invalid Block 1',
           slug: 'invalid-block-1',
@@ -322,7 +316,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
           difficulty: 'beginner',
           content_blocks: [{ title: 'Only title' }],
         },
-        // Non-string cite in content block
         {
           title: 'Invalid Block 2',
           slug: 'invalid-block-2',
@@ -330,7 +323,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
           difficulty: 'beginner',
           content_blocks: [{ title: 'T', body: 'B', cite: 123 }],
         },
-        // Unknown key inside content block
         {
           title: 'Invalid Block 3',
           slug: 'invalid-block-3',
@@ -338,7 +330,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
           difficulty: 'beginner',
           content_blocks: [{ title: 'T', body: 'B', extra: 'nope' }],
         },
-        // Negative reading_duration
         {
           title: 'Invalid Duration',
           slug: 'invalid-duration',
@@ -346,7 +337,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
           difficulty: 'beginner',
           reading_duration: -10,
         },
-        // Invalid slug
         {
           title: 'Invalid Slug',
           slug: 'Invalid Slug With Spaces',
@@ -395,7 +385,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(createRes.status, 201);
       const lessonA = (await createRes.json()) as LessonDto;
 
-      // Update content_blocks, reading_duration, is_free, module_id
       const patchRes = await fetch(`${app.baseUrl}/lessons/${lessonA.id}`, {
         method: 'PATCH',
         headers: {
@@ -418,7 +407,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(updated.isFree, true);
       assert.deepEqual(updated.contentBlocks, [{ title: 'Step 1', body: 'Content', cite: 'Ref' }]);
 
-      // Setting video_status = 'processing' blocks publishing with 409 Conflict
       app.setVideoState(lessonA.id, 'processing');
       const processingPublishRes = await fetch(`${app.baseUrl}/lessons/${lessonA.id}`, {
         method: 'PATCH',
@@ -431,7 +419,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(processingPublishRes.status, 409);
       assert.equal(((await processingPublishRes.json()) as ErrorPayload).error.code, 'CONFLICT');
 
-      // Setting video_status = 'failed' also blocks publishing with 409 Conflict
       app.setVideoState(lessonA.id, 'failed');
       const failedPublishRes = await fetch(`${app.baseUrl}/lessons/${lessonA.id}`, {
         method: 'PATCH',
@@ -443,7 +430,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       });
       assert.equal(failedPublishRes.status, 409);
 
-      // Setting video_status = 'ready' allows publishing
       app.setVideoState(lessonA.id, 'ready', 120);
       const readyPublishRes = await fetch(`${app.baseUrl}/lessons/${lessonA.id}`, {
         method: 'PATCH',
@@ -459,7 +445,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(publishedLesson.videoStatus, 'ready');
       assert.equal(publishedLesson.videoDuration, 120);
 
-      // Non-existent lesson or non-existent target module returns 404
       const missingLessonRes = await fetch(`${app.baseUrl}/lessons/9999`, {
         method: 'PATCH',
         headers: {
@@ -513,9 +498,7 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
 
       app.setVideoState(l1.id, 'ready', 90);
       app.setVideoState(l2.id, 'processing');
-      // l3 has video_status = null (text-only)
 
-      // Attempt bulk-publish including l2 ('processing') -> must return 409 and update 0 rows
       const refusedRes = await fetch(`${app.baseUrl}/lessons/bulk-publish`, {
         method: 'PATCH',
         headers: {
@@ -530,7 +513,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(refusedRes.status, 409);
       assert.equal(((await refusedRes.json()) as ErrorPayload).error.code, 'CONFLICT');
 
-      // Verify 0 rows were updated in SQLite
       const verifyDb = openDatabase(app.dbPath);
       try {
         const publishedRows = verifyDb
@@ -544,7 +526,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
         verifyDb.close();
       }
 
-      // Now mark l2 as 'failed' -> still refused atomically
       app.setVideoState(l2.id, 'failed');
       const refusedFailedRes = await fetch(`${app.baseUrl}/lessons/bulk-publish`, {
         method: 'PATCH',
@@ -559,7 +540,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       });
       assert.equal(refusedFailedRes.status, 409);
 
-      // Publishing only eligible lessons (l1 'ready', l3 null) succeeds
       const publishOkRes = await fetch(`${app.baseUrl}/lessons/bulk-publish`, {
         method: 'PATCH',
         headers: {
@@ -580,7 +560,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
         [true, true],
       );
 
-      // Unpublishing batch works even when l2 is 'failed'
       const unpublishRes = await fetch(`${app.baseUrl}/lessons/bulk-publish`, {
         method: 'PATCH',
         headers: {
@@ -597,7 +576,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(unpublishBody.published, false);
       assert.equal(unpublishBody.updatedCount, 3);
 
-      // Non-existent lesson ID in batch returns 404
       const missingRes = await fetch(`${app.baseUrl}/lessons/bulk-publish`, {
         method: 'PATCH',
         headers: {
@@ -642,7 +620,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       const l2 = await createInModule(module1Id, 'mod1-b');
       const l3 = await createInModule(module2Id, 'mod2-a');
 
-      // Reorder module 1 in reverse AND move l3 from module 2 into module 1 at position 2
       const reorderRes = await fetch(`${app.baseUrl}/modules/${module1Id}/lessons/reorder`, {
         method: 'PATCH',
         headers: {
@@ -665,7 +642,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
         ],
       );
 
-      // Rejects duplicate IDs with 400
       const dupRes = await fetch(`${app.baseUrl}/modules/${module1Id}/lessons/reorder`, {
         method: 'PATCH',
         headers: {
@@ -678,7 +654,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       });
       assert.equal(dupRes.status, 400);
 
-      // Returns 404 on missing target module or missing lesson
       const missingModRes = await fetch(`${app.baseUrl}/modules/9999/lessons/reorder`, {
         method: 'PATCH',
         headers: {
@@ -724,7 +699,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(createRes.status, 201);
       const lesson = (await createRes.json()) as LessonDto;
 
-      // Seed HLS video directory & files for this lesson
       const lessonVideoDir = await app.storage.ensureLessonVideoDir(lesson.id);
       writeFileSync(join(lessonVideoDir, 'master.m3u8'), '#EXTM3U\n');
       writeFileSync(join(lessonVideoDir, '720p_000.ts'), 'segment');
@@ -737,7 +711,6 @@ describe('lessons module - Stage 1 CRUD, content blocks, reorder & bulk publish 
       assert.equal(deleteRes.status, 204);
       assert.equal(await deleteRes.text(), '');
 
-      // Verify both DB row and HLS folder were removed
       assert.equal(existsSync(lessonVideoDir), false);
 
       const secondDeleteRes = await fetch(`${app.baseUrl}/lessons/${lesson.id}`, {

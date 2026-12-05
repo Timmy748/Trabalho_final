@@ -414,7 +414,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
   it('enforces access control on GET /lessons/:slug (free, paid, unpublished, expired, admin)', async () => {
     const app = await setupTestApp();
     try {
-      // Anonymous visitor CAN access published free lesson
       const anonFreeRes = await fetch(`${app.baseUrl}/lessons/free-published`);
       assert.equal(anonFreeRes.status, 200);
       const freeLesson = (await anonFreeRes.json()) as LessonWithCourseDto;
@@ -423,19 +422,16 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(freeLesson.isFree, true);
       assert.equal(freeLesson.contentBlocks.length, 1);
 
-      // Anonymous visitor gets 404 on unpublished lessons (free or paid)
       const anonUnpubFree = await fetch(`${app.baseUrl}/lessons/unpublished-free`);
       assert.equal(anonUnpubFree.status, 404);
       const anonUnpubPaid = await fetch(`${app.baseUrl}/lessons/unpublished-paid`);
       assert.equal(anonUnpubPaid.status, 404);
 
-      // Student (even with active plan) gets 404 on unpublished lesson
       const paidUnpub = await fetch(`${app.baseUrl}/lessons/unpublished-paid`, {
         headers: { Authorization: `Bearer ${app.tokens.paidStudent}` },
       });
       assert.equal(paidUnpub.status, 404);
 
-      // Admin CAN access unpublished paid lesson without any plan
       const adminUnpub = await fetch(`${app.baseUrl}/lessons/unpublished-paid`, {
         headers: { Authorization: `Bearer ${app.tokens.admin}` },
       });
@@ -444,31 +440,26 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(adminLesson.id, app.seed.unpublishedPaidLessonId);
       assert.equal(adminLesson.published, false);
 
-      // Anonymous visitor gets 401 on published paid lesson
       const anonPaid = await fetch(`${app.baseUrl}/lessons/paid-published`);
       assert.equal(anonPaid.status, 401);
       assert.equal(((await anonPaid.json()) as ErrorPayload).error.code, 'UNAUTHORIZED');
 
-      // Authenticated student without plan gets 403 on published paid lesson
       const unpaidPaid = await fetch(`${app.baseUrl}/lessons/paid-published`, {
         headers: { Authorization: `Bearer ${app.tokens.unpaidStudent}` },
       });
       assert.equal(unpaidPaid.status, 403);
       assert.equal(((await unpaidPaid.json()) as ErrorPayload).error.code, 'FORBIDDEN');
 
-      // Authenticated student with expired plan gets 403 on published paid lesson
       const expiredPaid = await fetch(`${app.baseUrl}/lessons/paid-published`, {
         headers: { Authorization: `Bearer ${app.tokens.expiredStudent}` },
       });
       assert.equal(expiredPaid.status, 403);
 
-      // Authenticated student with active plan for course A gets 403 on course B paid lesson
       const wrongCourse = await fetch(`${app.baseUrl}/lessons/other-course-paid`, {
         headers: { Authorization: `Bearer ${app.tokens.paidStudent}` },
       });
       assert.equal(wrongCourse.status, 403);
 
-      // Authenticated student with active plan gets 200 on paid lesson (Bearer and HttpOnly cookie)
       const paidRes = await fetch(`${app.baseUrl}/lessons/paid-published`, {
         headers: { Authorization: `Bearer ${app.tokens.paidStudent}` },
       });
@@ -480,14 +471,12 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       });
       assert.equal(cookieRes.status, 200);
 
-      // Clock advancing past plan expiration revokes access (403)
       app.setClock('2026-08-01T12:00:00.000-03:00');
       const expiredAfterClockRes = await fetch(`${app.baseUrl}/lessons/paid-published`, {
         headers: { Authorization: `Bearer ${app.tokens.paidStudent}` },
       });
       assert.equal(expiredAfterClockRes.status, 403);
 
-      // Non-existent lesson returns 404
       const missingRes = await fetch(`${app.baseUrl}/lessons/non-existent-slug`, {
         headers: { Authorization: `Bearer ${app.tokens.admin}` },
       });
@@ -519,7 +508,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       });
       app.setVideoState(app.seed.unpublishedPaidLessonId, 'ready', 60);
 
-      // Anonymous visitor streams free published .m3u8 with correct MIME type
       const m3u8Res = await fetch(`${app.baseUrl}/lessons/free-published/stream/master.m3u8`);
       assert.equal(m3u8Res.status, 200);
       assert.equal(m3u8Res.headers.get('content-type'), 'application/vnd.apple.mpegurl');
@@ -527,14 +515,12 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(m3u8Res.headers.get('content-length'), String(Buffer.byteLength(playlistBody)));
       assert.equal(await m3u8Res.text(), playlistBody);
 
-      // Anonymous visitor streams .ts full content
       const tsFullRes = await fetch(`${app.baseUrl}/lessons/free-published/stream/720p_000.ts`);
       assert.equal(tsFullRes.status, 200);
       assert.equal(tsFullRes.headers.get('content-type'), 'video/mp2t');
       assert.equal(tsFullRes.headers.get('accept-ranges'), 'bytes');
       assert.deepEqual(Buffer.from(await tsFullRes.arrayBuffer()), segmentBytes);
 
-      // HTTP Range: bytes=0-9 -> 206 Partial Content
       const rangeRes = await fetch(`${app.baseUrl}/lessons/free-published/stream/720p_000.ts`, {
         headers: { Range: 'bytes=0-9' },
       });
@@ -548,7 +534,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       assert.equal(await rangeRes.text(), '0123456789');
 
-      // HTTP Range: open-ended bytes=26- -> 206 Partial Content
       const openRangeRes = await fetch(`${app.baseUrl}/lessons/free-published/stream/720p_000.ts`, {
         headers: { Range: 'bytes=26-' },
       });
@@ -560,7 +545,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       assert.equal(await openRangeRes.text(), 'QRSTUVWXYZ');
 
-      // HTTP Range: suffix bytes=-5 -> 206 Partial Content
       const suffixRangeRes = await fetch(
         `${app.baseUrl}/lessons/free-published/stream/720p_000.ts`,
         { headers: { Range: 'bytes=-5' } },
@@ -569,14 +553,12 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(suffixRangeRes.headers.get('content-length'), '5');
       assert.equal(await suffixRangeRes.text(), 'VWXYZ');
 
-      // Out-of-bounds Range -> 416 Range Not Satisfiable
       const oobRangeRes = await fetch(`${app.baseUrl}/lessons/free-published/stream/720p_000.ts`, {
         headers: { Range: `bytes=${segmentBytes.length + 10}-${segmentBytes.length + 20}` },
       });
       assert.equal(oobRangeRes.status, 416);
       assert.equal(oobRangeRes.headers.get('content-range'), `bytes */${segmentBytes.length}`);
 
-      // Paid lesson stream access checks: 401 anon, 403 no plan, 200 active plan (cookie)
       const paidAnonStream = await fetch(
         `${app.baseUrl}/lessons/paid-published/stream/master.m3u8`,
       );
@@ -594,7 +576,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       assert.equal(paidActiveStream.status, 200);
 
-      // Unpublished lesson stream: 404 for student, 200 for admin
       const unpubStudentStream = await fetch(
         `${app.baseUrl}/lessons/unpublished-paid/stream/master.m3u8`,
         { headers: { Authorization: `Bearer ${app.tokens.paidStudent}` } },
@@ -607,7 +588,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       assert.equal(unpubAdminStream.status, 200);
 
-      // Path traversal rejection (400) & missing file (404)
       const traversalRes = await fetch(
         `${app.baseUrl}/lessons/free-published/stream/..%2F..%2Fetc%2Fpasswd`,
       );
@@ -621,7 +601,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       assert.equal(missingFileRes.status, 404);
 
-      // Video status not ready -> 409; video status null -> 404
       app.setVideoState(app.seed.freePublishedLessonId, 'processing', null);
       const processingStream = await fetch(
         `${app.baseUrl}/lessons/free-published/stream/master.m3u8`,
@@ -655,7 +634,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         fakeVideoBytes,
       );
 
-      // Upload requires admin auth
       const unauthUpload = await fetch(`${app.baseUrl}/lessons/${lessonId}/video`, {
         method: 'POST',
         headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
@@ -673,7 +651,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       });
       assert.equal(studentUpload.status, 403);
 
-      // Admin upload succeeds with 202 Accepted and video_status = 'pending'
       const uploadRes = await fetch(`${app.baseUrl}/lessons/${lessonId}/video`, {
         method: 'POST',
         headers: {
@@ -687,11 +664,9 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(uploadJson.lessonId, lessonId);
       assert.equal(uploadJson.videoStatus, 'pending');
 
-      // Stale HLS files were wiped before creating output dir
       assert.equal(existsSync(join(oldVideoDir, 'stale.ts')), false);
       assert.equal(existsSync(oldVideoDir), true);
 
-      // Dispatcher received exact payload and uploaded bytes
       const dispatched = app.getDispatchedJobs();
       assert.equal(dispatched.length, 1);
       const firstDispatch = dispatched[0];
@@ -703,7 +678,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         assert.deepEqual(firstDispatch.uploadedBytes, fakeVideoBytes);
       }
 
-      // Status endpoint returns 'pending'
       const pendingStatusRes = await fetch(`${app.baseUrl}/lessons/${lessonId}/video/status`, {
         headers: { Authorization: `Bearer ${app.tokens.admin}` },
       });
@@ -715,7 +689,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         videoDuration: null,
       });
 
-      // Simulate HLS worker completing with a mocked VideoTranscoderAdapter
       if (firstDispatch !== undefined) {
         const mockTranscoder: VideoTranscoderAdapter = {
           transcodeToHls: ({ outputDir }) => {
@@ -733,11 +706,9 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         await processHlsJob(firstDispatch.job, {
           createTranscoder: () => mockTranscoder,
         });
-        // Temp upload file removed by worker
         assert.equal(existsSync(firstDispatch.job.tempFilePath), false);
       }
 
-      // Status endpoint now returns 'ready' + duration 185
       const readyStatusRes = await fetch(`${app.baseUrl}/lessons/${lessonId}/video/status`, {
         headers: { Authorization: `Bearer ${app.tokens.admin}` },
       });
@@ -748,14 +719,12 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         videoDuration: 185,
       });
 
-      // Paid student can now stream the generated HLS master.m3u8
       const streamRes = await fetch(`${app.baseUrl}/lessons/paid-published/stream/master.m3u8`, {
         headers: { Authorization: `Bearer ${app.tokens.paidStudent}` },
       });
       assert.equal(streamRes.status, 200);
       assert.match(await streamRes.text(), /720p\.m3u8/);
 
-      // Rejects upload & delete with 409 Conflict when video_status === 'processing'
       app.setVideoState(lessonId, 'processing', null);
       const tmpDirPath = join(app.storagePath, 'tmp');
       const tmpBefore = readdirSync(tmpDirPath);
@@ -769,7 +738,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         body: multipartBody,
       });
       assert.equal(processingUpload.status, 409);
-      // Temp file must have been cleaned up after 409 rejection
       assert.deepEqual(readdirSync(tmpDirPath), tmpBefore);
 
       const processingDelete = await fetch(`${app.baseUrl}/lessons/${lessonId}/video`, {
@@ -778,7 +746,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       });
       assert.equal(processingDelete.status, 409);
 
-      // Reset to ready and delete video -> 204, files removed, video_status & video_duration = null
       app.setVideoState(lessonId, 'ready', 185);
       const deleteRes = await fetch(`${app.baseUrl}/lessons/${lessonId}/video`, {
         method: 'DELETE',
@@ -815,7 +782,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       );
       const tmpDirPath = join(app.storagePath, 'tmp');
 
-      // 404 on missing lesson upload & removes temp file
       const missingUpload = await fetch(`${app.baseUrl}/lessons/9999/video`, {
         method: 'POST',
         headers: {
@@ -827,7 +793,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
       assert.equal(missingUpload.status, 404);
       assert.deepEqual(readdirSync(tmpDirPath), []);
 
-      // Dispatch failure sets video_status = 'failed' and removes temp file
       app.setDispatcherImpl(() => Promise.reject(new Error('Worker spawn failed')));
 
       const failedDispatchRes = await fetch(
@@ -855,7 +820,6 @@ describe('lessons module - Stage 2 HLS streaming, access control & video upload 
         videoDuration: null,
       });
 
-      // Auth & 404 checks on GET /video/status and DELETE /video
       const unauthStatus = await fetch(
         `${app.baseUrl}/lessons/${app.seed.freePublishedLessonId}/video/status`,
       );

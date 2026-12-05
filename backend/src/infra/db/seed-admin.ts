@@ -32,10 +32,6 @@ export type SeedAdminUnitOfWork = <TResult>(
   callback: (repos: { readonly users: UsersRepository }) => Promise<TResult> | TResult,
 ) => Promise<TResult>;
 
-/**
- * Idempotently bootstraps the initial admin user from configuration.
- * Checks `findByEmail(config.email)` first and inserts only if absent.
- */
 export const seedAdminUser = async (
   withUoW: SeedAdminUnitOfWork,
   passwordHasher: PasswordHasherAdapter,

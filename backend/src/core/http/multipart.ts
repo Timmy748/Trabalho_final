@@ -70,20 +70,17 @@ const HYPHEN = 0x2d;
 
 const extractBoundary = (contentTypeHeader: string | undefined): string => {
   if (contentTypeHeader === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Missing Content-Type header');
   }
 
   const lower = contentTypeHeader.toLowerCase();
   if (!lower.startsWith('multipart/form-data')) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Expected multipart/form-data Content-Type');
   }
 
   const match = /;\s*boundary=(?:"([^"]+)"|([^;\s]+))/i.exec(contentTypeHeader);
   const boundary = match?.[1] ?? match?.[2] ?? '';
   if (boundary.length === 0) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Missing multipart boundary in Content-Type');
   }
   return boundary;
@@ -123,14 +120,12 @@ const parsePartHeaders = (rawHeaders: string): ParsedPartHeaders => {
   const headerMap = new Map<string, string>(headerEntries);
   const disposition = headerMap.get('content-disposition');
   if (!disposition?.toLowerCase().includes('form-data')) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Multipart part missing valid Content-Disposition header');
   }
 
   const nameMatch = /;\s*name=(?:"([^"]*)"|([^;\s]*))/i.exec(disposition);
   const fieldName = nameMatch?.[1] ?? nameMatch?.[2];
   if (fieldName === undefined || fieldName.length === 0) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Multipart part missing field name');
   }
 
@@ -184,7 +179,6 @@ const flushBodySlice = async (
   if (state.phase === 'field-body' && state.activeField !== undefined) {
     const nextBytes = state.activeField.bytes + slice.length;
     if (nextBytes > MAX_FIELD_BYTES) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw payloadTooLargeError('Multipart text field exceeds maximum size');
     }
     return {
@@ -284,7 +278,6 @@ const processBuffer = async (
       const discarded = Math.max(0, buf.length - keepTail);
       const nextPreambleBytes = state.preambleBytes + discarded;
       if (nextPreambleBytes > MAX_PREAMBLE_BYTES) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError('Invalid multipart body: boundary not found');
       }
       return {
@@ -341,7 +334,6 @@ const processBuffer = async (
     const headerEndIdx = buf.indexOf(HEADER_END);
     if (headerEndIdx === -1) {
       if (buf.length > MAX_PART_HEADER_BYTES) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError('Multipart part headers exceed maximum size');
       }
       return state;
@@ -366,13 +358,11 @@ const processBuffer = async (
       }
 
       if (state.file !== undefined) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError('Multiple file parts are not supported');
       }
 
       const cleanFilename = sanitizeFilename(parsedHeaders.filename);
       if (cleanFilename.length === 0) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw badRequestError('Uploaded file must have a non-empty filename');
       }
 
@@ -411,7 +401,6 @@ const processBuffer = async (
     );
   }
 
-  // Body scanning phases: 'field-body' | 'file-body' | 'skip-body'
   const boundaryIdx = buf.indexOf(boundaries.partBoundary);
   if (boundaryIdx === -1) {
     const keepTail = boundaries.partBoundary.length - 1;
@@ -498,13 +487,10 @@ const iterateMultipartStream = (
             : Buffer.from(result.value as Uint8Array);
 
           onChunk(state, chunk).then(advance, (err: unknown): void => {
-            // AppError is a plain frozen object rather than an Error subclass.
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
             reject(err);
           });
         },
         (err: unknown): void => {
-          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
           reject(err);
         },
       );
@@ -518,15 +504,10 @@ const safeUnlink = async (filePath: string): Promise<void> => {
   try {
     await unlink(filePath);
   } catch {
-    // Ignore cleanup errors (e.g., ENOENT if already removed).
+    return;
   }
 };
 
-/**
- * Pure native streaming multipart/form-data parser for video uploads.
- * Scans boundaries using Buffer.indexOf across arbitrary chunk splits, streams the file
- * directly to tempFilePath, enforces maxBytes (413), and cleans up the temp file on failure.
- */
 export const parseMultipartVideoUpload = async (
   req: IncomingMessage,
   options: MultipartUploadOptions,
@@ -535,7 +516,6 @@ export const parseMultipartVideoUpload = async (
   const declaredLength = parseContentLength(req.headers['content-length']);
   if (declaredLength !== undefined && declaredLength > options.maxBytes) {
     req.pause();
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw payloadTooLargeError(
       `Multipart upload exceeds maximum size of ${options.maxBytes} bytes`,
     );
@@ -565,7 +545,6 @@ export const parseMultipartVideoUpload = async (
         const nextTotalBytes = state.totalBytes + chunk.length;
         if (nextTotalBytes > options.maxBytes) {
           req.pause();
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw payloadTooLargeError(
             `Multipart upload exceeds maximum size of ${options.maxBytes} bytes`,
           );
@@ -588,12 +567,10 @@ export const parseMultipartVideoUpload = async (
     );
 
     if (finalState.phase !== 'done') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw badRequestError('Incomplete multipart/form-data payload');
     }
 
     if (finalState.file === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw badRequestError('Missing uploaded file in multipart/form-data');
     }
 

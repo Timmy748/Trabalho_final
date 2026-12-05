@@ -10,9 +10,6 @@ export interface AdminUpdateUserDeps {
 
 export type AdminUpdateUserUseCase = (input: AdminUpdateUserInput) => Promise<PublicUserDto>;
 
-/**
- * Updates a user's role or active status by ID (Admin).
- */
 export const createAdminUpdateUserUseCase = (
   deps: AdminUpdateUserDeps,
 ): AdminUpdateUserUseCase => {
@@ -22,7 +19,6 @@ export const createAdminUpdateUserUseCase = (
     deps.withUoW({ repos: { users: true }, mode: 'immediate' }, (repos) => {
       const existing = repos.users.findById(input.userId);
       if (existing === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('User not found');
       }
 
@@ -34,7 +30,6 @@ export const createAdminUpdateUserUseCase = (
       });
 
       if (updated === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('User not found');
       }
 

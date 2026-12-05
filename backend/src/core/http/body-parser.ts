@@ -20,10 +20,6 @@ const parseSearchParams = (searchParams: URLSearchParams): DefaultQuery => {
   return Object.freeze(Object.fromEntries(entries));
 };
 
-/**
- * Parses the incoming request URL into a normalized pathname and immutable query object.
- * Repeated query keys are represented as readonly string arrays; single keys as strings.
- */
 export const parseRequestUrl = (req: IncomingMessage): ParsedRequestUrl => {
   const rawUrl = req.url ?? '/';
   const fullUrl =
@@ -38,7 +34,6 @@ export const parseRequestUrl = (req: IncomingMessage): ParsedRequestUrl => {
       query: parseSearchParams(parsed.searchParams),
     });
   } catch {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Invalid request URL');
   }
 };
@@ -67,7 +62,6 @@ const readStreamWithLimit = (req: IncomingMessage, maxBytes: number): Promise<Bu
 
           if (nextTotal > maxBytes) {
             req.pause();
-            // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
             reject(
               payloadTooLargeError(`Request body exceeds maximum size of ${maxBytes} bytes`),
             );
@@ -80,7 +74,6 @@ const readStreamWithLimit = (req: IncomingMessage, maxBytes: number): Promise<Bu
           });
         },
         (err: unknown): void => {
-          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
           reject(err);
         },
       );
@@ -120,10 +113,6 @@ const shouldReadBody = (req: IncomingMessage): boolean => {
   return !BODYLESS_METHODS.has(method);
 };
 
-/**
- * Reads and parses a JSON request body from an IncomingMessage, enforcing maxBytes.
- * Returns undefined when the request has no body.
- */
 export const readJsonBody = async (
   req: IncomingMessage,
   maxJsonBodyBytes: number,
@@ -131,7 +120,6 @@ export const readJsonBody = async (
   const declaredLength = parseContentLength(req.headers['content-length']);
   if (declaredLength !== undefined && declaredLength > maxJsonBodyBytes) {
     req.pause();
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw payloadTooLargeError(`Request body exceeds maximum size of ${maxJsonBodyBytes} bytes`);
   }
 
@@ -152,7 +140,6 @@ export const readJsonBody = async (
   try {
     return JSON.parse(rawText) as unknown;
   } catch {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw badRequestError('Invalid JSON request body');
   }
 };

@@ -9,9 +9,6 @@ export interface CreateCategoryDeps {
   readonly now?: () => string;
 }
 
-/**
- * Creates a new category, failing with 409 Conflict if the category name already exists.
- */
 export const createCreateCategoryUseCase =
   (deps: CreateCategoryDeps): ((input: CreateCategoryInputDto) => Promise<CategoryDto>) =>
   (input: CreateCategoryInputDto): Promise<CategoryDto> => {
@@ -23,7 +20,6 @@ export const createCreateCategoryUseCase =
         return repos.categories.createCategory(input.name, nowIso);
       } catch (error: unknown) {
         if (isSqliteUniqueConstraintError(error)) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw conflictError(`Category "${input.name}" already exists`);
         }
         throw error;

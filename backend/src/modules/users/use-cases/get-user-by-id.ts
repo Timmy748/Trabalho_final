@@ -10,9 +10,6 @@ export interface GetUserByIdDeps {
 
 export type GetUserByIdUseCase = (userId: number) => Promise<UserWithActivePlanDto>;
 
-/**
- * Retrieves any user's profile and active plan by ID for administrative inspection.
- */
 export const createGetUserByIdUseCase = (deps: GetUserByIdDeps): GetUserByIdUseCase => {
   const getNow = deps.now ?? ((): Date => new Date());
 
@@ -20,7 +17,6 @@ export const createGetUserByIdUseCase = (deps: GetUserByIdDeps): GetUserByIdUseC
     deps.withUoW({ repos: { users: true, userPlans: true }, mode: 'read' }, (repos) => {
       const user = repos.users.findById(userId);
       if (user === null) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw notFoundError('User not found');
       }
 

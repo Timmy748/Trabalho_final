@@ -56,13 +56,11 @@ const createAuthMiddlewares = (): {
     if (header === 'Bearer student-token') {
       return next({ auth: { userId: 2, role: 'student' } });
     }
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required');
   };
 
   const requireAdmin: Middleware<TestAuthState> = (ctx, next) => {
     if (ctx.state.auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
     return next();
@@ -163,14 +161,12 @@ describe('modules module (HTTP + SQLite)', () => {
     try {
       const courseId = seedCourse(app.dbPath, 'TypeScript Mastery', 'ts-mastery');
 
-      // 1. Authenticated list starts empty
       const initialListRes = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         headers: { Authorization: 'Bearer student-token' },
       });
       assert.equal(initialListRes.status, 200);
       assert.deepEqual(await initialListRes.json(), { modules: [] });
 
-      // 2. Create first module without order -> auto-increments to 1
       const createRes1 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -188,7 +184,6 @@ describe('modules module (HTTP + SQLite)', () => {
       assert.equal(mod1.createdAt, '2026-01-01T10:00:00.000-03:00');
       assert.equal(mod1.updatedAt, mod1.createdAt);
 
-      // 3. Create second module without order -> auto-increments to 2
       const createRes2 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -201,7 +196,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const mod2 = (await createRes2.json()) as ModuleDto;
       assert.equal(mod2.order, 2);
 
-      // 4. Create third module with explicit order = 5
       const createRes3 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -214,7 +208,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const mod3 = (await createRes3.json()) as ModuleDto;
       assert.equal(mod3.order, 5);
 
-      // 5. Create fourth module without order -> max(order) + 1 = 6
       const createRes4 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -227,7 +220,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const mod4 = (await createRes4.json()) as ModuleDto;
       assert.equal(mod4.order, 6);
 
-      // 6. Update module title
       const updateRes = await fetch(`${app.baseUrl}/modules/${mod2.id}`, {
         method: 'PATCH',
         headers: {
@@ -244,14 +236,12 @@ describe('modules module (HTTP + SQLite)', () => {
       assert.equal(updatedMod2.createdAt, mod2.createdAt);
       assert.equal(updatedMod2.updatedAt, '2026-01-01T10:04:00.000-03:00');
 
-      // 7. Delete module 3
       const deleteRes = await fetch(`${app.baseUrl}/modules/${mod3.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
       });
       assert.equal(deleteRes.status, 204);
 
-      // 8. List remaining modules ordered by "order" ASC, id ASC
       const listRes = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         headers: { Authorization: 'Bearer admin-token' },
       });
@@ -287,7 +277,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const mod1 = (await res1.json()) as ModuleDto;
       assert.equal(mod1.order, 0);
 
-      // Next omitted order should be max(0) + 1 = 1
       const res2 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -300,7 +289,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const mod2 = (await res2.json()) as ModuleDto;
       assert.equal(mod2.order, 1);
 
-      // Duplicate explicit order = 1 should tie-break by id ASC
       const res3 = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         method: 'POST',
         headers: {
@@ -350,7 +338,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const a3 = await createModule(courseA, 'A3');
       const b1 = await createModule(courseB, 'B1');
 
-      // 1. Valid reorder: [a3, a1, a2] -> orders become 1, 2, 3
       const reorderRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -370,7 +357,6 @@ describe('modules module (HTTP + SQLite)', () => {
         ],
       );
 
-      // 2. Reject duplicate module IDs
       const dupRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -383,7 +369,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const dupErr = (await dupRes.json()) as ErrorPayload;
       assert.equal(dupErr.error.code, 'BAD_REQUEST');
 
-      // 3. Reject foreign module ID belonging to Course B
       const foreignRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -396,7 +381,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const foreignErr = (await foreignRes.json()) as ErrorPayload;
       assert.equal(foreignErr.error.code, 'BAD_REQUEST');
 
-      // 4. Reject non-existent module ID
       const nonexistentRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -407,7 +391,6 @@ describe('modules module (HTTP + SQLite)', () => {
       });
       assert.equal(nonexistentRes.status, 400);
 
-      // 5. Reject partial list omitting a module of Course A
       const partialRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -418,7 +401,6 @@ describe('modules module (HTTP + SQLite)', () => {
       });
       assert.equal(partialRes.status, 400);
 
-      // 6. Reject empty array via schema validation
       const emptyRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules/reorder`, {
         method: 'PATCH',
         headers: {
@@ -431,7 +413,6 @@ describe('modules module (HTTP + SQLite)', () => {
       const emptyErr = (await emptyRes.json()) as ErrorPayload;
       assert.equal(emptyErr.error.code, 'VALIDATION_ERROR');
 
-      // Verify persisted order in Course A remained [a3, a1, a2]
       const listRes = await fetch(`${app.baseUrl}/courses/${courseA}/modules`, {
         headers: { Authorization: 'Bearer admin-token' },
       });
@@ -503,7 +484,6 @@ describe('modules module (HTTP + SQLite)', () => {
     try {
       const courseId = seedCourse(app.dbPath, 'Security Course', 'security-course');
 
-      // 1. Unauthenticated requests -> 401 on all 5 routes
       const unauthGet = await fetch(`${app.baseUrl}/courses/${courseId}/modules`);
       assert.equal(unauthGet.status, 401);
 
@@ -533,7 +513,6 @@ describe('modules module (HTTP + SQLite)', () => {
       });
       assert.equal(unauthDelete.status, 401);
 
-      // 2. Student token -> 200 on GET, 403 on write routes
       const studentGet = await fetch(`${app.baseUrl}/courses/${courseId}/modules`, {
         headers: { Authorization: 'Bearer student-token' },
       });
@@ -575,7 +554,6 @@ describe('modules module (HTTP + SQLite)', () => {
       });
       assert.equal(studentDelete.status, 403);
 
-      // 3. Schema validation errors -> 400
       const invalidCourseParam = await fetch(`${app.baseUrl}/courses/abc/modules`, {
         headers: { Authorization: 'Bearer admin-token' },
       });

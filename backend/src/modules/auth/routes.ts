@@ -60,9 +60,6 @@ const extractRefreshTokenFromRequest = (
   return undefined;
 };
 
-/**
- * Registers all `/auth` endpoints onto an immutable Router and returns the updated Router.
- */
 export const registerAuthRoutes = <TRegistry extends AuthRepositoryRegistry>(
   router: Router,
   deps: AuthRoutesDeps<TRegistry>,
@@ -140,7 +137,6 @@ export const registerAuthRoutes = <TRegistry extends AuthRepositoryRegistry>(
         ctx.request.headers.cookie,
       );
       if (refreshToken === undefined) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw unauthorizedError('Refresh token is required');
       }
 

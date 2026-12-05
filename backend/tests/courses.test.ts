@@ -72,13 +72,11 @@ const createAuthMiddlewares = (): {
     if (header === 'Bearer student-token') {
       return next({ auth: { userId: 2, role: 'student' } });
     }
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
     throw unauthorizedError('Authentication required');
   };
 
   const requireAdmin: Middleware<TestAuthState> = (ctx, next) => {
     if (ctx.state.auth.role !== 'admin') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw forbiddenError('Admin access required');
     }
     return next();
@@ -244,7 +242,6 @@ describe('courses module (HTTP + SQLite)', () => {
       const catNode = seedCategory(app.dbPath, 'Node.js');
       const catSqlite = seedCategory(app.dbPath, 'SQLite');
 
-      // Create with explicit slug and duplicate category_ids (deduplicated)
       const createRes1 = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {
@@ -268,7 +265,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(course1.thumbnailUrl, 'https://cdn.example.com/ts.png');
       assert.deepEqual(course1.categoryIds, [catBackend, catNode]);
 
-      // Create with omitted slug -> auto-slugifies name
       const createRes2 = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {
@@ -286,7 +282,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(course2.thumbnailUrl, null);
       assert.deepEqual(course2.categoryIds, []);
 
-      // Duplicate slug on POST -> 409 Conflict
       const dupCreateRes = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {
@@ -302,7 +297,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(dupCreateRes.status, 409);
       assert.equal(((await dupCreateRes.json()) as ErrorPayload).error.code, 'CONFLICT');
 
-      // Missing category_id on POST -> 404 Not Found and course is NOT created
       const badCatCreateRes = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {
@@ -319,7 +313,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(badCatCreateRes.status, 404);
       assert.equal(((await badCatCreateRes.json()) as ErrorPayload).error.code, 'NOT_FOUND');
 
-      // Duplicate slug on PATCH -> 409 Conflict
       const dupPatchRes = await fetch(`${app.baseUrl}/courses/${course2.id}`, {
         method: 'PATCH',
         headers: {
@@ -331,7 +324,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(dupPatchRes.status, 409);
       assert.equal(((await dupPatchRes.json()) as ErrorPayload).error.code, 'CONFLICT');
 
-      // Missing category on PATCH -> 404 and existing metadata/links unchanged
       const badCatPatchRes = await fetch(`${app.baseUrl}/courses/${course1.id}`, {
         method: 'PATCH',
         headers: {
@@ -345,7 +337,6 @@ describe('courses module (HTTP + SQLite)', () => {
       });
       assert.equal(badCatPatchRes.status, 404);
 
-      // Valid PATCH replacing category_ids and clearing thumbnail_url
       const patchRes = await fetch(`${app.baseUrl}/courses/${course1.id}`, {
         method: 'PATCH',
         headers: {
@@ -365,7 +356,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(updated.thumbnailUrl, null);
       assert.deepEqual(updated.categoryIds, [catSqlite]);
 
-      // PATCH clearing category_ids with []
       const clearCatRes = await fetch(`${app.baseUrl}/courses/${course1.id}`, {
         method: 'PATCH',
         headers: {
@@ -378,7 +368,6 @@ describe('courses module (HTTP + SQLite)', () => {
       const cleared = (await clearCatRes.json()) as CourseDto;
       assert.deepEqual(cleared.categoryIds, []);
 
-      // DELETE existing course -> 204, then 404 on repeat
       const delRes = await fetch(`${app.baseUrl}/courses/${course2.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer admin-token' },
@@ -415,7 +404,6 @@ describe('courses module (HTTP + SQLite)', () => {
         return (await res.json()) as CourseDto;
       };
 
-      // Course A: Backend, has 1 published lesson
       const courseA = await createCourse({
         name: 'Node.js APIs',
         slug: 'nodejs-apis',
@@ -433,7 +421,6 @@ describe('courses module (HTTP + SQLite)', () => {
         videoDuration: 300,
       });
 
-      // Course B: Frontend, has 1 published lesson (matches "sqlite" via description only)
       const courseB = await createCourse({
         name: 'React 19',
         slug: 'react-19',
@@ -449,7 +436,6 @@ describe('courses module (HTTP + SQLite)', () => {
         published: true,
       });
 
-      // Course C: Backend, has ONLY unpublished lesson -> MUST be hidden from GET /courses
       const courseC = await createCourse({
         name: 'Draft SQLite Course',
         slug: 'draft-sqlite-course',
@@ -465,7 +451,6 @@ describe('courses module (HTTP + SQLite)', () => {
         published: false,
       });
 
-      // Course D: Backend, 0 modules / 0 lessons -> MUST be hidden from GET /courses
       await createCourse({
         name: 'Empty Backend Course',
         slug: 'empty-backend-course',
@@ -473,7 +458,6 @@ describe('courses module (HTTP + SQLite)', () => {
         category_ids: [catBackend],
       });
 
-      // 1. Unfiltered GET /courses returns only Course A and Course B
       const listAllRes = await fetch(`${app.baseUrl}/courses`);
       assert.equal(listAllRes.status, 200);
       const listAll = (await listAllRes.json()) as CoursesListDto;
@@ -484,7 +468,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.deepEqual(listAll.courses[0]?.categoryIds, [catBackend]);
       assert.deepEqual(listAll.courses[1]?.categoryIds, [catFrontend]);
 
-      // 2. Filter by ?category_id=
       const byCategoryRes = await fetch(`${app.baseUrl}/courses?category_id=${catBackend}`);
       assert.equal(byCategoryRes.status, 200);
       const byCategory = (await byCategoryRes.json()) as CoursesListDto;
@@ -493,7 +476,6 @@ describe('courses module (HTTP + SQLite)', () => {
         ['nodejs-apis'],
       );
 
-      // 3. Case-insensitive ?search= matching name or description (never returning unpublished Course C)
       const bySearchRes = await fetch(`${app.baseUrl}/courses?search=SQLITE`);
       assert.equal(bySearchRes.status, 200);
       const bySearch = (await bySearchRes.json()) as CoursesListDto;
@@ -502,7 +484,6 @@ describe('courses module (HTTP + SQLite)', () => {
         ['nodejs-apis', 'react-19'],
       );
 
-      // 4. Combined ?category_id= & ?search=
       const combinedRes = await fetch(
         `${app.baseUrl}/courses?category_id=${catFrontend}&search=sqlite`,
       );
@@ -537,12 +518,10 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(createRes.status, 201);
       const course = (await createRes.json()) as CourseDto;
 
-      // Seed modules out of order: Module order 2, Module order 1, Module order 3 (unpublished only)
       const modOrder2 = seedModule(app.dbPath, course.id, 'Second Module', 2);
       const modOrder1 = seedModule(app.dbPath, course.id, 'First Module', 1);
       const modOrder3 = seedModule(app.dbPath, course.id, 'Unpublished Only Module', 3);
 
-      // Initially all lessons are unpublished -> public GET /courses/:slug returns 404
       seedLesson(app.dbPath, {
         moduleId: modOrder3,
         title: 'Secret Lesson',
@@ -559,7 +538,6 @@ describe('courses module (HTTP + SQLite)', () => {
       });
       assert.equal(unpubStudentRes.status, 404);
 
-      // Admin can still inspect unpublished course structure via optionalAuth
       const unpubAdminRes = await fetch(`${app.baseUrl}/courses/ordered-course`, {
         headers: { Authorization: 'Bearer admin-token' },
       });
@@ -567,7 +545,6 @@ describe('courses module (HTTP + SQLite)', () => {
       const adminDetails = (await unpubAdminRes.json()) as CourseDetailsDto;
       assert.equal(adminDetails.modules.length, 3);
 
-      // Add published lessons out of order into modOrder1 and modOrder2, plus an unpublished lesson in modOrder1
       seedLesson(app.dbPath, {
         moduleId: modOrder1,
         title: 'Lesson 1.2',
@@ -603,7 +580,6 @@ describe('courses module (HTTP + SQLite)', () => {
         videoDuration: 600,
       });
 
-      // Public GET /courses/:slug returns only modules with published lessons, ordered strictly
       const publicRes = await fetch(`${app.baseUrl}/courses/ordered-course`);
       assert.equal(publicRes.status, 200);
       const details = (await publicRes.json()) as CourseDetailsDto;
@@ -709,7 +685,6 @@ describe('courses module (HTTP + SQLite)', () => {
         published: false,
       });
 
-      // 1. Attempt batch publish while one lesson is 'processing' -> 409 Conflict, ZERO lessons updated
       const failProcessingRes = await fetch(
         `${app.baseUrl}/courses/${course.id}/lessons/publish`,
         {
@@ -730,7 +705,6 @@ describe('courses module (HTTP + SQLite)', () => {
         [lessonProcessingId]: false,
       });
 
-      // 2. Transition lesson from 'processing' to 'failed' -> still refuses with 409 Conflict
       const db1 = openDatabase(app.dbPath);
       try {
         db1
@@ -755,7 +729,6 @@ describe('courses module (HTTP + SQLite)', () => {
         [lessonProcessingId]: false,
       });
 
-      // 3. Unpublishing (published: false) succeeds even while a lesson is 'failed'
       const unpublishRes = await fetch(`${app.baseUrl}/courses/${course.id}/lessons/publish`, {
         method: 'PATCH',
         headers: {
@@ -775,7 +748,6 @@ describe('courses module (HTTP + SQLite)', () => {
         [lessonProcessingId]: false,
       });
 
-      // 4. Transition lesson to 'ready' -> all lessons are now eligible (null or 'ready') -> batch publish succeeds
       const db2 = openDatabase(app.dbPath);
       try {
         db2
@@ -804,7 +776,6 @@ describe('courses module (HTTP + SQLite)', () => {
         [lessonProcessingId]: true,
       });
 
-      // 5. Non-existent course -> 404 Not Found
       const missingCourseRes = await fetch(`${app.baseUrl}/courses/9999/lessons/publish`, {
         method: 'PATCH',
         headers: {
@@ -837,7 +808,6 @@ describe('courses module (HTTP + SQLite)', () => {
       assert.equal(seedRes.status, 201);
       const seeded = (await seedRes.json()) as CourseDto;
 
-      // 401 Unauthenticated
       const unauthPost = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -852,7 +822,6 @@ describe('courses module (HTTP + SQLite)', () => {
       });
       assert.equal(unauthPublish.status, 401);
 
-      // 403 Student (non-admin)
       const forbiddenPost = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {
@@ -889,7 +858,6 @@ describe('courses module (HTTP + SQLite)', () => {
       });
       assert.equal(forbiddenDelete.status, 403);
 
-      // 400 Validation errors
       const badSlugRes = await fetch(`${app.baseUrl}/courses`, {
         method: 'POST',
         headers: {

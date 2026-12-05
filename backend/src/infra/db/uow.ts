@@ -99,18 +99,10 @@ const safeRollback = (db: DatabaseSync): void => {
   try {
     db.exec('ROLLBACK;');
   } catch {
-    // Preserve the original error if rollback fails or transaction already ended.
+    return;
   }
 };
 
-/**
- * Creates a functional Unit of Work (`withUoW`) bound to a SQLite database path
- * and a typed repository registry.
- *
- * Each `withUoW` call opens a connection, starts a transaction (`BEGIN` or `BEGIN IMMEDIATE`),
- * instantiates only the requested repositories on that connection, commits on success,
- * rolls back on error, and guarantees `db.close()` in `finally`.
- */
 export const createUnitOfWork = <TRegistry extends RepositoryRegistry>(
   dbPath: string,
   registry: TRegistry,

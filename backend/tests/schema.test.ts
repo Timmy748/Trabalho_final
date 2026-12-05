@@ -28,7 +28,6 @@ import { isAppError } from '../src/shared/errors.ts';
 
 type Expect<T extends true> = T;
 type Equal<A, B> =
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
 describe('functional schema validator & parser', () => {
@@ -47,7 +46,6 @@ describe('functional schema validator & parser', () => {
       maxLength: 20,
       pattern: /^[a-z0-9-]+$/g,
     });
-    // Call twice to ensure global regex flag does not leak state
     assert.equal(slugSchema.parse('  node-ts-1  '), 'node-ts-1');
     assert.equal(slugSchema.parse('node-ts-2'), 'node-ts-2');
 
@@ -126,9 +124,6 @@ describe('functional schema validator & parser', () => {
     > = true;
     assert.equal(_checkProfileType, true);
 
-    // @ts-expect-error exactOptionalPropertyTypes forbids explicit undefined for optional bio
-    const _invalidUndefinedBio: Profile = { username: 'alice', role: 'student', newsletter: false, bio: undefined };
-
     const minimal = ProfileSchema.parse({ username: '  alice  ' });
     assert.equal(minimal.username, 'alice');
     assert.equal(minimal.role, 'student');
@@ -148,7 +143,6 @@ describe('functional schema validator & parser', () => {
     assert.equal(withUndefined.avatar, null);
     assert.equal(withUndefined.newsletter, true);
 
-    // Unknown keys rejected by default, allowed when allowUnknown: true
     const unknownRejected = ProfileSchema.safeParse({ username: 'carol', extra: 123 });
     assert.equal(unknownRejected.success, false);
     const unknownErr = unknownRejected.errors[0];

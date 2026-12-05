@@ -7,9 +7,6 @@ export interface ListUsersDeps {
 
 export type ListUsersUseCase = (input: ListUsersInput) => Promise<PaginatedUsersDto>;
 
-/**
- * Lists users with pagination and optional role, active status, and search filters.
- */
 export const createListUsersUseCase = (deps: ListUsersDeps): ListUsersUseCase =>
   (input: ListUsersInput): Promise<PaginatedUsersDto> =>
     deps.withUoW({ repos: { users: true }, mode: 'read' }, (repos) => {

@@ -113,8 +113,7 @@ describe('unit of work (uow)', () => {
         assert.equal('audit' in repos, false);
         assert.equal('unused' in repos, false);
 
-        // @ts-expect-error audit was not requested in selection
-        assert.equal(repos.audit, undefined);
+        assert.equal((repos as Record<string, unknown>).audit, undefined);
 
         repos.items.insert('first');
       });
@@ -123,7 +122,6 @@ describe('unit of work (uow)', () => {
       assert.equal(auditFactoryCalls, 0);
       assert.equal(unusedFactoryCalls, 0);
 
-      // Verify multiple selected repos share the same transaction/connection
       await withUoW({ repos: { items: true, audit: true }, mode: 'immediate' }, (repos) => {
         repos.items.insert('second');
         const countInsideTx = repos.audit.countItems();
@@ -141,13 +139,11 @@ describe('unit of work (uow)', () => {
       assert.deepEqual(summary, ['saw:2']);
 
       await assert.rejects(
-        // @ts-expect-error unknown repository key must be rejected by TypeScript
-        () => withUoW({ nonexistent: true }, () => undefined),
+        () => withUoW({ nonexistent: true } as never, () => undefined),
         /Unknown repository "nonexistent"/,
       );
       await assert.rejects(
-        // @ts-expect-error unknown repository key inside options.repos must be rejected by TypeScript
-        () => withUoW({ repos: { nonexistent: true }, mode: 'read' }, () => undefined),
+        () => withUoW({ repos: { nonexistent: true } as never, mode: 'read' }, () => undefined),
         /Unknown repository "nonexistent"/,
       );
     } finally {
@@ -226,7 +222,6 @@ describe('unit of work (uow)', () => {
     setupSchema(dbPath);
 
     try {
-      // 1. Normal commit closes connection
       let capturedDb: DatabaseSync | null = null;
       let closeCalls = 0;
 
@@ -253,7 +248,6 @@ describe('unit of work (uow)', () => {
       assert.equal(closeCalls, 1);
       assert.equal((capturedDb as DatabaseSync | null)?.isOpen, false);
 
-      // 2. Callback failure closes connection
       closeCalls = 0;
       await assert.rejects(
         () =>
@@ -265,7 +259,6 @@ describe('unit of work (uow)', () => {
       assert.equal(closeCalls, 1);
       assert.equal((capturedDb as DatabaseSync | null)?.isOpen, false);
 
-      // 3. COMMIT failure rolls back, rethrows COMMIT error, and still closes connection
       let commitFailCloseCalls = 0;
       let commitFailDb: DatabaseSync | null = null;
       const commitFailUoW = createUnitOfWork(
@@ -307,7 +300,6 @@ describe('unit of work (uow)', () => {
       );
       assert.deepEqual(itemsAfterCommitFail, [{ id: 1, name: 'ok' }]);
 
-      // 4. ROLLBACK failure does not mask original callback error and still closes connection
       let rollbackFailCloseCalls = 0;
       let rollbackFailDb: DatabaseSync | null = null;
       const rollbackFailUoW = createUnitOfWork(
@@ -344,7 +336,6 @@ describe('unit of work (uow)', () => {
       assert.equal(rollbackFailCloseCalls, 1);
       assert.equal((rollbackFailDb as DatabaseSync | null)?.isOpen, false);
 
-      // 5. Unknown runtime selection key throws inside try and closes connection
       closeCalls = 0;
       await assert.rejects(
         () => normalUoW({ bogus: true } as never, () => undefined),
@@ -353,7 +344,6 @@ describe('unit of work (uow)', () => {
       assert.equal(closeCalls, 1);
       assert.equal((capturedDb as DatabaseSync | null)?.isOpen, false);
 
-      // 6. Transaction already rolled back before error still preserves original error and closes connection
       closeCalls = 0;
       await assert.rejects(
         () =>

@@ -42,10 +42,6 @@ export interface UsersRoutesDeps {
   readonly now?: () => Date;
 }
 
-/**
- * Registers all `/users` routes (self-service profile and admin management) onto a Router,
- * returning a new immutable Router.
- */
 export const registerUsersRoutes = (router: Router, deps: UsersRoutesDeps): Router => {
   const getMe = createGetMeUseCase({
     withUoW: deps.withUoW,

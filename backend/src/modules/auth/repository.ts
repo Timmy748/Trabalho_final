@@ -72,9 +72,6 @@ const USER_SELECT_COLUMNS =
 const REFRESH_TOKEN_SELECT_COLUMNS =
   'id, token_hash, user_id, revoked, expires_at, created_at';
 
-/**
- * Creates a SQLite-backed RefreshTokensRepository bound to a single UoW connection.
- */
 export const createRefreshTokensRepository = (db: DatabaseSync): RefreshTokensRepository => {
   const insertStmt = db.prepare(
     `INSERT INTO refresh_token (token_hash, user_id, revoked, expires_at, created_at)
@@ -120,9 +117,6 @@ export const createRefreshTokensRepository = (db: DatabaseSync): RefreshTokensRe
   });
 };
 
-/**
- * Creates a standalone SQLite-backed AuthUsersPort for auth module queries and registration.
- */
 export const createAuthUsersSqlRepository = (db: DatabaseSync): AuthUsersPort => {
   const findByEmailStmt = db.prepare(
     `SELECT ${USER_SELECT_COLUMNS}
