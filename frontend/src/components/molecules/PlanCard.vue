@@ -211,11 +211,9 @@ function handleSubscribe(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-card);
-}
-
-.c-plan-card.is-featured .c-plan-card__footer {
   align-self: stretch;
+  width: 100%;
+  gap: var(--space-card);
 }
 
 .c-plan-card__price {
@@ -231,13 +229,10 @@ function handleSubscribe(): void {
 .c-plan-card__cta-wrapper {
   display: flex;
   justify-content: center;
-}
-
-.c-plan-card.is-featured .c-plan-card__cta-wrapper {
   width: 100%;
 }
 
-.c-plan-card.is-featured .c-plan-card__cta {
+.c-plan-card__cta {
   width: 100%;
 }
 </style>
