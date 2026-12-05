@@ -696,7 +696,19 @@ describe('progress module (HTTP + SQLite)', () => {
       );
       assert.equal(studentUnpublishedComplete.status, 404);
 
-      const invalidCourseParam = await fetch(`${app.baseUrl}/courses/abc/progress`, {
+      const slugCourseProgress = await fetch(`${app.baseUrl}/courses/ts-mastery/progress`, {
+        headers: { Authorization: 'Bearer paid-student-token' },
+      });
+      assert.equal(slugCourseProgress.status, 200);
+      assert.equal(((await slugCourseProgress.json()) as CourseProgressDto).courseId, app.seed.courseId);
+
+      const missingSlugCourse = await fetch(`${app.baseUrl}/courses/abc/progress`, {
+        headers: { Authorization: 'Bearer paid-student-token' },
+      });
+      assert.equal(missingSlugCourse.status, 404);
+      assert.equal(((await missingSlugCourse.json()) as ErrorPayload).error.code, 'NOT_FOUND');
+
+      const invalidCourseParam = await fetch(`${app.baseUrl}/courses/0/progress`, {
         headers: { Authorization: 'Bearer paid-student-token' },
       });
       assert.equal(invalidCourseParam.status, 400);

@@ -1,3 +1,9 @@
+import { access, copyFile, mkdir, readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import {
+  createVideoTranscoderAdapter,
+  parseHlsDurationSeconds,
+} from '../../adapters/video-transcoder.ts';
 import type { CategoriesRepository } from '../../modules/categories/repository.ts';
 import type { CoursesRepository } from '../../modules/courses/repository.ts';
 import type { ContentBlockDto } from '../../modules/lessons/dtos.ts';
@@ -6,6 +12,12 @@ import type { ModulesRepository } from '../../modules/modules/repository.ts';
 import type { PlansRepository } from '../../modules/plans/repository.ts';
 import { nowSaoPauloIso } from '../../shared/time.ts';
 import type { UoWTransactionMode } from './uow.ts';
+
+export interface SeedCatalogVideoOptions {
+  readonly storagePath: string;
+  readonly ffmpegPath: string;
+  readonly ffprobePath: string;
+}
 
 export interface SeedCatalogResult {
   readonly seeded: boolean;
@@ -341,9 +353,135 @@ const ensureSeedCategories = (
   });
 };
 
+const SEED_LESSON_SLUGS: readonly string[] = Object.freeze(
+  SEED_COURSES.flatMap((courseSpec) =>
+    courseSpec.modules.flatMap((modSpec) => modSpec.lessons.map((lessonSpec) => lessonSpec.slug)),
+  ),
+);
+
+const fileExists = async (targetPath: string): Promise<boolean> => {
+  try {
+    await access(targetPath);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const ensureCachedPexelsHls = async (
+  seedMp4Path: string,
+  cacheDir: string,
+  options: SeedCatalogVideoOptions,
+): Promise<number> => {
+  const masterPath = join(cacheDir, 'master.m3u8');
+  const variantPath = join(cacheDir, '720p.m3u8');
+
+  if ((await fileExists(masterPath)) && (await fileExists(variantPath))) {
+    const content = await readFile(variantPath, 'utf8');
+    return parseHlsDurationSeconds(content);
+  }
+
+  const transcoder = createVideoTranscoderAdapter({
+    ffmpegPath: options.ffmpegPath,
+    ffprobePath: options.ffprobePath,
+  });
+  const result = await transcoder.transcodeToHls({
+    inputPath: seedMp4Path,
+    outputDir: cacheDir,
+  });
+  return result.durationSeconds;
+};
+
+const seedLessonVideosIfConfigured = async (
+  withUoW: SeedCatalogUnitOfWork,
+  options: SeedCatalogVideoOptions | undefined,
+  nowIso: string,
+): Promise<void> => {
+  if (options === undefined) {
+    return;
+  }
+
+  const seedMp4Path = join(options.storagePath, 'seed', 'pexels-sample.mp4');
+  if (!(await fileExists(seedMp4Path))) {
+    return;
+  }
+
+  const seededLessons = await withUoW(
+    {
+      repos: {
+        plans: true,
+        categories: true,
+        courses: true,
+        modules: true,
+        lessons: true,
+      },
+      mode: 'read',
+    },
+    (repos) =>
+      SEED_LESSON_SLUGS.flatMap((slug) => {
+        const found = repos.lessons.findBySlugWithCourse(slug);
+        return found !== null ? [found] : [];
+      }),
+  );
+
+  if (seededLessons.length === 0) {
+    return;
+  }
+
+  const lessonChecks = await Promise.all(
+    seededLessons.map(async (lesson) => {
+      const playlistPath = join(options.storagePath, 'videos', String(lesson.id), 'master.m3u8');
+      const hasFiles = await fileExists(playlistPath);
+      const needsVideo = lesson.videoStatus !== 'ready' || !hasFiles;
+      return { lesson, needsVideo };
+    }),
+  );
+
+  const pendingLessons = lessonChecks
+    .filter((item) => item.needsVideo)
+    .map((item) => item.lesson);
+
+  if (pendingLessons.length === 0) {
+    return;
+  }
+
+  const cacheDir = join(options.storagePath, 'seed', 'hls-cache');
+  const durationSeconds = await ensureCachedPexelsHls(seedMp4Path, cacheDir, options);
+  const cachedFiles = await readdir(cacheDir);
+
+  await Promise.all(
+    pendingLessons.map(async (lesson) => {
+      const targetDir = join(options.storagePath, 'videos', String(lesson.id));
+      await mkdir(targetDir, { recursive: true });
+      await Promise.all(
+        cachedFiles.map((fileName) => copyFile(join(cacheDir, fileName), join(targetDir, fileName))),
+      );
+    }),
+  );
+
+  await withUoW(
+    {
+      repos: {
+        plans: true,
+        categories: true,
+        courses: true,
+        modules: true,
+        lessons: true,
+      },
+      mode: 'immediate',
+    },
+    (repos) => {
+      pendingLessons.forEach((lesson) => {
+        repos.lessons.setVideoReady(lesson.id, durationSeconds, nowIso);
+      });
+    },
+  );
+};
+
 export const seedCatalogIfEmpty = async (
   withUoW: SeedCatalogUnitOfWork,
   now: () => Date = (): Date => new Date(),
+  videoOptions?: SeedCatalogVideoOptions,
 ): Promise<SeedCatalogResult> => {
   const alreadyPopulated = await withUoW(
     {
@@ -359,13 +497,14 @@ export const seedCatalogIfEmpty = async (
     (repos) => isCatalogAlreadyPopulated(repos),
   );
 
+  const nowIso = nowSaoPauloIso(now());
+
   if (alreadyPopulated) {
+    await seedLessonVideosIfConfigured(withUoW, videoOptions, nowIso);
     return EMPTY_RESULT;
   }
 
-  const nowIso = nowSaoPauloIso(now());
-
-  return withUoW(
+  const seedResult = await withUoW(
     {
       repos: {
         plans: true,
@@ -479,4 +618,7 @@ export const seedCatalogIfEmpty = async (
       });
     },
   );
+
+  await seedLessonVideosIfConfigured(withUoW, videoOptions, nowIso);
+  return seedResult;
 };

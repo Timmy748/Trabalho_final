@@ -208,8 +208,8 @@ describe('FaqAccordionItem', () => {
     expect(trigger.attributes('aria-expanded')).toBe('false');
     expect(trigger.attributes('data-kubai-trigger')).toBeDefined();
     expect(panel.attributes('aria-hidden')).toBe('true');
-    expect(wrapper.find('.kubai-icon-arrow-down').exists()).toBe(true);
-    expect(wrapper.find('.kubai-icon-arrow-down').attributes('data-variant')).toBe('fill');
+    expect(wrapper.find('.kubai-icon-chevron-down').exists()).toBe(true);
+    expect(wrapper.find('.kubai-icon-chevron-down').attributes('data-variant')).toBe('fill');
     expect(wrapper.get('.c-faq-item__question').text()).toBe('Como funciona a garantia?');
     expect(wrapper.get('.c-faq-item__answer').text()).toBe(
       'Você tem 7 dias para testar todos os cursos.',

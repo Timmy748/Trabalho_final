@@ -37,7 +37,7 @@ export interface ProgressAuthState {
 
 export interface GetCourseProgressInputDto {
   readonly userId: number;
-  readonly courseId: number;
+  readonly courseRef: string | number;
 }
 
 export interface UpdateLessonProgressInputDto {

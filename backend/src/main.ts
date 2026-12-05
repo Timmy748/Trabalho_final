@@ -24,7 +24,11 @@ export const startServer = async (): Promise<http.Server> => {
   const config = loadEnvConfig();
   const app = createApp(config);
   await app.ensureReady();
-  await seedCatalogIfEmpty(app.withUoW);
+  await seedCatalogIfEmpty(app.withUoW, undefined, {
+    storagePath: config.storagePath,
+    ffmpegPath: config.ffmpegPath,
+    ffprobePath: config.ffprobePath,
+  });
 
   const server = http.createServer(app.listener);
 
