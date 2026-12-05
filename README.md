@@ -13,3 +13,15 @@ cd backend
 npm install
 npm run dev
 ```
+
+## Frontend
+
+A aplicação web em **Vue 3 + TypeScript** está localizada em [`frontend/`](./frontend), conectada à API em `http://localhost:3000` via cookies `HttpOnly`.
+
+Consulte o guia completo em [`frontend/README.md`](./frontend/README.md):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
