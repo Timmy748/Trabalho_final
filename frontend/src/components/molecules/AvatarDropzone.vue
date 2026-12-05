@@ -8,6 +8,8 @@ export interface AvatarDropzoneProps {
   loading?: boolean | undefined;
   errorMessage?: string | null | undefined;
   maxSizeBytes?: number | undefined;
+  label?: string | undefined;
+  promptText?: string | undefined;
 }
 
 type DropzoneState = 'idle' | 'dragging' | 'preview' | 'error';
@@ -33,12 +35,16 @@ interface DropzonePayload {
 
 const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const DEFAULT_MAX_SIZE_BYTES = 2 * 1024 * 1024;
+const DEFAULT_PROMPT_TEXT = 'Arraste ou selecione sua foto de perfil';
+const DEFAULT_ARIA_LABEL = 'Selecionar foto de perfil';
 
 const props = withDefaults(defineProps<AvatarDropzoneProps>(), {
   previewUrl: null,
   loading: false,
   errorMessage: null,
   maxSizeBytes: DEFAULT_MAX_SIZE_BYTES,
+  label: undefined,
+  promptText: DEFAULT_PROMPT_TEXT,
 });
 
 const emit = defineEmits<{
@@ -183,17 +189,27 @@ const rootClasses = computed(() => ({
   'is-loading': props.loading,
 }));
 
+const isDefaultPrompt = computed(() => props.promptText === DEFAULT_PROMPT_TEXT);
+
+const dropzoneAriaLabel = computed(() => props.label ?? DEFAULT_ARIA_LABEL);
+
+const previewAlt = computed(() =>
+  props.label ? `Pré-visualização: ${props.label}` : 'Pré-visualização da foto de perfil',
+);
+
 const captionText = computed(() => {
   if (props.loading) {
-    return 'Enviando foto de perfil...';
+    return isDefaultPrompt.value ? 'Enviando foto de perfil...' : 'Enviando imagem...';
   }
   if (machine.state.value === 'dragging') {
     return 'Solte a imagem para enviar';
   }
   if (machine.state.value === 'preview') {
-    return 'Clique ou arraste para substituir sua foto de perfil';
+    return isDefaultPrompt.value
+      ? 'Clique ou arraste para substituir sua foto de perfil'
+      : 'Clique ou arraste para substituir a imagem';
   }
-  return 'Arraste ou selecione sua foto de perfil';
+  return props.promptText;
 });
 
 function validateFile(file: File): string | null {
@@ -292,53 +308,74 @@ function onDrop(event: DragEvent): void {
 </script>
 
 <template>
-  <div
-    class="c-avatar-dropzone"
-    :class="rootClasses"
-    role="button"
-    tabindex="0"
-    :aria-busy="loading || undefined"
-    aria-label="Selecionar foto de perfil"
-    data-kubai-trigger
-    @click="openFilePicker"
-    @keydown.enter.prevent="openFilePicker"
-    @keydown.space.prevent="openFilePicker"
-    @dragenter.prevent="onDragEnter"
-    @dragover.prevent="onDragOver"
-    @dragleave.prevent="onDragLeave"
-    @drop.prevent="onDrop"
-  >
-    <input
-      ref="fileInputRef"
-      type="file"
-      class="c-avatar-dropzone__input"
-      accept="image/png,image/jpeg,image/webp"
-      tabindex="-1"
-      aria-hidden="true"
-      @click.stop
-      @change="onFileInputChange"
-    />
+  <div class="c-avatar-dropzone-field">
+    <span v-if="props.label" class="c-avatar-dropzone__label">
+      {{ props.label }}
+    </span>
 
-    <div v-if="machine.state.value === 'preview' && currentPreviewUrl" class="c-avatar-dropzone__preview-wrap">
-      <img
-        :src="currentPreviewUrl"
-        alt="Pré-visualização da foto de perfil"
-        class="c-avatar-dropzone__preview"
+    <div
+      class="c-avatar-dropzone"
+      :class="rootClasses"
+      role="button"
+      tabindex="0"
+      :aria-busy="loading || undefined"
+      :aria-label="dropzoneAriaLabel"
+      data-kubai-trigger
+      @click="openFilePicker"
+      @keydown.enter.prevent="openFilePicker"
+      @keydown.space.prevent="openFilePicker"
+      @dragenter.prevent="onDragEnter"
+      @dragover.prevent="onDragOver"
+      @dragleave.prevent="onDragLeave"
+      @drop.prevent="onDrop"
+    >
+      <input
+        ref="fileInputRef"
+        type="file"
+        class="c-avatar-dropzone__input"
+        accept="image/png,image/jpeg,image/webp"
+        tabindex="-1"
+        aria-hidden="true"
+        @click.stop
+        @change="onFileInputChange"
       />
-    </div>
-    <div v-else class="c-avatar-dropzone__halo">
-      <ImagePlus :size="48" color="var(--accent-primary)" variant="fill" trigger="parent" />
-    </div>
 
-    <p class="c-avatar-dropzone__caption">{{ captionText }}</p>
+      <div v-if="machine.state.value === 'preview' && currentPreviewUrl" class="c-avatar-dropzone__preview-wrap">
+        <img
+          :src="currentPreviewUrl"
+          :alt="previewAlt"
+          class="c-avatar-dropzone__preview"
+        />
+      </div>
+      <div v-else class="c-avatar-dropzone__halo">
+        <ImagePlus :size="48" color="var(--accent-primary)" variant="fill" trigger="parent" />
+      </div>
 
-    <p v-if="machine.state.value === 'error' && currentErrorMessage" class="c-avatar-dropzone__error" role="alert">
-      {{ currentErrorMessage }}
-    </p>
+      <p class="c-avatar-dropzone__caption">{{ captionText }}</p>
+
+      <p v-if="machine.state.value === 'error' && currentErrorMessage" class="c-avatar-dropzone__error" role="alert">
+        {{ currentErrorMessage }}
+      </p>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.c-avatar-dropzone-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-compact);
+  width: 100%;
+}
+
+.c-avatar-dropzone__label {
+  font-family: var(--font-sans);
+  font-size: var(--text-size-caption);
+  font-weight: 500;
+  line-height: var(--p-line-height-snug);
+  color: var(--text-secondary);
+}
+
 .c-avatar-dropzone {
   --dropzone-bg: var(--surface-muted);
   --dropzone-border: var(--border-contrast);

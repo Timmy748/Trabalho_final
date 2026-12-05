@@ -9,22 +9,13 @@ import {
   UserGroup,
 } from 'kubai-icons-vue/line';
 import { buildGaussianWaveSvgPath, stepSpring } from '@/utils/gaussian-wave';
+import type {
+  ProfileSideTabIcon,
+  ProfileSideTabIntent,
+  ProfileSideTabItem,
+} from '@/composables/useAccountNavigation';
 
-export type ProfileSideTabIcon =
-  | 'account'
-  | 'preferences'
-  | 'plans'
-  | 'courses'
-  | 'students'
-  | 'logout';
-export type ProfileSideTabIntent = 'default' | 'danger';
-
-export interface ProfileSideTabItem {
-  id: string;
-  label: string;
-  icon: ProfileSideTabIcon;
-  intent?: ProfileSideTabIntent | undefined;
-}
+export type { ProfileSideTabIcon, ProfileSideTabIntent, ProfileSideTabItem };
 
 export interface ProfileSideTabsProps {
   items: readonly ProfileSideTabItem[];

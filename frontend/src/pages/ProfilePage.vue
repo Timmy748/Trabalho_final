@@ -7,15 +7,15 @@ import HeadingText from '@/components/atoms/HeadingText.vue';
 import ThemeOptionPill from '@/components/atoms/ThemeOptionPill.vue';
 import AppHeader from '@/components/molecules/AppHeader.vue';
 import AvatarDropzone from '@/components/molecules/AvatarDropzone.vue';
-import ProfileSideTabs, { type ProfileSideTabItem } from '@/components/molecules/ProfileSideTabs.vue';
+import ProfileSideTabs from '@/components/molecules/ProfileSideTabs.vue';
 import {
   resolveAssetUrl,
   useAuthSession,
   useGetUsersMe,
   usePatchUsersMe,
-  usePostAuthLogout,
   usePostUploadImage,
 } from '@/composables/api';
+import { useAccountNavigation } from '@/composables/useAccountNavigation';
 import {
   useThemePreference,
   type ThemePreference,
@@ -38,12 +38,6 @@ interface ThemeOption {
   label: string;
 }
 
-const SIDE_TAB_ITEMS: readonly ProfileSideTabItem[] = [
-  { id: 'account', label: 'conta', icon: 'account' },
-  { id: 'preferences', label: 'preferencias', icon: 'preferences' },
-  { id: 'logout', label: 'sair', icon: 'logout', intent: 'danger' },
-];
-
 const THEME_OPTIONS: readonly ThemeOption[] = [
   { theme: 'light', label: 'claro' },
   { theme: 'dark', label: 'escuro' },
@@ -59,7 +53,7 @@ const session = useAuthSession();
 const getUsersMeOp = useGetUsersMe();
 const patchUsersMeOp = usePatchUsersMe();
 const uploadImageOp = usePostUploadImage();
-const logoutOp = usePostAuthLogout();
+const { sidebarItems, logoutError, navigateSidebarTab } = useAccountNavigation();
 const { preference: themePreference, setThemePreference } = useThemePreference();
 
 function isProfileTab(value: unknown): value is ProfileTab {
@@ -93,7 +87,6 @@ const avatarUploadError = ref<string | null>(null);
 const usernameError = ref<string | null>(null);
 const accountFeedback = ref<FeedbackMessage | null>(null);
 const preferencesFeedback = ref<FeedbackMessage | null>(null);
-const logoutError = ref<string | null>(null);
 const isHydrating = ref(true);
 
 const currentUser = computed(() => session.user.value);
@@ -258,38 +251,11 @@ async function handleThemeSelect(theme: ThemePreference): Promise<void> {
   }
 }
 
-async function handleLogout(): Promise<void> {
-  if (logoutOp.isLoading.value) {
-    return;
-  }
-
-  logoutError.value = null;
-
-  try {
-    await logoutOp.execute();
-    await router.push('/cursos');
-  } catch (error: unknown) {
-    logoutError.value = isApiClientError(error)
-      ? error.message
-      : 'Não foi possível encerrar a sessão.';
-  }
-}
-
 function handleSideTabSelect(id: string): void {
-  if (id === 'logout') {
-    void handleLogout();
-    return;
+  if (isProfileTab(id)) {
+    activeTab.value = id;
   }
-
-  if (!isProfileTab(id)) {
-    return;
-  }
-
-  activeTab.value = id;
-  const targetPath = id === 'preferences' ? '/perfil/preferencias' : '/perfil/conta';
-  if (route.path !== targetPath && router.resolve(targetPath).matched.length > 0) {
-    void router.push(targetPath);
-  }
+  void navigateSidebarTab(id);
 }
 
 function goToLogin(): void {
@@ -311,7 +277,7 @@ function goToLogin(): void {
     <main class="p-profile__layout">
       <aside class="p-profile__sidebar">
         <ProfileSideTabs
-          :items="SIDE_TAB_ITEMS"
+          :items="sidebarItems"
           :active-id="activeTab"
           @select="handleSideTabSelect"
         />
