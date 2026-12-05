@@ -49,6 +49,7 @@ export interface CoursesListDto {
 export interface ListCoursesInput {
   readonly categoryId?: number;
   readonly search?: string;
+  readonly includeUnpublished?: boolean;
 }
 
 export interface GetCourseBySlugInput {

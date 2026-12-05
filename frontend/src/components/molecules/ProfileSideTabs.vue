@@ -9,22 +9,13 @@ import {
   UserGroup,
 } from 'kubai-icons-vue/line';
 import { buildGaussianWaveSvgPath, stepSpring } from '@/utils/gaussian-wave';
+import type {
+  ProfileSideTabIcon,
+  ProfileSideTabIntent,
+  ProfileSideTabItem,
+} from '@/composables/useAccountNavigation';
 
-export type ProfileSideTabIcon =
-  | 'account'
-  | 'preferences'
-  | 'plans'
-  | 'courses'
-  | 'students'
-  | 'logout';
-export type ProfileSideTabIntent = 'default' | 'danger';
-
-export interface ProfileSideTabItem {
-  id: string;
-  label: string;
-  icon: ProfileSideTabIcon;
-  intent?: ProfileSideTabIntent | undefined;
-}
+export type { ProfileSideTabIcon, ProfileSideTabIntent, ProfileSideTabItem };
 
 export interface ProfileSideTabsProps {
   items: readonly ProfileSideTabItem[];
@@ -47,16 +38,21 @@ const ICON_MAP = {
 } as const;
 
 const DEFAULT_ITEM_HEIGHT = 43;
-const TRACK_WIDTH = 14;
+const TRACK_WIDTH = 16;
 const BASELINE_X = 2;
-const WAVE_AMPLITUDE = 7;
-const WAVE_SIGMA = 22;
-const WAVE_SAMPLES = 48;
+const ACTIVE_AMPLITUDE = 7;
+const ACTIVE_SIGMA = 14;
+const HOVER_AMPLITUDE = 4;
+const HOVER_SIGMA = 18;
+const CLIP_SEGMENT_HEIGHT = 36;
+const TRAVEL_FLATTEN_DISTANCE = 40;
+const WAVE_SAMPLES = 64;
 
-const gradientId = useId();
+const clipPathId = useId();
 const listRef = ref<HTMLDivElement | null>(null);
 const itemElements = new Map<string, HTMLButtonElement>();
 const hoveredId = ref<string | null>(null);
+const pointerLocalY = ref<number | null>(null);
 const measuredHeight = ref(0);
 const measuredCenters = ref<Record<string, number>>({});
 
@@ -66,6 +62,21 @@ function setItemRef(id: string, element: unknown): void {
   } else {
     itemElements.delete(id);
   }
+}
+
+function resolveItemCenterY(id: string | null): number | null {
+  if (!id) {
+    return null;
+  }
+  const measured = measuredCenters.value[id];
+  if (measured !== undefined) {
+    return measured;
+  }
+  const index = props.items.findIndex((item) => item.id === id);
+  if (index < 0) {
+    return null;
+  }
+  return (index + 0.5) * DEFAULT_ITEM_HEIGHT;
 }
 
 function measureLayout(): void {
@@ -99,46 +110,52 @@ const totalHeight = computed(() => {
   return Math.max(1, props.items.length) * DEFAULT_ITEM_HEIGHT;
 });
 
-const targetId = computed(() => {
-  if (hoveredId.value && props.items.some((item) => item.id === hoveredId.value)) {
-    return hoveredId.value;
-  }
-  if (props.items.some((item) => item.id === props.activeId)) {
-    return props.activeId;
-  }
-  return null;
+const activeItem = computed(
+  () => props.items.find((item) => item.id === props.activeId) ?? null,
+);
+
+const targetActiveY = computed(() => {
+  const center = resolveItemCenterY(activeItem.value?.id ?? null);
+  return center ?? totalHeight.value / 2;
 });
 
-const targetItem = computed(() => {
-  if (!targetId.value) {
-    return null;
+const hasHoverTarget = computed(
+  () =>
+    pointerLocalY.value !== null ||
+    (hoveredId.value !== null && props.items.some((item) => item.id === hoveredId.value)),
+);
+
+const targetHoverY = computed(() => {
+  if (pointerLocalY.value !== null) {
+    return pointerLocalY.value;
   }
-  return props.items.find((item) => item.id === targetId.value) ?? null;
+  const hoverCenter = resolveItemCenterY(hoveredId.value);
+  if (hoverCenter !== null) {
+    return hoverCenter;
+  }
+  return targetActiveY.value;
 });
 
-const targetCenterY = computed(() => {
-  const id = targetId.value;
-  if (!id) {
-    return totalHeight.value / 2;
+const targetHoverAmplitude = computed(() => (hasHoverTarget.value ? HOVER_AMPLITUDE : 0));
+
+const currentActiveY = ref(targetActiveY.value);
+const currentActiveAmplitude = ref(activeItem.value !== null ? ACTIVE_AMPLITUDE : 0);
+const currentHoverY = ref(targetHoverY.value);
+const currentHoverAmplitude = ref(targetHoverAmplitude.value);
+
+const targetActiveAmplitude = computed(() => {
+  if (activeItem.value === null) {
+    return 0;
   }
-  const measured = measuredCenters.value[id];
-  if (measured !== undefined) {
-    return measured;
-  }
-  const index = props.items.findIndex((item) => item.id === id);
-  if (index < 0) {
-    return totalHeight.value / 2;
-  }
-  return (index + 0.5) * DEFAULT_ITEM_HEIGHT;
+  const distance = Math.abs(currentActiveY.value - targetActiveY.value);
+  const flattenFactor = Math.max(0.15, 1 - distance / TRAVEL_FLATTEN_DISTANCE);
+  return ACTIVE_AMPLITUDE * flattenFactor;
 });
 
-const targetAmplitude = computed(() => (targetId.value ? WAVE_AMPLITUDE : 0));
-
-const currentCenterY = ref(targetCenterY.value);
-const currentAmplitude = ref(targetAmplitude.value);
-
-let velocityY = 0;
-let velocityAmplitude = 0;
+let velocityActiveY = 0;
+let velocityActiveAmp = 0;
+let velocityHoverY = 0;
+let velocityHoverAmp = 0;
 let rafId: number | null = null;
 let lastFrameTime: number | null = null;
 let resizeObserver: ResizeObserver | null = null;
@@ -165,28 +182,50 @@ function tickAnimation(timestamp: number): void {
       : Math.min(0.05, Math.max(1 / 120, (timestamp - lastFrameTime) / 1000));
   lastFrameTime = timestamp;
 
-  const nextCenter = stepSpring(currentCenterY.value, targetCenterY.value, velocityY, {
+  const nextActiveY = stepSpring(currentActiveY.value, targetActiveY.value, velocityActiveY, {
     stiffness: 320,
     damping: 28,
     dt,
   });
-  const nextAmplitude = stepSpring(
-    currentAmplitude.value,
-    targetAmplitude.value,
-    velocityAmplitude,
+  currentActiveY.value = nextActiveY.value;
+  velocityActiveY = nextActiveY.velocity;
+
+  const desiredActiveAmp = targetActiveAmplitude.value;
+  const nextActiveAmp = stepSpring(
+    currentActiveAmplitude.value,
+    desiredActiveAmp,
+    velocityActiveAmp,
     {
-      stiffness: 320,
+      stiffness: 300,
+      damping: 26,
+      dt,
+    },
+  );
+  currentActiveAmplitude.value = nextActiveAmp.value;
+  velocityActiveAmp = nextActiveAmp.velocity;
+
+  const nextHoverY = stepSpring(currentHoverY.value, targetHoverY.value, velocityHoverY, {
+    stiffness: 380,
+    damping: 30,
+    dt,
+  });
+  currentHoverY.value = nextHoverY.value;
+  velocityHoverY = nextHoverY.velocity;
+
+  const nextHoverAmp = stepSpring(
+    currentHoverAmplitude.value,
+    targetHoverAmplitude.value,
+    velocityHoverAmp,
+    {
+      stiffness: 340,
       damping: 28,
       dt,
     },
   );
+  currentHoverAmplitude.value = nextHoverAmp.value;
+  velocityHoverAmp = nextHoverAmp.velocity;
 
-  currentCenterY.value = nextCenter.value;
-  velocityY = nextCenter.velocity;
-  currentAmplitude.value = nextAmplitude.value;
-  velocityAmplitude = nextAmplitude.velocity;
-
-  if (nextCenter.done && nextAmplitude.done) {
+  if (nextActiveY.done && nextActiveAmp.done && nextHoverY.done && nextHoverAmp.done) {
     stopAnimation();
     return;
   }
@@ -197,10 +236,14 @@ function tickAnimation(timestamp: number): void {
 function syncWave(): void {
   if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
     stopAnimation();
-    currentCenterY.value = targetCenterY.value;
-    currentAmplitude.value = targetAmplitude.value;
-    velocityY = 0;
-    velocityAmplitude = 0;
+    currentActiveY.value = targetActiveY.value;
+    currentActiveAmplitude.value = activeItem.value !== null ? ACTIVE_AMPLITUDE : 0;
+    currentHoverY.value = targetHoverY.value;
+    currentHoverAmplitude.value = targetHoverAmplitude.value;
+    velocityActiveY = 0;
+    velocityActiveAmp = 0;
+    velocityHoverY = 0;
+    velocityHoverAmp = 0;
     return;
   }
 
@@ -210,9 +253,16 @@ function syncWave(): void {
   }
 }
 
-watch([targetCenterY, targetAmplitude], () => {
+watch([targetActiveY, targetHoverY, targetHoverAmplitude], () => {
   syncWave();
 });
+
+watch(
+  () => props.activeId,
+  () => {
+    syncWave();
+  },
+);
 
 watch(
   () => props.items,
@@ -226,8 +276,10 @@ watch(
 
 onMounted(() => {
   measureLayout();
-  currentCenterY.value = targetCenterY.value;
-  currentAmplitude.value = targetAmplitude.value;
+  currentActiveY.value = targetActiveY.value;
+  currentActiveAmplitude.value = activeItem.value !== null ? ACTIVE_AMPLITUDE : 0;
+  currentHoverY.value = targetHoverY.value;
+  currentHoverAmplitude.value = targetHoverAmplitude.value;
 
   if (typeof ResizeObserver !== 'undefined' && listRef.value) {
     resizeObserver = new ResizeObserver(() => {
@@ -247,18 +299,45 @@ const wavePath = computed(() =>
   buildGaussianWaveSvgPath({
     totalHeight: totalHeight.value,
     baselineX: BASELINE_X,
-    centerY: currentCenterY.value,
-    amplitude: currentAmplitude.value,
-    sigma: WAVE_SIGMA,
+    centerY: currentActiveY.value,
+    amplitude: currentActiveAmplitude.value,
+    sigma: ACTIVE_SIGMA,
+    hoverCenterY: currentHoverY.value,
+    hoverAmplitude: currentHoverAmplitude.value,
+    hoverSigma: HOVER_SIGMA,
     samples: WAVE_SAMPLES,
   }),
 );
 
+const clipRectY = computed(() => Math.max(0, currentActiveY.value - CLIP_SEGMENT_HEIGHT / 2));
+
 const accentStrokeColor = computed(() =>
-  targetItem.value?.intent === 'danger' ? 'var(--status-danger)' : 'var(--accent-primary)',
+  activeItem.value?.intent === 'danger' ? 'var(--status-danger)' : 'var(--accent-primary)',
 );
 
 const viewBox = computed(() => `0 0 ${TRACK_WIDTH} ${totalHeight.value}`);
+
+function updatePointerPosition(clientY: number): void {
+  const listEl = listRef.value;
+  if (!listEl || !Number.isFinite(clientY)) {
+    return;
+  }
+  const rect = listEl.getBoundingClientRect();
+  if (rect.height <= 0) {
+    return;
+  }
+  const clamped = Math.max(0, Math.min(totalHeight.value, clientY - rect.top));
+  pointerLocalY.value = clamped;
+}
+
+function onListPointerMove(event: PointerEvent | MouseEvent): void {
+  updatePointerPosition(event.clientY);
+}
+
+function onListPointerLeave(): void {
+  pointerLocalY.value = null;
+  hoveredId.value = null;
+}
 
 function onItemEnter(id: string): void {
   hoveredId.value = id;
@@ -281,39 +360,45 @@ function onItemLeave(id: string): void {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient
-          :id="gradientId"
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          :y1="currentCenterY - 40"
-          x2="0"
-          :y2="currentCenterY + 40"
-        >
-          <stop offset="0%" :stop-color="accentStrokeColor" stop-opacity="0" />
-          <stop offset="50%" :stop-color="accentStrokeColor" stop-opacity="1" />
-          <stop offset="100%" :stop-color="accentStrokeColor" stop-opacity="0" />
-        </linearGradient>
+        <clipPath :id="clipPathId">
+          <rect
+            class="c-profile-tabs__clip-rect"
+            x="0"
+            :y="clipRectY"
+            :width="TRACK_WIDTH"
+            :height="CLIP_SEGMENT_HEIGHT"
+            rx="2"
+          />
+        </clipPath>
       </defs>
       <path
         class="c-profile-tabs__track-base"
         :d="wavePath"
         fill="none"
         stroke="var(--border-subtle)"
-        stroke-width="2"
+        stroke-width="1.5"
         stroke-linecap="round"
       />
       <path
-        v-if="targetId"
+        v-if="activeItem"
         class="c-profile-tabs__track-accent"
         :d="wavePath"
         fill="none"
-        :stroke="`url(#${gradientId})`"
+        :stroke="accentStrokeColor"
         stroke-width="2"
         stroke-linecap="round"
+        :clip-path="`url(#${clipPathId})`"
       />
     </svg>
 
-    <div ref="listRef" class="c-profile-tabs__list">
+    <div
+      ref="listRef"
+      class="c-profile-tabs__list"
+      @pointermove="onListPointerMove"
+      @mousemove="onListPointerMove"
+      @pointerleave="onListPointerLeave"
+      @mouseleave="onListPointerLeave"
+    >
       <button
         v-for="item in items"
         :key="item.id"
@@ -356,8 +441,8 @@ function onItemLeave(id: string): void {
 }
 
 .c-profile-tabs__track {
-  flex: 0 0 14px;
-  width: 14px;
+  flex: 0 0 16px;
+  width: 16px;
   overflow: visible;
 }
 

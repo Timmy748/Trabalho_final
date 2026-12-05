@@ -60,6 +60,35 @@ describe('buildGaussianWaveSvgPath', () => {
     expect(path).toContain(' 24 120');
   });
 
+  it('superposes an optional hover Gaussian wave seamlessly onto the active wave', () => {
+    const overlapPath = buildGaussianWaveSvgPath({
+      totalHeight: 240,
+      baselineX: 2,
+      centerY: 120,
+      amplitude: 7,
+      sigma: 14,
+      hoverCenterY: 120,
+      hoverAmplitude: 4,
+      hoverSigma: 18,
+      samples: 24,
+    });
+    expect(overlapPath).toContain(' 13 120');
+
+    const splitPath = buildGaussianWaveSvgPath({
+      totalHeight: 240,
+      baselineX: 2,
+      centerY: 60,
+      amplitude: 7,
+      sigma: 14,
+      hoverCenterY: 180,
+      hoverAmplitude: 4,
+      hoverSigma: 18,
+      samples: 24,
+    });
+    expect(splitPath).toContain(' 9 60');
+    expect(splitPath).toContain(' 6 180');
+  });
+
   it('handles non-positive totalHeight safely', () => {
     expect(
       buildGaussianWaveSvgPath({

@@ -4,6 +4,9 @@ export interface GaussianWavePathOptions {
   centerY: number;
   amplitude: number;
   sigma: number;
+  hoverCenterY?: number | undefined;
+  hoverAmplitude?: number | undefined;
+  hoverSigma?: number | undefined;
   samples?: number | undefined;
 }
 
@@ -52,7 +55,17 @@ export function gaussianDisplacement(
 }
 
 export function buildGaussianWaveSvgPath(options: GaussianWavePathOptions): string {
-  const { totalHeight, baselineX, centerY, amplitude, sigma, samples = 48 } = options;
+  const {
+    totalHeight,
+    baselineX,
+    centerY,
+    amplitude,
+    sigma,
+    hoverCenterY,
+    hoverAmplitude,
+    hoverSigma,
+    samples = 48,
+  } = options;
   const safeBaselineX = Number.isFinite(baselineX) ? baselineX : 0;
 
   if (!Number.isFinite(totalHeight) || totalHeight <= 0) {
@@ -61,10 +74,16 @@ export function buildGaussianWaveSvgPath(options: GaussianWavePathOptions): stri
 
   const sampleCount = Number.isFinite(samples) ? Math.max(2, Math.floor(samples)) : 48;
   const points: Point2D[] = [];
+  const hasHoverWave =
+    hoverCenterY !== undefined && hoverAmplitude !== undefined && hoverSigma !== undefined;
 
   for (let i = 0; i <= sampleCount; i += 1) {
     const y = (i / sampleCount) * totalHeight;
-    const x = safeBaselineX + gaussianDisplacement(y, centerY, amplitude, sigma);
+    const activeBump = gaussianDisplacement(y, centerY, amplitude, sigma);
+    const hoverBump = hasHoverWave
+      ? gaussianDisplacement(y, hoverCenterY, hoverAmplitude, hoverSigma)
+      : 0;
+    const x = safeBaselineX + activeBump + hoverBump;
     points.push({ x, y });
   }
 

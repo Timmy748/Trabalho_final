@@ -104,6 +104,51 @@ describe('ProfileSideTabs', () => {
     expect(hoveredD).toContain(' C ');
     expect(hoveredD).not.toBe(initialD);
 
+    const clipRect = wrapper.get('clipPath rect.c-profile-tabs__clip-rect');
+    const initialClipY = Number(clipRect.attributes('y'));
+
+    const listEl = wrapper.get('.c-profile-tabs__list');
+    vi.spyOn(listEl.element, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      left: 0,
+      right: 160,
+      bottom: 129,
+      width: 160,
+      height: 129,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    await listEl.trigger('pointermove', { clientY: 108 });
+    await nextTick();
+    for (let i = 0; i < 40 && rafQueue.length > 0; i += 1) {
+      const callbacks = rafQueue;
+      rafQueue = [];
+      for (const cb of callbacks) {
+        cb((i + 40) * 16);
+      }
+      await nextTick();
+    }
+
+    const pointerD = basePath.attributes('d') ?? '';
+    expect(pointerD).toContain(' C ');
+    expect(pointerD).not.toBe(initialD);
+
+    await wrapper.setProps({ activeId: 'logout' });
+    await nextTick();
+    for (let i = 0; i < 60 && rafQueue.length > 0; i += 1) {
+      const callbacks = rafQueue;
+      rafQueue = [];
+      for (const cb of callbacks) {
+        cb((i + 80) * 16);
+      }
+      await nextTick();
+    }
+
+    const movedClipY = Number(wrapper.get('clipPath rect.c-profile-tabs__clip-rect').attributes('y'));
+    expect(movedClipY).toBeGreaterThan(initialClipY);
+
     wrapper.unmount();
   });
 
