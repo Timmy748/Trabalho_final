@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createApp } from './app.ts';
 import { loadEnvConfig } from './config/env.ts';
+import { seedCatalogIfEmpty } from './infra/db/seed-catalog.ts';
 
 const closeServer = (server: http.Server): Promise<void> =>
   new Promise<void>((resolveClose, rejectClose) => {
@@ -23,6 +24,11 @@ export const startServer = async (): Promise<http.Server> => {
   const config = loadEnvConfig();
   const app = createApp(config);
   await app.ensureReady();
+  await seedCatalogIfEmpty(app.withUoW, undefined, {
+    storagePath: config.storagePath,
+    ffmpegPath: config.ffmpegPath,
+    ffprobePath: config.ffprobePath,
+  });
 
   const server = http.createServer(app.listener);
 

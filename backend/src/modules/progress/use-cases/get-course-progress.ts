@@ -22,16 +22,17 @@ export const createGetCourseProgressUseCase =
   (deps: GetCourseProgressDeps): GetCourseProgressUseCase =>
   (input: GetCourseProgressInputDto): Promise<CourseProgressDto> =>
     deps.withUoW({ repos: { progress: true }, mode: 'read' }, (repos): CourseProgressDto => {
-      if (!repos.progress.courseExists(input.courseId)) {
-        throw notFoundError(`Course ${input.courseId} not found`);
+      const courseId = repos.progress.findCourseIdByReference(input.courseRef);
+      if (courseId === null) {
+        throw notFoundError(`Course ${input.courseRef} not found`);
       }
 
-      const lessons = repos.progress.getCourseProgress(input.userId, input.courseId);
+      const lessons = repos.progress.getCourseProgress(input.userId, courseId);
       const totalPublishedLessons = lessons.length;
       const completedLessons = lessons.filter((lesson): boolean => lesson.completed).length;
 
       return Object.freeze({
-        courseId: input.courseId,
+        courseId,
         totalPublishedLessons,
         completedLessons,
         completionPercentage: calculateCompletionPercentage(

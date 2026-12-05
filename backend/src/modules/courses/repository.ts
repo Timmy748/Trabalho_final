@@ -51,6 +51,7 @@ export interface FindCourseDetailsOptions {
 }
 
 export interface CoursesRepository {
+  readonly hasAnyCourses: () => boolean;
   readonly listPublishedCourses: (filters?: ListCoursesInput) => readonly CourseDto[];
   readonly findById: (courseId: number) => CourseDto | null;
   readonly findBySlug: (slug: string) => CourseDto | null;
@@ -388,6 +389,8 @@ export const createCoursesRepository = (db: DatabaseSync): CoursesRepository => 
   };
 
   return Object.freeze({
+    hasAnyCourses: (): boolean => db.prepare('SELECT 1 FROM courses LIMIT 1').get() !== undefined,
+
     listPublishedCourses: (filters?: ListCoursesInput): readonly CourseDto[] => {
       const trimmedSearch = filters?.search?.trim();
       const searchClauses: readonly SqlClause[] =
@@ -412,24 +415,32 @@ export const createCoursesRepository = (db: DatabaseSync): CoursesRepository => 
             ]
           : [];
 
+      const publishedClauses: readonly SqlClause[] =
+        filters?.includeUnpublished === true
+          ? []
+          : [
+              {
+                clause:
+                  'EXISTS (SELECT 1 FROM modules m INNER JOIN lessons l ON l.module_id = m.id WHERE m.course_id = c.id AND l.published = 1)',
+                params: [],
+              },
+            ];
+
       const clauses: readonly SqlClause[] = [
-        {
-          clause:
-            'EXISTS (SELECT 1 FROM modules m INNER JOIN lessons l ON l.module_id = m.id WHERE m.course_id = c.id AND l.published = 1)',
-          params: [],
-        },
+        ...publishedClauses,
         ...categoryClauses,
         ...searchClauses,
       ];
 
-      const whereSql = clauses.map((item) => item.clause).join(' AND ');
+      const whereSql =
+        clauses.length > 0 ? `WHERE ${clauses.map((item) => item.clause).join(' AND ')}` : '';
       const params = clauses.flatMap((item) => item.params);
 
       const rows = db
         .prepare(
           `SELECT c.id, c.name, c.slug, c.description, c.thumbnail_url, c.created_at, c.updated_at
            FROM courses c
-           WHERE ${whereSql}
+           ${whereSql}
            ORDER BY c.id ASC`,
         )
         .all(...params);

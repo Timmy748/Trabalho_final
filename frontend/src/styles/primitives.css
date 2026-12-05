@@ -1,0 +1,47 @@
+:root {
+  --p-color-white: #ffffff;
+  --p-color-gray-50: #f7f7f7;
+  --p-color-gray-100: #f2f2f2;
+  --p-color-gray-200: #e5e5e5;
+  --p-color-gray-600: #666666;
+  --p-color-black: #000000;
+  --p-color-black-80: rgba(0, 0, 0, 0.8);
+  --p-color-blue-100: #c9e0ff;
+  --p-color-blue-500: #0c75ff;
+  --p-color-orange-100: #ffddba;
+  --p-color-orange-500: #ff850c;
+  --p-color-red-100: #ffbdba;
+  --p-color-red-500: #ff1911;
+  --p-color-red-600: #ff300c;
+
+  --p-space-0: 0px;
+  --p-space-4: 4px;
+  --p-space-8: 8px;
+  --p-space-10: 10px;
+  --p-space-12: 12px;
+  --p-space-16: 16px;
+  --p-space-24: 24px;
+  --p-space-32: 32px;
+  --p-space-40: 40px;
+
+  --p-radius-4: 4px;
+  --p-radius-8: 8px;
+  --p-radius-16: 16px;
+  --p-radius-32: 32px;
+  --p-radius-999: 999px;
+
+  --p-border-1: 1px;
+  --p-border-2: 2px;
+
+  --p-font-sans: 'Roboto', system-ui, -apple-system, sans-serif;
+  --p-font-size-12: 12px;
+  --p-font-size-16: 16px;
+  --p-font-size-20: 20px;
+  --p-font-size-24: 24px;
+  --p-font-size-32: 32px;
+  --p-font-size-36: 36px;
+
+  --p-line-height-tight: 1.2;
+  --p-line-height-snug: 1.35;
+  --p-line-height-normal: 1.5;
+}

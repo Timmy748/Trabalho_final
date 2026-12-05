@@ -43,6 +43,11 @@ export interface LessonsRepository {
     nowIso: string,
   ) => boolean;
   readonly setVideoPending: (lessonId: number, nowIso: string) => LessonDto | null;
+  readonly setVideoReady: (
+    lessonId: number,
+    durationSeconds: number,
+    nowIso: string,
+  ) => LessonDto | null;
   readonly setVideoFailed: (lessonId: number, nowIso: string) => LessonDto | null;
   readonly clearLessonVideo: (lessonId: number, nowIso: string) => LessonDto | null;
 }
@@ -432,6 +437,22 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     return row === undefined ? null : mapRowToLessonDto(row);
   };
 
+  const setVideoReady = (
+    lessonId: number,
+    durationSeconds: number,
+    nowIso: string,
+  ): LessonDto | null => {
+    const row = db
+      .prepare(
+        `UPDATE lessons
+         SET video_status = 'ready', video_duration = ?, updated_at = ?
+         WHERE id = ?
+         RETURNING ${LESSON_COLUMNS}`,
+      )
+      .get(durationSeconds, nowIso, lessonId);
+    return row === undefined ? null : mapRowToLessonDto(row);
+  };
+
   const setVideoFailed = (lessonId: number, nowIso: string): LessonDto | null => {
     const row = db
       .prepare(
@@ -468,6 +489,7 @@ export const createLessonsRepository = (db: DatabaseSync): LessonsRepository => 
     deleteLesson,
     hasActivePlanAccessForCourse,
     setVideoPending,
+    setVideoReady,
     setVideoFailed,
     clearLessonVideo,
   });

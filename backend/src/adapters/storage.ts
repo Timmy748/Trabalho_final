@@ -1,6 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { type FileHandle, mkdir, open, rm, stat, unlink } from 'node:fs/promises';
+import {
+  copyFile,
+  type FileHandle,
+  mkdir,
+  open,
+  rename,
+  rm,
+  stat,
+  unlink,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { type AppError, badRequestError, payloadTooLargeError } from '../shared/errors.ts';
 
@@ -10,6 +19,12 @@ export interface TempUploadResult {
 }
 
 export interface LessonVideoFileStat {
+  readonly fullPath: string;
+  readonly size: number;
+  readonly contentType: string;
+}
+
+export interface AssetFileStat {
   readonly fullPath: string;
   readonly size: number;
   readonly contentType: string;
@@ -28,6 +43,9 @@ export interface StorageAdapter {
     maxBytes: number,
     extension?: string,
   ) => Promise<TempUploadResult>;
+  readonly saveAssetFromTemp: (tempPath: string, extension: string) => Promise<string>;
+  readonly statAssetFile: (fileName: string) => Promise<AssetFileStat | null>;
+  readonly openAssetReadStream: (fullPath: string) => NodeJS.ReadableStream;
   readonly getLessonVideoDir: (lessonId: number) => string;
   readonly ensureLessonVideoDir: (lessonId: number) => Promise<string>;
   readonly resolveSafeLessonVideoFile: (lessonId: number, fileName: string) => string;
@@ -49,11 +67,24 @@ const VIDEO_MIME_TYPES: Readonly<Record<string, string>> = Object.freeze({
   '.m4s': 'video/iso.segment',
 });
 
+const ASSET_MIME_TYPES: Readonly<Record<string, string>> = Object.freeze({
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+});
+
 const DEFAULT_MIME_TYPE = 'application/octet-stream';
 
 export const getVideoContentType = (fileName: string): string => {
   const ext = path.extname(fileName).toLowerCase();
   return VIDEO_MIME_TYPES[ext] ?? DEFAULT_MIME_TYPE;
+};
+
+export const getAssetContentType = (fileName: string): string => {
+  const ext = path.extname(fileName).toLowerCase();
+  return ASSET_MIME_TYPES[ext] ?? DEFAULT_MIME_TYPE;
 };
 
 const throwAppError = (appError: AppError): never => {
@@ -118,6 +149,14 @@ const normalizeExtension = (extension?: string): string => {
     return throwAppError(badRequestError('Invalid temporary upload file extension'));
   }
   return `.${stripped.toLowerCase()}`;
+};
+
+const normalizeAssetExtension = (extension: string): string => {
+  const normalized = normalizeExtension(extension);
+  if (normalized === '' || ASSET_MIME_TYPES[normalized] === undefined) {
+    return throwAppError(badRequestError('Unsupported image asset file extension'));
+  }
+  return normalized;
 };
 
 const isErrnoCode = (error: unknown, code: string): boolean =>
@@ -330,10 +369,75 @@ export const createStorageAdapter = (baseStoragePath: string): StorageAdapter =>
     await rm(lessonDir, { recursive: true, force: true });
   };
 
+  const saveAssetFromTemp = async (tempPath: string, extension: string): Promise<string> => {
+    if (tempPath.trim() === '' || hasControlChars(tempPath)) {
+      return throwAppError(badRequestError('Invalid temporary upload path'));
+    }
+    const resolvedTempPath = path.resolve(tempPath);
+    const normalizedExt = normalizeAssetExtension(extension);
+    await mkdir(assetsDir, { recursive: true });
+    const fileName = `${randomUUID()}${normalizedExt}`;
+    const destPath = path.resolve(assetsDir, fileName);
+    if (!isStrictlyInsideDir(assetsDir, destPath)) {
+      return throwAppError(badRequestError('Invalid asset file path'));
+    }
+
+    try {
+      await rename(resolvedTempPath, destPath);
+    } catch (error: unknown) {
+      if (isErrnoCode(error, 'EXDEV')) {
+        await copyFile(resolvedTempPath, destPath);
+        await deleteFileIfExistsImpl(resolvedTempPath);
+      } else {
+        throw error;
+      }
+    }
+
+    return fileName;
+  };
+
+  const statAssetFile = async (fileName: string): Promise<AssetFileStat | null> => {
+    const safeFileName = assertSafeFileName(fileName);
+    const fullPath = path.resolve(assetsDir, safeFileName);
+    if (!isStrictlyInsideDir(assetsDir, fullPath)) {
+      return throwAppError(badRequestError('Invalid asset file path'));
+    }
+    try {
+      const fileStat = await stat(fullPath);
+      if (!fileStat.isFile()) {
+        return null;
+      }
+      return Object.freeze({
+        fullPath,
+        size: fileStat.size,
+        contentType: getAssetContentType(safeFileName),
+      });
+    } catch (error: unknown) {
+      if (isErrnoCode(error, 'ENOENT') || isErrnoCode(error, 'ENOTDIR')) {
+        return null;
+      }
+      throw error;
+    }
+  };
+
+  const openAssetReadStream = (fullPath: string): NodeJS.ReadableStream => {
+    if (fullPath.trim() === '' || hasControlChars(fullPath)) {
+      return throwAppError(badRequestError('Invalid asset file path'));
+    }
+    const resolvedPath = path.resolve(fullPath);
+    if (!isStrictlyInsideDir(assetsDir, resolvedPath)) {
+      return throwAppError(badRequestError('Asset file path must be inside assets directory'));
+    }
+    return createReadStream(resolvedPath);
+  };
+
   return Object.freeze({
     ensureDirectories,
     createTempUploadPath,
     saveTempStream,
+    saveAssetFromTemp,
+    statAssetFile,
+    openAssetReadStream,
     getLessonVideoDir,
     ensureLessonVideoDir,
     resolveSafeLessonVideoFile,

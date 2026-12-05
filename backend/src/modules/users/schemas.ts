@@ -24,7 +24,9 @@ export const userIdParamSchema = schema({
 export const updateMeBodySchema = schema({
   username: optional(stringField({ trim: true, nonEmpty: true, maxLength: 100 })),
   preferences: optional(recordOf(jsonField())),
-  profile_picture: optional(nullable(stringField({ trim: true, nonEmpty: true, maxLength: 2048 }))),
+  profile_picture: optional(
+    nullable(stringField({ trim: true, nonEmpty: true, maxLength: 2_000_000 })),
+  ),
   password: optional(stringField({ minLength: 8, maxLength: 128 })),
   current_password: optional(stringField({ minLength: 1, maxLength: 128 })),
 });

@@ -18,7 +18,9 @@ frontend/dist/
 storage/
 backend/storage/
 
-# Local orchestration / task tracking (DO NOT COMMIT)
+# Local orchestration / task tracking / skill docs (DO NOT COMMIT)
+*.local.md
+.skills.local/
 TASKS.local.md
 .worktrees/
 

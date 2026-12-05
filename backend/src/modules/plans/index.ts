@@ -51,6 +51,14 @@ export {
   type ListPlansUseCase,
 } from './use-cases/list-plans.ts';
 export {
+  createSubscribePlanUseCase,
+  type SubscribePlanDeps,
+  type SubscribePlanInput,
+  type SubscribePlanUoW,
+  type SubscribePlanUoWRepos,
+  type SubscribePlanUseCase,
+} from './use-cases/subscribe-plan.ts';
+export {
   createUnlinkCourseFromPlanUseCase,
   type UnlinkCourseFromPlanDeps,
   type UnlinkCourseFromPlanUseCase,

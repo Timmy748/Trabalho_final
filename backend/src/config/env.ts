@@ -116,12 +116,12 @@ export const loadEnvConfig = (
     corsOrigin: env.CORS_ORIGIN ?? 'http://localhost:5173',
     ffmpegPath: env.FFMPEG_PATH ?? '/usr/bin/ffmpeg',
     ffprobePath: env.FFPROBE_PATH ?? '/usr/bin/ffprobe',
-    adminEmail: env.ADMIN_EMAIL ?? 'admin@example.com',
+    adminEmail: env.ADMIN_EMAIL ?? 'admin@gmail.com',
     adminUsername: env.ADMIN_USERNAME ?? 'admin',
     adminPassword: readRequiredString(
       env,
       'ADMIN_PASSWORD',
-      'ChangeMeStrongPassword123!',
+      'senha123',
       isProduction,
     ),
   });

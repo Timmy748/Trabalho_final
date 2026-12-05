@@ -21,6 +21,10 @@ import {
   type PlanDetailsDto,
   type PlanDto,
 } from '../src/modules/plans/index.ts';
+import {
+  createUserPlansRepository,
+  createUsersRepository,
+} from '../src/modules/users/repository.ts';
 import { forbiddenError, unauthorizedError } from '../src/shared/errors.ts';
 
 interface TestServer {
@@ -114,6 +118,8 @@ const createTestHarness = async (): Promise<TestHarness> => {
 
   const withUoW = createUnitOfWork(dbPath, {
     plans: createPlansRepository,
+    users: createUsersRepository,
+    userPlans: createUserPlansRepository,
     health: () => ({ ok: true }),
   });
 
