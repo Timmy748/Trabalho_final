@@ -53,7 +53,7 @@ export const registerProgressRoutes = <TState extends ProgressAuthState = Progre
         handler: async (ctx) => {
           const progress = await getCourseProgress({
             userId: ctx.state.auth.userId,
-            courseId: ctx.params.slug,
+            courseRef: ctx.params.slug,
           });
           return { status: 200, body: progress };
         },

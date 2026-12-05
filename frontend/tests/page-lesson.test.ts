@@ -10,6 +10,7 @@ import CourseModuleGroup from '@/components/molecules/CourseModuleGroup.vue';
 import LessonListItem from '@/components/molecules/LessonListItem.vue';
 import VideoPlayer from '@/components/organisms/VideoPlayer.vue';
 import { useAuthSession } from '@/composables/api/useAuthSession';
+import { resetPreferredLessonMode } from '@/composables/useLessonModePreference';
 import LessonPage from '@/pages/LessonPage.vue';
 import type {
   CourseDetailsDto,
@@ -298,6 +299,7 @@ describe('LessonPage', () => {
   beforeEach(() => {
     fetchMock.mockReset();
     hlsMockState.instances = [];
+    resetPreferredLessonMode();
     vi.stubGlobal('fetch', fetchMock);
     useAuthSession().setSessionUser({
       id: 7,
@@ -630,6 +632,115 @@ describe('LessonPage', () => {
     const notFoundCard = wrapper.get('.p-lesson__state-card.is-not-found');
     expect(notFoundCard.text()).toContain('Aula não encontrada');
     expect(notFoundCard.get('a').attributes('href')).toBe('/cursos');
+
+    wrapper.unmount();
+  });
+
+  it('preserves text/video mode and lesson completion status across lesson navigation', async () => {
+    const completedSet = new Set<number>();
+
+    fetchMock.mockImplementation((input, init) => {
+      const path = requestPath(input);
+      const method = (init?.method ?? 'GET').toUpperCase();
+
+      if (path === '/courses' && method === 'GET') {
+        return Promise.resolve(makeJsonResponse(sampleCourseList));
+      }
+      if (path === '/courses/vue-avancado' && method === 'GET') {
+        return Promise.resolve(makeJsonResponse(sampleCourseDetails));
+      }
+      if (path === '/courses/vue-avancado/progress' && method === 'GET') {
+        const dynamicProgress: CourseProgressDto = {
+          courseId: 10,
+          totalPublishedLessons: 3,
+          completedLessons: completedSet.size,
+          completionPercentage: Math.round((completedSet.size / 3) * 100),
+          lessons: [1001, 1002, 1003].map((id, idx) => ({
+            lessonId: id,
+            title: `Aula ${idx + 1}`,
+            slug: `aula-${idx + 1}`,
+            moduleId: idx < 2 ? 100 : 101,
+            watchedSeconds: 0,
+            completed: completedSet.has(id),
+            completedAt: completedSet.has(id) ? '2026-01-02T10:00:00Z' : null,
+          })),
+        };
+        return Promise.resolve(makeJsonResponse(dynamicProgress));
+      }
+      if (path.startsWith('/lessons/') && method === 'GET') {
+        const slug = decodeURIComponent(path.replace('/lessons/', ''));
+        const found = lessonsBySlug[slug];
+        if (found !== undefined) {
+          return Promise.resolve(makeJsonResponse(found));
+        }
+      }
+      if (path.endsWith('/complete') && method === 'POST') {
+        const match = /\/lessons\/(\d+)\/complete/.exec(path);
+        const lessonId = Number(match?.[1] ?? 0);
+        completedSet.add(lessonId);
+        return Promise.resolve(
+          makeJsonResponse({
+            id: 1,
+            userId: 7,
+            lessonId,
+            watchedSeconds: 0,
+            completed: true,
+            completedAt: '2026-01-02T10:00:00Z',
+            updatedAt: '2026-01-02T10:00:00Z',
+          } satisfies UserLessonProgressDto),
+        );
+      }
+      return Promise.resolve(makeJsonResponse({}, 404));
+    });
+
+    const router = createTestRouter();
+    await router.push('/aulas/aula-1');
+    await router.isReady();
+
+    const wrapper = mount(LessonPage, {
+      global: { plugins: [router] },
+    });
+    await flushPromises();
+
+    const completeBtn = wrapper
+      .findAll('.p-lesson__actions button')
+      .find((btn) => btn.text().includes('marcar como concluído'));
+    expect(completeBtn).toBeDefined();
+    await completeBtn?.trigger('click');
+    await flushPromises();
+
+    const modeTabs = wrapper.getComponent(ContentSwitch).findAll('button');
+    await modeTabs[1]?.trigger('click');
+    await nextTick();
+    expect(wrapper.getComponent(ContentSwitch).props('modelValue')).toBe('text');
+
+    const nextBtn = wrapper
+      .findAll('.p-lesson__actions button')
+      .find((btn) => btn.text().includes('próximo'));
+    await nextBtn?.trigger('click');
+    await flushPromises();
+
+    expect(router.currentRoute.value.fullPath).toBe('/aulas/aula-2');
+    expect(wrapper.getComponent(ContentSwitch).props('modelValue')).toBe('text');
+    expect(wrapper.find('.p-lesson__text-workspace').exists()).toBe(true);
+    expect(wrapper.findAllComponents(LessonListItem)[0]?.props('completed')).toBe(true);
+
+    const videoTabs = wrapper.getComponent(ContentSwitch).findAll('button');
+    await videoTabs[0]?.trigger('click');
+    await nextTick();
+    expect(wrapper.getComponent(ContentSwitch).props('modelValue')).toBe('video');
+
+    const prevBtn = wrapper
+      .findAll('.p-lesson__actions button')
+      .find((btn) => btn.text().includes('anterior'));
+    await prevBtn?.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe('/aulas/aula-1');
+    expect(wrapper.getComponent(ContentSwitch).props('modelValue')).toBe('video');
+    const persistedBtn = wrapper
+      .findAll('.p-lesson__actions button')
+      .find((btn) => btn.text().includes('concluída'));
+    expect(persistedBtn).toBeDefined();
 
     wrapper.unmount();
   });
