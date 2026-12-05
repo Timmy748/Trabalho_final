@@ -8,7 +8,7 @@ import {
 } from '../../core/router/router.js';
 import type { ProgressAuthState } from './dtos.js';
 import {
-  courseIdParamSchema,
+  courseProgressSlugParamSchema,
   lessonIdParamSchema,
   updateWatchedSecondsBodySchema,
 } from './schemas.js';
@@ -47,17 +47,18 @@ export const registerProgressRoutes = <TState extends ProgressAuthState = Progre
     ...nowExtra,
   });
 
+  // Share the `:slug` param name with GET /courses/:slug on the GET Radix tree.
   const withGetCourseProgress = (current: Router): Router =>
-    get<typeof courseIdParamSchema, undefined, undefined, TState>(
+    get<typeof courseProgressSlugParamSchema, undefined, undefined, TState>(
       current,
-      '/courses/:course_id/progress',
+      '/courses/:slug/progress',
       {
-        paramsSchema: courseIdParamSchema,
+        paramsSchema: courseProgressSlugParamSchema,
         middlewares: [deps.requireAuth],
         handler: async (ctx) => {
           const progress = await getCourseProgress({
             userId: ctx.state.auth.userId,
-            courseId: ctx.params.course_id,
+            courseId: ctx.params.slug,
           });
           return { status: 200, body: progress };
         },

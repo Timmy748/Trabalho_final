@@ -121,6 +121,7 @@ const sendChunkedMultipart = (
           chunks = [...chunks, chunk];
         });
         res.on('end', () => {
+          settled = true;
           resolve({
             status: res.statusCode ?? 0,
             body: Buffer.concat([...chunks]).toString('utf8'),
@@ -132,6 +133,10 @@ const sendChunkedMultipart = (
     let settled = false;
     req.on('error', (err) => {
       if (!settled) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code === 'EPIPE' || code === 'ECONNRESET') {
+          return;
+        }
         settled = true;
         reject(err);
       }
@@ -139,6 +144,9 @@ const sendChunkedMultipart = (
 
     let offset = 0;
     const writeNext = (): void => {
+      if (settled || req.destroyed || req.writableEnded) {
+        return;
+      }
       if (offset >= payload.length) {
         req.end();
         return;

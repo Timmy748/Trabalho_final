@@ -13,6 +13,7 @@ export {
 export { registerModulesRoutes, type ModulesRoutesDeps } from './routes.js';
 export {
   courseIdParamSchema,
+  courseModulesSlugParamSchema,
   createModuleBodySchema,
   moduleIdParamSchema,
   reorderModulesBodySchema,

@@ -10,6 +10,7 @@
     "lint": "eslint \"src/**/*.ts\" \"migrations/**/*.ts\" \"tests/**/*.ts\" --no-error-on-unmatched-pattern",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/**/*.test.js",
     "migrate": "node dist/src/infra/db/run-migrations.js",
+    "seed": "node dist/src/infra/db/seed-admin.js",
     "start": "node dist/src/main.js"
   },
   "devDependencies": {
